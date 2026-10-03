@@ -1,21 +1,20 @@
-name: Unit Tests
+name: CI
 
-on: push
+on: [push, pull_request]
 
 jobs:
   tests:
-    name: PHP ${{ matrix.php-versions }} on ${{ matrix.os }} w/ ${{ matrix.dependencies }}
+    name: PHP ${{ matrix.php-versions }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        php-versions: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4']
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        dependencies: ['install']
+        php-versions: ['8.4']
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Set up PHP ${{ matrix.php-versions }}
         uses: shivammathur/setup-php@v2
@@ -23,9 +22,6 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           extensions: mbstring, dom, fileinfo, json, libxml
           coverage: xdebug
-
-      - name: Setup Problem Matchers for PHP
-        run: echo "::add-matcher::${{ runner.tool_cache }}/php.json"
 
       - name: Setup Problem Matchers for PHPUnit
         run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
@@ -35,24 +31,55 @@ jobs:
 
       - name: Get Composer Cache Directory
         id: composer-cache
-        run: echo "::set-output name=dir::$(composer config cache-files-dir)"
+        shell: bash
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache dependencies
-        uses: actions/cache@v1
+        uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer ${{ matrix.dependencies }} --prefer-dist --no-progress --no-suggest
+        run: composer install --prefer-dist --no-progress
 
       - name: Run test suite
         run: composer test
 
       - name: Push to Scrutinizer
-        if: matrix.php-versions == '7.4' && runner.os == 'Linux' && matrix.dependencies == 'install'
+        if: runner.os == 'Linux'
         run: |
           composer coverage
           wget https://scrutinizer-ci.com/ocular.phar
           php ocular.phar code-coverage:upload --format=php-clover coverage.clover
+
+  static-analysis:
+    name: ${{ matrix.tool }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [stan, format]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, json, libxml
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPStan
+        if: matrix.tool == 'stan'
+        run: composer stan
+
+      - name: Run PHP-CS-Fixer
+        if: matrix.tool == 'format'
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff

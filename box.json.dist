@@ -3,7 +3,9 @@
     "chmod": "0755",
     "directories": [
         "src",
-        "vendor/scrivo/highlight.php/Highlight/languages"
+        "vendor/scrivo/highlight.php/Highlight/languages",
+        "vendor/doctrine/rst-parser/lib/Templates",
+        "vendor/symfony/console/Resources"
     ],
     "files": [
         "LICENSE.md"
