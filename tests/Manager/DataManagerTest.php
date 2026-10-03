@@ -16,12 +16,12 @@ use allejo\stakx\Document\DataItem;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Manager\DataManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DataManagerTest extends PHPUnit_Stakx_TestCase
 {
     public function getDataTransformerManager(): DataTransformerManager

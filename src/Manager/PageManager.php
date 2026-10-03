@@ -13,6 +13,7 @@ use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
 use allejo\stakx\Document\JailedDocument;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Event\CollectionItemFinalized;
@@ -57,9 +58,9 @@ class PageManager extends TrackingManager
         private readonly LoggerInterface $logger
     ) {
         $this->trackedItems = [
-            BasePageView::STATIC_TYPE => [],
-            BasePageView::DYNAMIC_TYPE => [],
-            BasePageView::REPEATER_TYPE => [],
+            PageViewType::Static->value => [],
+            PageViewType::Dynamic->value => [],
+            PageViewType::Repeater->value => [],
         ];
         $this->staticPages = [];
         $this->repeaterPages = [];
@@ -105,7 +106,7 @@ class PageManager extends TrackingManager
      *
      * @since  0.1.1
      *
-     * @return BasePageView[][]
+     * @return array{static: array<string, StaticPageView>, dynamic: array<string, DynamicPageView>, repeater: array<string, RepeaterPageView>}
      */
     public function &getPageViews(): array
     {
@@ -185,7 +186,7 @@ class PageManager extends TrackingManager
      */
     public function trackNewPageView(BasePageView $pageView): void
     {
-        $namespace = $pageView->getType();
+        $namespace = $pageView->getType()->value;
 
         if ($pageView instanceof DynamicPageView)
         {
@@ -210,14 +211,12 @@ class PageManager extends TrackingManager
     /**
      * Add a new ContentItem to the respective parent PageView of the ContentItem.
      *
-     * @param ContentItem $contentItem
-     *
      * @since 0.1.0
      */
     public function trackNewContentItem(ContentItem $contentItem): void
     {
         $collection = $contentItem->getNamespace();
-        $this->trackedItems[BasePageView::DYNAMIC_TYPE][$collection]->addCollectableItem($contentItem);
+        $this->trackedItems[PageViewType::Dynamic->value][$collection]->addCollectableItem($contentItem);
     }
 
     /**
@@ -250,7 +249,7 @@ class PageManager extends TrackingManager
             return;
         }
 
-        $this->staticPages[$pageView["title"]] = $pageView;
+        $this->staticPages[$pageView['title']] = $pageView;
     }
 
     /**
@@ -329,7 +328,7 @@ class PageManager extends TrackingManager
             return;
         }
 
-        $this->repeaterPages[$pageView["title"]] = $pageView;
+        $this->repeaterPages[$pageView['title']] = $pageView;
     }
 
     private function registerExplicitAssets(ContentItem $contentItem): void

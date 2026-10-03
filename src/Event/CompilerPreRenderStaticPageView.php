@@ -19,7 +19,7 @@ class CompilerPreRenderStaticPageView extends Event
 {
     use CompilerPreRenderTrait;
 
-    public const NAME = 'compiler.prerender.static_pageview';
+    public const string NAME = 'compiler.prerender.static_pageview';
 
     public function __construct(private StaticPageView $pageView)
     {

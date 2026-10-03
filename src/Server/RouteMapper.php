@@ -8,6 +8,7 @@
 namespace allejo\stakx\Server;
 
 use allejo\stakx\Document\BasePageView;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 
 class RouteMapper
@@ -35,44 +36,31 @@ class RouteMapper
      */
     public function registerPageView(BasePageView $pageView): void
     {
-        switch ($pageView->getType())
+        if ($pageView->getType() === PageViewType::Static)
         {
-            case BasePageView::STATIC_TYPE:
-                $this->mapping[$pageView->getPermalink()] = $pageView;
+            $this->mapping[$pageView->getPermalink()] = $pageView;
 
-                foreach ($pageView->getRedirects() as $redirect)
-                {
-                    $this->redirects[$redirect] = $pageView->getPermalink();
-                }
+            foreach ($pageView->getRedirects() as $redirect)
+            {
+                $this->redirects[$redirect] = $pageView->getPermalink();
+            }
 
-                break;
-
-            case BasePageView::DYNAMIC_TYPE:
-                $rawFM = $pageView->getRawFrontMatter();
-                $permalinkFM = $rawFM['permalink'] ?? null;
-
-                $permalink = is_array($permalinkFM) ? $permalinkFM[0] : $permalinkFM;
-                $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink);
-
-                $this->mapping[$permalink] = $pageView;
-
-                break;
-
-            case BasePageView::REPEATER_TYPE:
-                $rawFM = $pageView->getRawFrontMatter();
-                $permalinkFM = $rawFM['permalink'] ?? null;
-
-                $permalink = is_array($permalinkFM) ? $permalinkFM[0] : $permalinkFM;
-                $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink);
-                $permalink = preg_replace(FrontMatterParser::ARRAY_DEF, '{$1}', $permalink);
-
-                // Replace `.` in complex FM variables because they don't work in routes
-                $permalink = preg_replace('/\./', '_', $permalink);
-
-                $this->mapping[$permalink] = $pageView;
-
-                break;
+            return;
         }
+
+        $permalinkFM = $pageView->getRawFrontMatter()['permalink'] ?? null;
+        $permalink = is_array($permalinkFM) ? $permalinkFM[0] : (string)$permalinkFM;
+        $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink) ?? $permalink;
+
+        if ($pageView->getType() === PageViewType::Repeater)
+        {
+            $permalink = preg_replace(FrontMatterParser::ARRAY_DEF, '{$1}', $permalink) ?? $permalink;
+
+            // Replace `.` in complex FM variables because they don't work in routes
+            $permalink = str_replace('.', '_', $permalink);
+        }
+
+        $this->mapping[$permalink] = $pageView;
     }
 
     /**

@@ -13,12 +13,12 @@ use allejo\stakx\Filesystem\FileExplorerMatcher;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use DateTime;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FileExplorerTest extends PHPUnit_Stakx_TestCase
 {
     public function testFindAllFilesDefaultBehavior(): void

@@ -61,7 +61,7 @@ class DataManager extends TrackingManager
      */
     public function getJailedDataItems(): array
     {
-        return self::getJailedTrackedItems($this->trackedItemsFlattened, fn (DataItem $dataItem) => $dataItem->getBasename());
+        return self::getJailedTrackedItems($this->trackedItemsFlattened, fn (DataItem $dataItem): string => $dataItem->getBasename());
     }
 
     /**
@@ -69,7 +69,7 @@ class DataManager extends TrackingManager
      *
      * For each folder, supported file type is read, parsed, and made available through `$this->getDataItems()`
      *
-     * @param string[]|null $folders An array of folders to be searched for to contain DataItems
+     * @param null|string[] $folders An array of folders to be searched for to contain DataItems
      */
     public function parseDataItems(?array $folders): void
     {
@@ -99,7 +99,7 @@ class DataManager extends TrackingManager
      *
      * For each folder, supported file type is read, parsed, and made available through `$this->getDataItems()`
      *
-     * @param array<array{name: string, folder: string}>|null $dataSets An array of DataSets
+     * @param null|array<array{name: string, folder: string}> $dataSets An array of DataSets
      */
     public function parseDataSets(?array $dataSets): void
     {

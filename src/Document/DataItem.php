@@ -81,7 +81,7 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
         }
     }
 
-    public function buildPermalink($force = false): void
+    public function buildPermalink(bool $force = false): void
     {
     }
 
@@ -117,18 +117,18 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
         return new JailedDocument($this, $whiteListedFunctions, $jailedFunctions);
     }
 
-    ///
+    // /
     // JsonSerializable implementation
-    ///
+    // /
 
     public function jsonSerialize(): mixed
     {
         return $this->data;
     }
 
-    ///
+    // /
     // IteratorAggregate implementation
-    ///
+    // /
 
     /**
      * @return ArrayIterator<string, mixed>
@@ -138,9 +138,9 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
         return new ArrayIterator($this->data);
     }
 
-    ///
+    // /
     // ArrayAccess implementation
-    ///
+    // /
 
     public function offsetExists(mixed $offset): bool
     {

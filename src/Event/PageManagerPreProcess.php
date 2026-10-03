@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PageManagerPreProcess extends Event
 {
-    public const NAME = 'pagemanager.process.pre_process';
+    public const string NAME = 'pagemanager.process.pre_process';
 
     public function __construct(private readonly PageManager $manager)
     {

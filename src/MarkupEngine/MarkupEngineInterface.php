@@ -17,7 +17,7 @@ use allejo\stakx\Document\ContentItem;
  */
 interface MarkupEngineInterface
 {
-    public const CONTAINER_TAG = 'stakx.markup_engine';
+    public const string CONTAINER_TAG = 'stakx.markup_engine';
 
     /**
      * Get the custom tag and filter to register with our templating engine.

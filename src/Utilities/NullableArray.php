@@ -10,7 +10,7 @@ namespace allejo\stakx\Utilities;
 use ArrayAccess;
 
 /**
- * @implements \ArrayAccess<array-key, mixed>
+ * @implements ArrayAccess<array-key, mixed>
  */
 class NullableArray implements ArrayAccess
 {

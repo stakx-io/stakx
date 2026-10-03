@@ -7,7 +7,6 @@
 
 namespace allejo\stakx\Document;
 
-use allejo\stakx\Filesystem\File;
 use allejo\stakx\FrontMatter\ExpandedValue;
 
 class RepeaterPageView extends BasePageView implements TemplateReadyDocument
@@ -17,16 +16,6 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
 
     /** @var ExpandedValue[][] All of expanded redirects that should point to the respective permalink; this is estimated by index. */
     private ?array $redirectLinks = null;
-
-    /**
-     * RepeaterPageView constructor.
-     */
-    public function __construct(File $file)
-    {
-        parent::__construct($file);
-
-        $this->type = BasePageView::REPEATER_TYPE;
-    }
 
     /**
      * Get the permalink matching all the placeholders for a Repeater.
@@ -79,7 +68,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
         $this->redirectLinks = $evaluated;
     }
 
-    public function buildPermalink($force = false): void
+    public function buildPermalink(bool $force = false): void
     {
     }
 
@@ -95,5 +84,10 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
     public function jsonSerialize(): mixed
     {
         return [];
+    }
+
+    public function getType(): PageViewType
+    {
+        return PageViewType::Repeater;
     }
 }

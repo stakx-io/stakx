@@ -21,7 +21,7 @@ class CompilerPostRenderDynamicPageView extends Event
 {
     use CompilerPostRenderTrait;
 
-    public const NAME = 'compiler.postrender.dynamic_pageview';
+    public const string NAME = 'compiler.postrender.dynamic_pageview';
 
     public function __construct(private CollectableItem $collectableItem, string|Stringable $compiledOutput)
     {

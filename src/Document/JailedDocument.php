@@ -13,21 +13,31 @@ use IteratorAggregate;
 use JsonSerializable;
 use LogicException;
 use Stringable;
+use Traversable;
 
 /**
  * A wrapper object to only allow certain functions on the white list to be called and will redirect "jailed" function
  * calls to their appropriate jailed calls. This is used in order to limit which functions a user can call from
  * templates to prevent unexpected behavior.
  *
- * @implements ArrayAccess<string, mixed>
- * @implements IteratorAggregate<string, mixed>
+ * @implements ArrayAccess<array-key, mixed>
+ * @implements IteratorAggregate<array-key, mixed>
  *
- * @method string|null _getPermalinkWhere(array<string, mixed> $where) Available when jailing a RepeaterPageView
+ * @method string                        getPermalink()
+ * @method string[]                      getRedirects()
+ * @method string                        getTargetFile(?string $permalink = null)
+ * @method array<mixed>|string           getContent()
+ * @method string                        getFilename()
+ * @method string                        getBasename()
+ * @method string                        getExtension()
+ * @method bool                          isDraft()
+ * @method array<string, JailedDocument> getChildren()                                   Available when jailing a StaticPageView
+ * @method string                        getCollection()                                 Available when jailing a ContentItem
+ * @method string                        getDataset()                                    Available when jailing a DataItem
+ * @method null|string                   _getPermalinkWhere(array<string, mixed> $where) Available when jailing a RepeaterPageView
  */
 class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable, Stringable
 {
-    private TemplateReadyDocument $object;
-
     /** @var array<string, mixed> */
     private array $debugInfo = [];
 
@@ -38,9 +48,8 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
      * @param string[]              $whiteListFunctions a list of function names that can be called
      * @param array<string, string> $jailedFunctions    a list of functions that will be redirected to another function
      */
-    public function __construct(TemplateReadyDocument $object, private readonly array $whiteListFunctions, private array $jailedFunctions = [])
+    public function __construct(private readonly TemplateReadyDocument $object, private readonly array $whiteListFunctions, private array $jailedFunctions = [])
     {
-        $this->object = $object;
     }
 
     /**
@@ -118,9 +127,9 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
         return $this->object instanceof $class;
     }
 
-    ///
+    // /
     // ArrayAccess Implementation
-    ///
+    // /
 
     public function offsetExists(mixed $offset): bool
     {
@@ -142,18 +151,18 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
         throw new LogicException('A jailed document is read-only.');
     }
 
-    ///
+    // /
     // IteratorAggregate implementation
-    ///
+    // /
 
-    public function getIterator(): \Traversable
+    public function getIterator(): Traversable
     {
         return $this->object->getIterator();
     }
 
-    ///
+    // /
     // JsonSerializable implementation
-    ///
+    // /
 
     public function jsonSerialize(): mixed
     {

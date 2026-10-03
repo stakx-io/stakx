@@ -7,7 +7,6 @@
 
 namespace allejo\stakx\Test;
 
-use __;
 use allejo\stakx\AssetEngine\AssetEngineManager;
 use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Document\FrontMatterDocument;
@@ -30,25 +29,19 @@ use allejo\stakx\Service;
 use allejo\stakx\Templating\Twig\TwigExtension;
 use allejo\stakx\Templating\Twig\TwigStakxBridge;
 use allejo\stakx\Templating\Twig\TwigStakxBridgeFactory;
-use BadFunctionCallException;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\vfsStreamFile;
-use PHPUnit\Framework\Stub\MockBuilder;
-use PHPUnit\Framework\Stub\Stub;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
-use ReflectionException;
-use ReflectionMethod;
-use ReflectionParameter;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Yaml\Yaml;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 abstract class PHPUnit_Stakx_TestCase extends TestCase
 {
-    public const FM_OBJ_TEMPLATE = "---\n%s\n---\n\n%s";
+    public const string FM_OBJ_TEMPLATE = "---\n%s\n---\n\n%s";
 
     protected ?string $assetFolder = null;
 
@@ -78,30 +71,15 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         }
     }
 
-    ///
+    // /
     // Assertion Functions
-    ///
+    // /
 
-    /**
-     * @param string $needle
-     * @param string $haystack
-     */
-    protected function assertStringContains($needle, $haystack, string $message = ''): void
-    {
-        $this->assertNotFalse(strpos($haystack, $needle), $message);
-    }
-
-    /**
-     * @param string $fileContent
-     * @param string $filePath
-     */
-    protected function assertFileContains($fileContent, $filePath, string $message = ''): void
+    protected function assertFileContains(string $fileContent, string $filePath, string $message = ''): void
     {
         str_ends_with($filePath, '/') && $filePath .= 'index.html';
 
-        $contents = file_get_contents($filePath);
-
-        $this->assertStringContains($fileContent, $contents, $message);
+        $this->assertStringContainsString($fileContent, (string)file_get_contents($filePath), $message);
     }
 
     protected function assertTriggersWarning(callable $fn): void
@@ -125,16 +103,14 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         $this->assertTrue($triggered, 'Expected an E_USER_WARNING to be triggered');
     }
 
-    ///
+    // /
     // Filesystem Functions
-    ///
+    // /
 
     /**
      * Create a temporary folder where temporary file writes will be made to.
-     *
-     * @param string $folderName
      */
-    protected function createAssetFolder($folderName): void
+    protected function createAssetFolder(string $folderName): void
     {
         $this->assetFolder = fs::getRelativePath(fs::appendPath(__DIR__, $folderName));
 
@@ -147,12 +123,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
      * This file will be written to the actual filesystem and not the virtual filesystem. This file will be deleted at
      * each tearDown().
      *
-     * @param string $fileName
-     * @param string $content
-     *
      * @return string Path to the temporary file; relative to the project's root
      */
-    protected function createPhysicalFile($fileName, $content): string
+    protected function createPhysicalFile(string $fileName, string $content): string
     {
         $folder = new WritableFolder($this->assetFolder);
         $folder->writeFile($fileName, $content);
@@ -165,12 +138,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
      *
      * This file will be deleted at each tearDown().
      *
-     * @param string $filename
-     * @param string $content
-     *
      * @return string the URL of the file on the virtual filesystem
      */
-    protected function createVirtualFile($filename, $content): string
+    protected function createVirtualFile(string $filename, string $content): string
     {
         $file = vfsStream::newFile($filename);
         $file
@@ -186,13 +156,13 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
      *
      * This will create a virtual file and then create an object of the specified type for the created file.
      *
-     * @param string $classType
-     * @param string $filename
-     * @param string $content
+     * @template T of object
      *
-     * @return object An instance of $classType
+     * @param class-string<T> $classType
+     *
+     * @return T An instance of $classType
      */
-    protected function createDocumentOfType($classType, $filename, $content): object
+    protected function createDocumentOfType(string $classType, string $filename, string $content): object
     {
         $file = $this->createVirtualFile($filename, $content);
 
@@ -202,19 +172,21 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
     /**
      * Create an object of a given type following the Front Matter format.
      *
-     * @param string $classType
-     * @param string $filename
-     * @param string $content
+     * @template T of object
      *
-     * @return object An instance of $classType
+     * @param class-string<T>      $classType
+     * @param array<string, mixed> $frontMatter
+     * @param array<mixed>         $frontMatter
+     *
+     * @return T An instance of $classType
      */
-    protected function createFrontMatterDocumentOfType($classType, $filename = null, array $frontMatter = [], $content = 'Body Text'): object
+    protected function createFrontMatterDocumentOfType(string $classType, ?string $filename = null, array $frontMatter = [], string $content = 'Body Text'): object
     {
         $body = $this->buildFrontMatterTemplate($frontMatter, $content);
 
         if (!$filename)
         {
-            $filename = hash("sha256", uniqid((string)mt_rand(), true), false);
+            $filename = hash('sha256', uniqid((string)mt_rand(), true), false);
         }
 
         return $this->createDocumentOfType($classType, $filename, $body);
@@ -233,10 +205,15 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
      * ];
      * ```
      *
-     * @param string $classType
-     * @param array  $elements
+     * @template T of FrontMatterDocument
+     *
+     * @param class-string<T>                                                                    $classType
+     * @param array<array{filename?: string, frontmatter?: array<string, mixed>, body?: string}> $elements
+     * @param array<mixed>                                                                       $elements
+     *
+     * @return T[]
      */
-    protected function createMultipleFrontMatterDocumentsOfType($classType, $elements): array
+    protected function createMultipleFrontMatterDocumentsOfType(string $classType, array $elements): array
     {
         $results = [];
 
@@ -246,7 +223,6 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
             $frontMatter = (!isset($element['frontmatter']) || empty($element['frontmatter'])) ? [] : $element['frontmatter'];
             $body = $element['body'] ?? 'Body Text';
 
-            /** @var FrontMatterDocument $item */
             $item = $this->createFrontMatterDocumentOfType($classType, $filename, $frontMatter, $body);
             $item->evaluateFrontMatter();
 
@@ -260,19 +236,17 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
      * Create a File object from a given path.
      *
      * @deprecated
-     *
-     * @param string $filePath
      */
-    protected function createFileObjectFromPath($filePath): File
+    protected function createFileObjectFromPath(string $filePath): File
     {
         return new File($filePath);
     }
 
-    ///
+    // /
     // Mock Objects
-    ///
+    // /
 
-    protected function getMockAssetEngineManager(): AssetEngineManager|MockBuilder
+    protected function getMockAssetEngineManager(): AssetEngineManager
     {
         return new AssetEngineManager();
     }
@@ -381,15 +355,16 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
     protected function getReadableLogger(): Logger
     {
         stream_filter_register('intercept', StreamInterceptor::class);
-        $stakxLogger = new Logger(new ConsoleOutput());
-        stream_filter_append($stakxLogger->getOutputInterface()->getStream(), 'intercept');
+        $output = new ConsoleOutput();
+        $stakxLogger = new Logger($output);
+        stream_filter_append($output->getStream(), 'intercept');
 
         return $stakxLogger;
     }
 
-    ///
+    // /
     // Utility Functions
-    ///
+    // /
 
     /**
      * Get the directory of the unit tests.
@@ -402,62 +377,24 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
     /**
      * Generate a FrontMatter-ready syntax to be used as a file's content.
      *
-     * @param string $body
+     * @param array<string, mixed> $frontMatter
+     * @param array<mixed>         $frontMatter
      */
-    protected function buildFrontMatterTemplate(array $frontMatter = [], $body = 'Body text'): string
+    protected function buildFrontMatterTemplate(array $frontMatter = [], string $body = 'Body text'): string
     {
         $fm = (empty($frontMatter)) ? '' : Yaml::dump($frontMatter, 2);
 
         return sprintf(self::FM_OBJ_TEMPLATE, $fm, $body);
     }
 
-    /**
-     * @param string               $cls
-     * @param array<string, mixed> $namedParams
-     *
-     * @throws ReflectionException
-     */
-    protected function invokeClassFunctionWithNamedParams($cls, string $method, array $namedParams = []): mixed
-    {
-        $clsReflection = new ReflectionClass($cls);
-        $fxns = $clsReflection->getMethods();
-
-        /** @var ReflectionMethod $fxnToCall */
-        $fxnToCall = __::chain($fxns)
-            ->filter(fn (ReflectionMethod $fxn): bool => $fxn->getName() === $method)
-            ->get(0, null)
-            ->value()
-        ;
-
-        if ($fxnToCall === null)
-        {
-            throw new BadFunctionCallException(sprintf('No function by the name of "%s" in this class', $method));
-        }
-
-        $arguments = $fxnToCall->getParameters();
-        $callUserFuncArray = [];
-
-        /** @var ReflectionParameter $argument */
-        foreach ($arguments as $argument)
-        {
-            if (isset($namedParams[$argument->getName()]))
-            {
-                $callUserFuncArray[] = $namedParams[$argument->getName()];
-            }
-            else
-            {
-                $callUserFuncArray[] = $argument->getDefaultValue();
-            }
-        }
-
-        return $fxnToCall->invoke(null, ...$callUserFuncArray);
-    }
-
-    ///
+    // /
     // Misc Functions
-    ///
+    // /
 
-    protected function bookCollectionProvider($jailed = false)
+    /**
+     * @return array<string, mixed>
+     */
+    protected function bookCollectionProvider(bool $jailed = false): array
     {
         $cm = new CollectionManager(
             $this->getMockMarkupEngineManager(),

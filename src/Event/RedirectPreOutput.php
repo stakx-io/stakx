@@ -19,7 +19,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class RedirectPreOutput extends Event
 {
-    public const NAME = 'redirect.preoutput';
+    public const string NAME = 'redirect.preoutput';
 
     public function __construct(private readonly string $fromUrl, private readonly string $toUrl, private readonly PermalinkDocument $parentPageView, private readonly BasePageView $redirectPageView)
     {

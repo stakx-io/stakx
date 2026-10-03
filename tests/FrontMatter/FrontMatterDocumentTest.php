@@ -9,19 +9,16 @@ namespace allejo\stakx\Test\FrontMatter;
 
 use allejo\stakx\Templating\Twig\TwigStakxBridge;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Environment;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
 {
-    /**
-     * @param mixed $match
-     */
     #[DataProvider('provideHasTwigDependencyRegexCases')]
     public function testHasTwigDependencyRegex(string $twig, string $namespace, ?string $needle, bool $match): void
     {
@@ -31,6 +28,9 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($match, in_array($needle, $deps) || (is_null($needle) && !empty($deps)));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideHasTwigDependencyRegexCases(): iterable
     {
         return [
@@ -133,10 +133,6 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
         ];
     }
 
-    /**
-     * @param mixed $twig
-     * @param mixed $needle
-     */
     #[DataProvider('provideHasImportDependencyRegexCases')]
     public function testHasImportDependencyRegex(string $twig, string $needle): void
     {
@@ -146,6 +142,9 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
         $this->assertContains($needle, $deps);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideHasImportDependencyRegexCases(): iterable
     {
         return [

@@ -7,8 +7,6 @@
 
 namespace allejo\stakx\Document;
 
-use allejo\stakx\Filesystem\File;
-
 class StaticPageView extends BasePageView implements TemplateReadyDocument
 {
     private ?JailedDocument $jailInstance = null;
@@ -18,16 +16,6 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
 
     /** @var self[] */
     private array $childPageViews = [];
-
-    /**
-     * StaticPageView constructor.
-     */
-    public function __construct(File $file)
-    {
-        $this->type = BasePageView::STATIC_TYPE;
-
-        parent::__construct($file);
-    }
 
     public function createJail(): JailedDocument
     {
@@ -85,6 +73,11 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
             'permalink' => $this->getPermalink(),
             'redirects' => $this->getRedirects(),
         ]);
+    }
+
+    public function getType(): PageViewType
+    {
+        return PageViewType::Static;
     }
 
     protected function beforeCompile(): void

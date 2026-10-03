@@ -8,14 +8,13 @@
 namespace allejo\stakx\Compilation;
 
 use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\CollectableItem;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\Document\PermalinkDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
-use allejo\stakx\Document\TemplateReadyDocument;
 use allejo\stakx\Event\CompilerPostRenderDynamicPageView;
 use allejo\stakx\Event\CompilerPostRenderRepeaterPageView;
 use allejo\stakx\Event\CompilerPostRenderStaticPageView;
@@ -49,7 +48,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class Compiler
 {
     /** @var false|string */
-    private bool|string $redirectTemplate;
+    private readonly bool|string $redirectTemplate;
 
     /**
      * All of the PageViews handled by this Compiler instance indexed by their file paths relative to the site root.
@@ -62,7 +61,7 @@ class Compiler
      */
     private array $pageViewsFlattened = [];
 
-    /** @var array<string, string>|null */
+    /** @var null|array<string, string> */
     private ?array $templateMapping = null;
 
     private ?WritableFolder $folder = null;
@@ -104,9 +103,9 @@ class Compiler
         $this->theme = $themeName;
     }
 
-    ///
+    // /
     // Twig parent templates
-    ///
+    // /
 
     public function getTemplateBridge(): TemplateBridgeInterface
     {
@@ -114,16 +113,16 @@ class Compiler
     }
 
     /**
-     * @return array<string, string>|null
+     * @return null|array<string, string>
      */
     public function getTemplateMappings(): ?array
     {
         return $this->templateMapping;
     }
 
-    ///
+    // /
     // Rendering HTML Functionality
-    ///
+    // /
 
     /**
      * Get the HTML for a Static PageView.
@@ -169,9 +168,9 @@ class Compiler
         return $this->buildRepeaterPageViewHTML($template, $pageView, $expandedValue);
     }
 
-    ///
+    // /
     // IO Functionality
-    ///
+    // /
 
     /**
      * Compile all of the PageViews registered with the compiler.
@@ -201,7 +200,7 @@ class Compiler
         Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
         $this->logger->debug('Compiling {type} PageView: {pageview}', [
             'pageview' => $pageView->getRelativeFilePath(),
-            'type' => $pageView->getType(),
+            'type' => $pageView->getType()->value,
         ]);
 
         try
@@ -246,7 +245,7 @@ class Compiler
         $this->writeToFilesystem(
             $pageView->getTargetFile(),
             $this->renderStaticPageView($pageView),
-            BasePageView::STATIC_TYPE
+            PageViewType::Static
         );
     }
 
@@ -276,7 +275,7 @@ class Compiler
             $this->writeToFilesystem(
                 $contentItem->getTargetFile(),
                 $this->buildDynamicPageViewHTML($template, $contentItem),
-                BasePageView::DYNAMIC_TYPE
+                PageViewType::Dynamic
             );
 
             $this->compileStandardRedirects($contentItem);
@@ -300,7 +299,7 @@ class Compiler
             $this->writeToFilesystem(
                 $pageView->getTargetFile($permalink->getEvaluated()),
                 $this->buildRepeaterPageViewHTML($template, $pageView, $permalink),
-                BasePageView::REPEATER_TYPE
+                PageViewType::Repeater
             );
         }
     }
@@ -308,18 +307,18 @@ class Compiler
     /**
      * Write the given $output to the $targetFile as a $fileType PageView.
      */
-    private function writeToFilesystem(string $targetFile, string $output, string $fileType): void
+    private function writeToFilesystem(string $targetFile, string $output, PageViewType $type): void
     {
         $this->logger->notice('Writing {type} PageView file: {file}', [
-            'type' => $fileType,
+            'type' => $type->value,
             'file' => $targetFile,
         ]);
         $this->folder->writeFile($targetFile, $output);
     }
 
-    ///
+    // /
     // Redirect handling
-    ///
+    // /
 
     /**
      * Write redirects for standard redirects.
@@ -392,9 +391,9 @@ class Compiler
         }
     }
 
-    ///
+    // /
     // Twig Functionality
-    ///
+    // /
 
     /**
      * Get the compiled HTML for a specific iteration of a repeater PageView.

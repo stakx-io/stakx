@@ -18,7 +18,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class DataItemAdded extends Event
 {
-    public const NAME = 'dataitem.item.added';
+    public const string NAME = 'dataitem.item.added';
 
     public function __construct(private readonly DataItem $dataItem)
     {

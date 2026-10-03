@@ -17,9 +17,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ThemeManager extends AssetManager
 {
-    public const THEME_FOLDER = '_themes';
+    public const string THEME_FOLDER = '_themes';
 
-    public const THEME_DEFINITION_FILE = 'stakx-theme.yml';
+    public const string THEME_DEFINITION_FILE = 'stakx-theme.yml';
 
     private readonly string $themeFolderRelative;
 
@@ -62,9 +62,6 @@ class ThemeManager extends AssetManager
             $include = fs::appendPath($this->themeFolder, $include);
         }
     }
-
-
-
 
     public function copyFiles(): void
     {

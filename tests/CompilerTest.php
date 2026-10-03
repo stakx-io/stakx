@@ -12,15 +12,19 @@ use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Templating\Twig\TwigStakxBridgeFactory;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CompilerTest extends PHPUnit_Stakx_TestCase
 {
+    /**
+     * @param array<mixed> $sourcePages
+     * @param array<mixed> $expectedFiles
+     */
     #[DataProvider('provideCompileStaticAndRepeaterPageViewsCases')]
     public function testCompileStaticAndRepeaterPageViews(array $sourcePages, array $expectedFiles): void
     {
@@ -78,6 +82,9 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
         }
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideCompileStaticAndRepeaterPageViewsCases(): iterable
     {
         return [

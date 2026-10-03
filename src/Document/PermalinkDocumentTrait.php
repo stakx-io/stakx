@@ -15,7 +15,7 @@ trait PermalinkDocumentTrait
 {
     protected ?string $permalink = null;
 
-    /** @var string[]|null */
+    /** @var null|string[] */
     protected ?array $redirects = null;
 
     /** Extensions that need to be stripped from permalinks. */

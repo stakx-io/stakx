@@ -8,7 +8,6 @@
 namespace allejo\stakx\Event;
 
 use allejo\stakx\Document\BasePageView;
-
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -19,7 +18,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PageViewAdded extends Event
 {
-    public const NAME = 'pageview.item.added';
+    public const string NAME = 'pageview.item.added';
 
     public function __construct(private readonly BasePageView $pageView)
     {

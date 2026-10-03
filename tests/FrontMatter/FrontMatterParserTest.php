@@ -13,13 +13,13 @@ use allejo\stakx\FrontMatter\ExpandedValue;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use DateTime;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\Yaml\Yaml;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
 {
     public function testPrimitiveVariableUndefinedThrowsException(): void
@@ -174,6 +174,21 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
 
         $this->assertEquals($expected, $frontMatter);
         $this->assertTrue($fmp->hasExpansion());
+    }
+
+    public function testVariableExpansionWithNonStringScalars(): void
+    {
+        $frontMatter = [
+            'versions' => [1.5, true],
+            'permalink' => '/docs/{{versions}}/',
+        ];
+
+        $fmp = new FrontMatterParser($frontMatter);
+        $fmp->parse();
+
+        $permalinks = array_map(static fn (ExpandedValue $value): string => $value->getEvaluated(), $frontMatter['permalink'][0]);
+
+        $this->assertEquals(['/docs/1.5/', '/docs/1/'], $permalinks);
     }
 
     public function testVariableStringValueExpansionFromExternalVariables(): void

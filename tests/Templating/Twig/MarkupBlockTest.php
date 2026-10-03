@@ -8,10 +8,12 @@
 namespace allejo\stakx\Test\Templating\Twig;
 
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
  */
+#[CoversNothing]
 class MarkupBlockTest extends PHPUnit_Stakx_TestCase
 {
     public function testMarkdownBlockTagIsParsed(): void

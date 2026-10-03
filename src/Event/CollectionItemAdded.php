@@ -18,7 +18,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class CollectionItemAdded extends Event
 {
-    public const NAME = 'collection.item.added';
+    public const string NAME = 'collection.item.added';
 
     public function __construct(private readonly ContentItem $contentItem)
     {

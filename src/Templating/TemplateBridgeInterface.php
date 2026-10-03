@@ -23,9 +23,9 @@ interface TemplateBridgeInterface extends LoggerAwareInterface
     /**
      * Set a profiler for this bridge.
      *
-    public function setProfiler(?object $profiler): void;
-
-    /**
+     * public function setProfiler(?object $profiler): void;
+     *
+     * /**
      * Get the output of this profiler that'll be written to the console.
      */
     public function getProfilerOutput(Compiler $compiler): string;
@@ -53,7 +53,6 @@ interface TemplateBridgeInterface extends LoggerAwareInterface
      * Set or update a global variable within the template engine.
      *
      * These will be values that are **always** available to all templates that are compiled by stakx.
-     *
      */
     public function setGlobalVariable(string $key, mixed $value): void;
 

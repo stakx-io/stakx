@@ -18,7 +18,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class CompilerTemplateCreation extends Event
 {
-    public const NAME = 'compile.template_creation';
+    public const string NAME = 'compile.template_creation';
 
     public function __construct(private readonly BasePageView $pageView, private readonly TemplateInterface $template, private readonly string $theme)
     {

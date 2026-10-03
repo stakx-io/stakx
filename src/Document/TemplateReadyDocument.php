@@ -8,10 +8,11 @@
 namespace allejo\stakx\Document;
 
 use ArrayAccess;
+use IteratorAggregate;
 
 /**
- * @extends ArrayAccess<string, mixed>
- * @extends \IteratorAggregate<string, mixed>
+ * @extends ArrayAccess<array-key, mixed>
+ * @extends IteratorAggregate<array-key, mixed>
  *
  * An interface for any object that matches the following criteria.
  *
@@ -40,7 +41,7 @@ interface TemplateReadyDocument extends ArrayAccess, \IteratorAggregate, \JsonSe
     /**
      * Get the file path that this document will be written to.
      *
-     * @param string|null $permalink Get the target file from a given permalink. When this is null, it will call the
+     * @param null|string $permalink Get the target file from a given permalink. When this is null, it will call the
      *                               `permalink()` method.
      */
     public function getTargetFile(?string $permalink = null): string;

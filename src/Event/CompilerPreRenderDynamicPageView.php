@@ -19,7 +19,7 @@ class CompilerPreRenderDynamicPageView extends Event
 {
     use CompilerPreRenderTrait;
 
-    public const NAME = 'compiler.prerender.dynamic_pageview';
+    public const string NAME = 'compiler.prerender.dynamic_pageview';
 
     public function __construct(private CollectableItem $collectableItem)
     {

@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class DatasetDefinitionAdded extends Event
 {
-    public const NAME = 'dataset.definition.added';
+    public const string NAME = 'dataset.definition.added';
 
     public function __construct(private readonly string $datasetName, private readonly Folder $datasetFolder)
     {

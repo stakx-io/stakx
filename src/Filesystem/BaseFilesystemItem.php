@@ -20,13 +20,13 @@ class BaseFilesystemItem extends SplFileInfo
     private readonly string $rawPath;
 
     /**
-     * @param string|FilesystemPath $rawPath an absolute file path or a path relative to the current working directory
+     * @param FilesystemPath|string $rawPath an absolute file path or a path relative to the current working directory
      *
      * @since 0.2.0
      *
      * @throws FileNotFoundException
      */
-    public function __construct(string|FilesystemPath $rawPath)
+    public function __construct(FilesystemPath|string $rawPath)
     {
         $this->rawPath = (string)$rawPath;
         $realPath = fs::realpath($this->rawPath);

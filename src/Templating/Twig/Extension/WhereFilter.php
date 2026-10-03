@@ -34,14 +34,14 @@ use Twig\TwigFilter;
 class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
-     * @param iterable<mixed>     $array      The elements to filter through
-     * @param string              $key        The key value in an associative array or FrontMatter
-     * @param string              $comparison The actual comparison symbols being used
-     * @param mixed               $value      The value we're searching for
-     *
-     * @return array<mixed>
+     * @param iterable<mixed> $array      The elements to filter through
+     * @param string          $key        The key value in an associative array or FrontMatter
+     * @param string          $comparison The actual comparison symbols being used
+     * @param mixed           $value      The value we're searching for
      *
      * @throws SyntaxError
+     *
+     * @return array<mixed>
      */
     public function __invoke(iterable $array, string $key, string $comparison, mixed $value): array
     {

@@ -9,12 +9,12 @@ namespace allejo\stakx\Test\DataTransformer;
 
 use allejo\stakx\DataTransformer\XmlTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class XmlTransformerTest extends PHPUnit_Stakx_TestCase
 {
     public function testValidXmlData(): void

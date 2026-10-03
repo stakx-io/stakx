@@ -20,7 +20,7 @@ class CompilerPreRenderRepeaterPageView extends Event
 {
     use CompilerPreRenderTrait;
 
-    public const NAME = 'compiler.prerender.repeater_pageview';
+    public const string NAME = 'compiler.prerender.repeater_pageview';
 
     public function __construct(private RepeaterPageView $pageView, private ExpandedValue $expandedValue)
     {

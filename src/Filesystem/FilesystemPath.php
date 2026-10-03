@@ -25,7 +25,7 @@ final class FilesystemPath implements Stringable
 
     private bool $isVFS = false;
 
-    public function __construct(string|self $filePath, string $dirSep = DIRECTORY_SEPARATOR)
+    public function __construct(self|string $filePath, string $dirSep = DIRECTORY_SEPARATOR)
     {
         $filePath = (string)$filePath;
         $this->isWindows = $dirSep === '\\';
@@ -65,7 +65,6 @@ final class FilesystemPath implements Stringable
      * Generate a path based off this file path.
      *
      * This method will not modify the existing file path of this instance, use FilesystemPath::appendToPath() for that.
-     *
      */
     public function generatePath(string $append): FilesystemPath
     {

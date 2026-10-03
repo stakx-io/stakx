@@ -9,12 +9,12 @@ namespace allejo\stakx\Test\DataTransformer;
 
 use allejo\stakx\DataTransformer\JsonTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class JsonTransformerTest extends PHPUnit_Stakx_TestCase
 {
     public function testValidJsonData(): void

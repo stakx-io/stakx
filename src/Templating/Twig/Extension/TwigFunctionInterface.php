@@ -11,7 +11,7 @@ use Twig\TwigFunction;
 
 interface TwigFunctionInterface
 {
-    public const CONTAINER_TAG = 'stakx.twig_function';
+    public const string CONTAINER_TAG = 'stakx.twig_function';
 
     public static function get(): TwigFunction;
 }

@@ -9,30 +9,31 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\AnchorsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionException;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
 {
     /**
-     * @throws ReflectionException
+     * @param array<string, mixed> $options
+     * @param array<mixed>         $options
      */
     #[DataProvider('provideAnchorsFilterCases')]
     public function testAnchorsFilter(string $input, string $expected, array $options): void
     {
-        $options['html'] = $input;
-
-        $actual = trim($this->invokeClassFunctionWithNamedParams(AnchorsFilter::class, 'filter', $options));
+        $actual = trim(AnchorsFilter::filter($input, ...$options));
         $expected = trim($expected);
 
         $this->assertEquals($expected, $actual);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideAnchorsFilterCases(): iterable
     {
         return [

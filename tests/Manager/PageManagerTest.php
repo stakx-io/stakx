@@ -16,14 +16,14 @@ use allejo\stakx\Exception\CollectionNotFoundException;
 use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit\Framework\Stub\Stub;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\MockObject\Stub;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class PageManagerTest extends PHPUnit_Stakx_TestCase
 {
     public function testStaticPageViewTitles(): void
@@ -107,6 +107,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
 
         $pageViews = $pageManager->getPageViewsFlattened();
         $pageView = current($pageViews);
+        $this->assertInstanceOf(DynamicPageView::class, $pageView);
         $contentItems = $pageView->getCollectableItems();
 
         $this->assertEquals($collectionManager->getCollections()['books'], $contentItems);

@@ -30,7 +30,7 @@ class MarkdownParser extends ParsedownExtra
     /**
      * @param array<string, mixed> $Line
      *
-     * @return array<string, mixed>|null
+     * @return null|array<string, mixed>
      */
     protected function blockHeader(mixed $Line): ?array
     {
@@ -46,9 +46,9 @@ class MarkdownParser extends ParsedownExtra
 
     /**
      * @param array<string, mixed>      $Line
-     * @param array<string, mixed>|null $Block
+     * @param null|array<string, mixed> $Block
      *
-     * @return array<string, mixed>|null
+     * @return null|array<string, mixed>
      */
     protected function blockSetextHeader(mixed $Line, ?array $Block = null): ?array
     {
@@ -88,7 +88,7 @@ class MarkdownParser extends ParsedownExtra
     /**
      * @param array<string, mixed> $Excerpt
      *
-     * @return array<string, mixed>|null
+     * @return null|array<string, mixed>
      */
     protected function inlineImage(mixed $Excerpt): ?array
     {

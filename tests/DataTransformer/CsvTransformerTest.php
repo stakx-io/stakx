@@ -9,12 +9,12 @@ namespace allejo\stakx\Test\DataTransformer;
 
 use allejo\stakx\DataTransformer\CsvTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CsvTransformerTest extends PHPUnit_Stakx_TestCase
 {
     public function testValidCsvData(): void

@@ -10,8 +10,7 @@ namespace allejo\stakx\Test\AssetEngine;
 use allejo\stakx\AssetEngine\AssetEngineManager;
 use allejo\stakx\AssetEngine\Sass\SassEngine;
 use allejo\stakx\Compilation\Configuration;
-use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\StaticPageView;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\Event\CompilerPostRenderStaticPageView;
 use allejo\stakx\Event\ConfigurationParseComplete;
 use allejo\stakx\Event\PageManagerPostProcess;
@@ -21,15 +20,15 @@ use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Stub\Stub;
+use PHPUnit\Framework\MockObject\Stub;
 use ScssPhp\ScssPhp\Compiler as SassCompiler;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SassEngineTest extends PHPUnit_Stakx_TestCase
 {
     private ?SassEngine $sassEngine = null;
@@ -74,6 +73,9 @@ class SassEngineTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expectedEngine->compileString($this->sass)->getCss(), $actualEngine->parse($this->sass));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideSassOutputStyleFromConfigurationCases(): iterable
     {
         return [
@@ -153,7 +155,7 @@ class SassEngineTest extends PHPUnit_Stakx_TestCase
         $pageViews = &$pageManager->getPageViews();
 
         // Dispatch the compiler event, which triggers the sourcemap to be written
-        foreach ($pageViews[BasePageView::STATIC_TYPE] as $pageView)
+        foreach ($pageViews[PageViewType::Static->value] as $pageView)
         {
             $compileEvent = new CompilerPostRenderStaticPageView($pageView, $this->sass);
             $subscriber->compileAssetEnginePageViews($compileEvent);
@@ -162,10 +164,9 @@ class SassEngineTest extends PHPUnit_Stakx_TestCase
         $expectedFiles = ['styles.css', 'styles.css.map'];
         $actualFileCount = 0;
 
-        /** @var StaticPageView $pageView */
-        foreach ($pageViews[BasePageView::STATIC_TYPE] as $pageView)
+        foreach ($pageViews[PageViewType::Static->value] as $pageView)
         {
-            $filename = fs::getFilename($pageView->getTargetFile());
+            $filename = fs::getFileName($pageView->getTargetFile());
 
             if (in_array($filename, $expectedFiles))
             {
@@ -176,13 +177,15 @@ class SassEngineTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(count($expectedFiles), $actualFileCount);
     }
 
-    private function mockConfigurationGenerator(array $options): Configuration|Stub
+    /**
+     * @param array<mixed> $options
+     */
+    private function mockConfigurationGenerator(array $options): Configuration&Stub
     {
         $settings = [
             'scss' => $options,
         ];
 
-        /** @var Configuration|Stub $config */
         $config = $this->createStub(Configuration::class);
         $config
             ->method('getConfiguration')

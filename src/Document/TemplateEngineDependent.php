@@ -36,7 +36,7 @@ trait TemplateEngineDependent
      * Check whether this object has a reference to a collection or data item.
      *
      * @param string      $namespace 'collections' or 'data'
-     * @param string|null $needle    when null, check for a dependency on any item in the namespace
+     * @param null|string $needle    when null, check for a dependency on any item in the namespace
      */
     public function hasDependencyOnCollection(string $namespace, ?string $needle): bool
     {

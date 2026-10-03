@@ -103,9 +103,6 @@ class AssetManager extends TrackingManager
         ]);
     }
 
-
-
-
     /**
      * @param array<string, mixed> $options
      */

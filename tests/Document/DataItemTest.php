@@ -19,13 +19,13 @@ use allejo\stakx\Filesystem\File;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use DateTime;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DataItemTest extends PHPUnit_Stakx_TestCase
 {
     public function testJsonAsDataItem(): void

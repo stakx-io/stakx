@@ -24,12 +24,12 @@ use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * @implements IteratorAggregate<string, mixed>
- * @implements ArrayAccess<string, mixed>
+ * @implements IteratorAggregate<array-key, mixed>
+ * @implements ArrayAccess<array-key, mixed>
  */
 abstract class FrontMatterDocument extends ReadableDocument implements IteratorAggregate, ArrayAccess
 {
-    public const TEMPLATE = "---\n%s\n---\n\n%s";
+    public const string TEMPLATE = "---\n%s\n---\n\n%s";
 
     /**
      * Functions that are whitelisted and can be called from templates.
@@ -65,16 +65,16 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
     /**
      * FrontMatter that is read from user documents.
      *
-     * @var array<string, mixed>|null
+     * @var null|array<string, mixed>
      */
     protected ?array $frontMatter = null;
 
     /** @var int The number of lines that Twig template errors should offset. */
     protected int $lineOffset = 0;
 
-    ///
+    // /
     // Getter functions
-    ///
+    // /
 
     /**
      * @return ArrayIterator<string, mixed>
@@ -145,9 +145,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return $this->frontMatterParser->hasExpansion();
     }
 
-    ///
+    // /
     // ArrayAccess Implementation
-    ///
+    // /
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -188,9 +188,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return $this->frontMatter[$offset] ?? null;
     }
 
-    ///
+    // /
     // FrontMatter functionality
-    ///
+    // /
 
     protected function beforeReadContents(): bool
     {
@@ -340,9 +340,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         }
     }
 
-    ///
+    // /
     // Utility functions
-    ///
+    // /
 
     private function castDateTimeTimezone(float|int|string $epochTime): DateTime|false
     {

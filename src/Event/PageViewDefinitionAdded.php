@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PageViewDefinitionAdded extends Event
 {
-    public const NAME = 'pageview.definition.added';
+    public const string NAME = 'pageview.definition.added';
 
     public function __construct(private readonly Folder $folder)
     {

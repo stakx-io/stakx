@@ -81,6 +81,7 @@ $config
         'phpdoc_var_without_name' => false,
         'phpdoc_to_property_type' => true,
         'phpdoc_to_return_type' => true,
+        'php_unit_attributes' => true,
         'php_unit_fqcn_annotation' => false,
         'ternary_to_null_coalescing' => true,
         'yoda_style' => [

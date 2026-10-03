@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class CollectionDefinitionAdded extends Event
 {
-    public const NAME = 'collection.definition.added';
+    public const string NAME = 'collection.definition.added';
 
     public function __construct(private readonly string $collectionName, private readonly Folder $folder)
     {

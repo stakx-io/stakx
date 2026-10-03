@@ -57,13 +57,16 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
             $headingID = $heading->attributes->getNamedItem('id');
 
             if ($curr > $last) // If the current level is greater than the last level indent one level
-            {$toc .= '<ul>';
+            {
+                $toc .= '<ul>';
             }
             elseif ($curr < $last) // If the current level is less than the last level go up appropriate amount.
-            {$toc .= str_repeat('</li></ul>', $last - $curr) . '</li>';
+            {
+                $toc .= str_repeat('</li></ul>', $last - $curr) . '</li>';
             }
             else // If the current level is equal to the last.
-            {$toc .= '</li>';
+            {
+                $toc .= '</li>';
             }
 
             $toc .= '<li><a href="#' . $headingID->nodeValue . '">' . $heading->nodeValue . '</a>';

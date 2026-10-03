@@ -21,7 +21,7 @@ class CompilerPostRenderStaticPageView extends Event
 {
     use CompilerPostRenderTrait;
 
-    public const NAME = 'compiler.postrender.static_pageview';
+    public const string NAME = 'compiler.postrender.static_pageview';
 
     public function __construct(private StaticPageView $pageView, string|Stringable $compiledOutput)
     {

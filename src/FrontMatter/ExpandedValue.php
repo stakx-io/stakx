@@ -23,21 +23,15 @@ class ExpandedValue implements Stringable
      * The $key for the array would be the variable name without the % and the $value would be literal value that
      * replaced the variable in the string
      *
-     * @var string[]
+     * @var array<string, null|bool|float|int|string>
      */
     private array $iterators = [];
 
     /**
-     * ExpandedValue constructor.
-     *
-     * @param string $evaluated
+     * @param string $evaluated the original value with variables; it will be updated in-place as it's evaluated
      */
-    public function __construct(
-        /**
-         * Store the original value with variables and this value will be updated in-place as it's evaluated.
-         */
-        private $evaluated
-    ) {
+    public function __construct(private string $evaluated)
+    {
     }
 
     public function __toString(): string
@@ -61,10 +55,8 @@ class ExpandedValue implements Stringable
      *
      * As the string is being evaluated in the FrontMatterParser, this value will be updated as variables are iterated
      * through.
-     *
-     * @param string $string
      */
-    public function setEvaluated($string): void
+    public function setEvaluated(string $string): void
     {
         $this->evaluated = $string;
     }
@@ -72,7 +64,7 @@ class ExpandedValue implements Stringable
     /**
      * Get all of the variable replacements that were used in this evaluated string.
      *
-     * @return string[]
+     * @return array<string, null|bool|float|int|string>
      */
     public function getIterators(): array
     {
@@ -83,11 +75,8 @@ class ExpandedValue implements Stringable
      * Record the value of a variable replacement.
      *
      * The variable name should NOT contain the % and the value should be as-is
-     *
-     * @param string     $variableName
-     * @param int|string $variableValue
      */
-    public function setIterator($variableName, $variableValue): void
+    public function setIterator(string $variableName, bool|float|int|string|null $variableValue): void
     {
         $this->iterators[$variableName] = $variableValue;
     }

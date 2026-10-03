@@ -18,25 +18,14 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
 {
     use TemplateEngineDependent;
 
-    public const REPEATER_TYPE = 'repeater';
-
-    public const DYNAMIC_TYPE = 'dynamic';
-
-    public const STATIC_TYPE = 'static';
-
-    protected string $type;
-
     /**
      * Returns the type of PageView.
      */
-    public function getType(): string
-    {
-        return $this->type;
-    }
+    abstract public function getType(): PageViewType;
 
-    ///
+    // /
     // Static utilities
-    ///
+    // /
 
     /**
      * Create the appropriate object type when parsing a PageView.
@@ -64,9 +53,9 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
         return $instance;
     }
 
-    ///
+    // /
     // Virtual PageViews
-    ///
+    // /
 
     /**
      * Create a virtual PageView.
@@ -101,7 +90,7 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
      *
      * @return StaticPageView A virtual PageView with the redirection template
      */
-    public static function createRedirect($redirectFrom, $redirectTo, $redirectTemplate = false): StaticPageView
+    public static function createRedirect(string $redirectFrom, string $redirectTo, bool|string $redirectTemplate = false): StaticPageView
     {
         $frontMatter = [
             'permalink' => $redirectFrom,

@@ -8,15 +8,16 @@
 namespace allejo\stakx\Test\FrontMatter;
 
 use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\FrontMatterDocument;
 use allejo\stakx\Exception\InvalidSyntaxException;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FrontMatterFormatTest extends PHPUnit_Stakx_TestCase
 {
     #[DoesNotPerformAssertions]
@@ -175,7 +176,10 @@ class FrontMatterFormatTest extends PHPUnit_Stakx_TestCase
         $this->createFile(ContentItem::class, $expectedFormat);
     }
 
-    private function createFile(string $classType, string $content)
+    /**
+     * @param class-string<FrontMatterDocument> $classType
+     */
+    private function createFile(string $classType, string $content): FrontMatterDocument
     {
         $this->dummyFile
             ->setContent($content)

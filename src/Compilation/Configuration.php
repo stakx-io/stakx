@@ -22,11 +22,11 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class Configuration
 {
-    public const DEFAULT_NAME = '_config.yml';
+    public const string DEFAULT_NAME = '_config.yml';
 
-    public const IMPORT_KEYWORD = 'import';
+    public const string IMPORT_KEYWORD = 'import';
 
-    public const CACHE_FOLDER = '.stakx-cache';
+    public const string CACHE_FOLDER = '.stakx-cache';
 
     /**
      * A list of regular expressions or files directly related to stakx websites that should not be copied over to the
@@ -70,9 +70,9 @@ class Configuration
     ) {
     }
 
-    ///
+    // /
     // Getters
-    ///
+    // /
 
     public function isDebug(): bool
     {
@@ -95,7 +95,7 @@ class Configuration
     }
 
     /**
-     * @return string[]|null
+     * @return null|string[]
      */
     public function getDataFolders(): ?array
     {
@@ -103,7 +103,7 @@ class Configuration
     }
 
     /**
-     * @return array<array{name: string, folder: string}>|null
+     * @return null|array<array{name: string, folder: string}>
      */
     public function getDataSets(): ?array
     {
@@ -191,9 +191,9 @@ class Configuration
         return __::get($this->configuration, 'templates.redirect');
     }
 
-    ///
+    // /
     // Parsing
-    ///
+    // /
 
     /**
      * Parse a configuration file.

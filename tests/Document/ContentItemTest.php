@@ -17,14 +17,14 @@ use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\MarkupEngine\RstEngine;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Exception\ParseException;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ContentItemTest extends PHPUnit_Stakx_TestCase
 {
     public function testContentItemFilePath(): void
@@ -511,7 +511,8 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
     /**
      * Create a virtual ContentItem.
      *
-     * @param string $body
+     * @param string       $body
+     * @param array<mixed> $frontMatter
      */
     private function createContentItem(array $frontMatter, bool|string $body = 'Body Text', string $filename = 'document.md'): ContentItem
     {

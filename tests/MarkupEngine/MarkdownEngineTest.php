@@ -9,12 +9,12 @@ namespace allejo\stakx\Test\Engines\Markdown;
 
 use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MarkdownEngineTest extends PHPUnit_Stakx_TestCase
 {
     private ?MarkdownEngine $mdEngine = null;

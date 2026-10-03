@@ -12,7 +12,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class ConfigurationParseComplete extends Event
 {
-    public const NAME = 'configuration.parse.complete';
+    public const string NAME = 'configuration.parse.complete';
 
     public function __construct(private readonly Configuration $configuration)
     {

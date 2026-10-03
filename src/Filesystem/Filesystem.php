@@ -20,9 +20,8 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
 {
     /**
      * Build an absolute file or directory path separated by the OS specific directory separator.
-     *
      */
-    public function absolutePath(string|FilesystemPath ...$pathFragments): string
+    public function absolutePath(FilesystemPath|string ...$pathFragments): string
     {
         $first = (string)$pathFragments[0];
 
@@ -36,9 +35,8 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
 
     /**
      * Build a file or directory path separated by the OS specific directory separator.
-     *
      */
-    public function appendPath(string|FilesystemPath ...$pathFragments): string
+    public function appendPath(FilesystemPath|string ...$pathFragments): string
     {
         return implode(DIRECTORY_SEPARATOR, $pathFragments);
     }
@@ -88,7 +86,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath
      */
-    public function createFileObject(string|FilesystemPath $filePath): File
+    public function createFileObject(FilesystemPath|string $filePath): File
     {
         return new File($this->absolutePath($filePath));
     }
@@ -98,7 +96,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $path An absolute path
      */
-    public function getRelativePath(string|FilesystemPath $path): string
+    public function getRelativePath(FilesystemPath|string $path): string
     {
         return str_replace(Service::getWorkingDirectory() . DIRECTORY_SEPARATOR, '', (string)$path);
     }
@@ -108,7 +106,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath A file path
      */
-    public function getBaseName(string|FilesystemPath $filePath): string
+    public function getBaseName(FilesystemPath|string $filePath): string
     {
         return pathinfo((string)$filePath, PATHINFO_FILENAME);
     }
@@ -118,7 +116,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath A file path
      */
-    public function getFileName(string|FilesystemPath $filePath): string
+    public function getFileName(FilesystemPath|string $filePath): string
     {
         return pathinfo((string)$filePath, PATHINFO_BASENAME);
     }
@@ -128,7 +126,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath A file path
      */
-    public function getFolderPath(string|FilesystemPath $filePath): string
+    public function getFolderPath(FilesystemPath|string $filePath): string
     {
         return pathinfo((string)$filePath, PATHINFO_DIRNAME);
     }
@@ -140,7 +138,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @return string The extension of the file
      */
-    public function getExtension(string|FilesystemPath $filename): string
+    public function getExtension(FilesystemPath|string $filename): string
     {
         return pathinfo((string)$filename, PATHINFO_EXTENSION);
     }
@@ -152,7 +150,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @return string
      */
-    public function getMimeType(string|FilesystemPath $filePath): false|string
+    public function getMimeType(FilesystemPath|string $filePath): false|string
     {
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mimeType = finfo_file($finfo, (string)$filePath);
@@ -166,7 +164,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $folderPath
      */
-    public function isDir(string|FilesystemPath $folderPath): bool
+    public function isDir(FilesystemPath|string $folderPath): bool
     {
         return is_dir((string)$folderPath);
     }
@@ -176,7 +174,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath
      */
-    public function isFile(string|FilesystemPath $filePath): bool
+    public function isFile(FilesystemPath|string $filePath): bool
     {
         return is_file((string)$filePath);
     }
@@ -186,7 +184,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filePath
      */
-    public function isSymlink(string|FilesystemPath $filePath): bool
+    public function isSymlink(FilesystemPath|string $filePath): bool
     {
         return is_link((string)$filePath);
     }
@@ -196,7 +194,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $filename A file path
      */
-    public function removeExtension(string|FilesystemPath $filename): string
+    public function removeExtension(FilesystemPath|string $filename): string
     {
         return $this->appendPath(
             $this->getFolderPath($filename),
@@ -204,7 +202,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
         );
     }
 
-    public function path(string|FilesystemPath $path): FilesystemPath
+    public function path(FilesystemPath|string $path): FilesystemPath
     {
         return new FilesystemPath($path);
     }
@@ -221,7 +219,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $path
      */
-    public function realpath(string|FilesystemPath $path): false|string
+    public function realpath(FilesystemPath|string $path): false|string
     {
         return $this->isVFS($path) ? (string)$path : realpath((string)$path);
     }
@@ -231,7 +229,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @param string $path
      */
-    public function isVFS(string|FilesystemPath $path): bool
+    public function isVFS(FilesystemPath|string $path): bool
     {
         return str_starts_with((string)$path, 'vfs://');
     }

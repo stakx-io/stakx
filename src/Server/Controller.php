@@ -100,7 +100,6 @@ class Controller
      *
      * A normalized URL is one with `baseurl` stripped away from it. This is necessary because all permalinks in stakx
      * are handled without the base so it's necessary to be able to reference correct correct permalinks.
-     *
      */
     public static function normalizeUrl(string $url): string
     {

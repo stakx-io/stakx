@@ -9,13 +9,13 @@ namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\HtmlUtils;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class HtmlUtilsTest extends TestCase
 {
     public function testRenderedSmartQuotesRemain(): void

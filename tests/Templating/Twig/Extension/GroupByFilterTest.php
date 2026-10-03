@@ -9,12 +9,12 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\GroupByFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class GroupByFilterTest extends PHPUnit_Stakx_TestCase
 {
     public function testGroupByFilter(): void
@@ -141,6 +141,6 @@ class GroupByFilterTest extends PHPUnit_Stakx_TestCase
         $books = $this->bookCollectionProvider()['books'];
         $filter = new GroupByFilter();
 
-        $this->assertTriggersWarning(static fn () => $filter($books, 'animals'));
+        $this->assertTriggersWarning(static fn (): array => $filter($books, 'animals'));
     }
 }

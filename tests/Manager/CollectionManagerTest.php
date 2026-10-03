@@ -15,13 +15,13 @@ use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit\Framework\Stub\Stub;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\MockObject\Stub;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CollectionManagerTest extends PHPUnit_Stakx_TestCase
 {
     private ?CollectionManager $cm = null;
@@ -98,7 +98,6 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
 
         $contentItem = $this->cm->getContentItem($file->getRelativeFilePath());
 
-        $this->assertNotNull($contentItem);
         $this->assertEquals('My Books', $contentItem->getNamespace());
         $this->assertEquals('0763680877', $contentItem['isbn_10']);
     }

@@ -96,7 +96,7 @@ class CollectionManager extends TrackingManager
     /**
      * Parse every collection and store them in the manager.
      *
-     * @param array<array{name: string, folder: string}>|null $collections An array of definitions for collections
+     * @param null|array<array{name: string, folder: string}> $collections An array of definitions for collections
      */
     public function parseCollections(?array $collections): void
     {

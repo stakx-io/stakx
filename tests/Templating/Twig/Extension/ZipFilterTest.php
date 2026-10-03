@@ -9,15 +9,20 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\ZipFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ZipFilterTest extends PHPUnit_Stakx_TestCase
 {
+    /**
+     * @param array<mixed> $a1
+     * @param array<mixed> $a2
+     * @param array<mixed> $expected
+     */
     #[DataProvider('provideZipFilterCases')]
     public function testZipFilter(array $a1, array $a2, string $glue, bool $strict, array $expected): void
     {
@@ -27,6 +32,9 @@ class ZipFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideZipFilterCases(): iterable
     {
         return [

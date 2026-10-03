@@ -15,7 +15,7 @@ use allejo\stakx\Manager\PageManager;
  */
 interface AssetEngineInterface
 {
-    public const CONTAINER_TAG = 'stakx.asset_engine';
+    public const string CONTAINER_TAG = 'stakx.asset_engine';
 
     /**
      * A unique-ish name used to identify this asset engine.

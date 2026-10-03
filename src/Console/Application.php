@@ -11,7 +11,6 @@ use allejo\stakx\Console\Command\BuildCommand;
 use allejo\stakx\Console\Command\ServeCommand;
 use Exception;
 use LogicException;
-use ProjectServiceContainer;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -50,9 +49,9 @@ class Application extends BaseApplication
         return parent::run($input, $output);
     }
 
-    ///
+    // /
     // Application Settings
-    ///
+    // /
 
     /**
      * Get whether the application is being run in safe mode.
@@ -86,9 +85,9 @@ class Application extends BaseApplication
         $this->useCache = $useCache;
     }
 
-    ///
+    // /
     // Container Settings
-    ///
+    // /
 
     /**
      * Get the Service container.

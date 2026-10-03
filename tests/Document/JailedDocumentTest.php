@@ -8,21 +8,22 @@
 namespace allejo\stakx\Test\Document;
 
 use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use BadMethodCallException;
 use DateTime;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 {
-    public function getJailObject()
+    public function getJailObject(): JailedDocument
     {
         $url = fs::appendPath(__DIR__, '..', 'assets', 'PageViews', 'jail.html.twig');
         $pageView = new StaticPageView($this->createFileObjectFromPath($url));
@@ -99,6 +100,6 @@ class JailedDocumentTest extends PHPUnit_Stakx_TestCase
         /** @var ContentItem $contentItem */
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class);
         $jailable = $contentItem->createJail();
-        $jailable->getLineOffset();
+        $jailable->__call('getLineOffset', []);
     }
 }

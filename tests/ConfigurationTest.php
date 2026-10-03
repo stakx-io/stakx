@@ -11,13 +11,13 @@ use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Service;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConfigurationTest extends PHPUnit_Stakx_TestCase
 {
     private ?Configuration $sampleConfig = null;
@@ -148,9 +148,12 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($configPath));
 
-        $this->assertStringContains('parsing failed...', StreamInterceptor::$output);
+        $this->assertStringContainsString('parsing failed...', StreamInterceptor::$output);
     }
 
+    /**
+     * @param array<mixed> $rules
+     */
     #[DataProvider('provideConfigurationImportsCases')]
     public function testConfigurationImports(array $rules): void
     {
@@ -175,6 +178,9 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         }
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideConfigurationImportsCases(): iterable
     {
         return [
@@ -326,18 +332,6 @@ value_one: 1
     public function testConfigurationImportSymlinkFails(): void
     {
         $this->markTestIncomplete('This needs to be enabled/changed when I test against a sample site and not vfs.');
-
-        $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - my_sym.yml");
-        $this->createPhysicalFile('original_file.yml', 'value: one');
-        $this->fs->symlink(
-            $this->fs->appendPath($this->assetFolder, 'original_file.yml'),
-            $this->fs->appendPath($this->assetFolder, 'my_sym.yml')
-        );
-
-        $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
-        $config->parse(new File($masterConfig));
-
-        $this->assertStringContainsString('a symbolically linked file', StreamInterceptor::$output);
     }
 
     public function testConfigurationImportFileNotFound(): void
@@ -387,6 +381,9 @@ value_one: 1
         $this->assertStringContainsString('invalid import:', StreamInterceptor::$output);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideConfigurationInvalidImportArrayFailsCases(): iterable
     {
         return [
@@ -407,6 +404,9 @@ value_one: 1
         $this->assertStringContainsString('the reserved "import" keyword can only be an array', StreamInterceptor::$output);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideConfigurationImportNotAnArrayCases(): iterable
     {
         return [

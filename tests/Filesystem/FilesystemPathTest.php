@@ -10,12 +10,12 @@ namespace allejo\stakx\Test\Filesystem;
 use allejo\stakx\Filesystem\FilesystemPath;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FilesystemPathTest extends PHPUnit_Stakx_TestCase
 {
     public function testCannotAppendToFilePath(): void

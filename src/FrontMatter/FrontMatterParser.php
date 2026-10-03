@@ -70,17 +70,17 @@ use Exception;
  */
 class FrontMatterParser
 {
-    public const ANY_VARIABLE = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
+    public const string ANY_VARIABLE = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
 
     /**
      * The RegEx used to identify Front Matter variables.
      */
-    public const VARIABLE_DEF = '/(?<!\\\){{\s*([a-zA-Z]+)\s*}}/';
+    public const string VARIABLE_DEF = '/(?<!\\\){{\s*([a-zA-Z]+)\s*}}/';
 
     /**
      * The RegEx used to identify special variables.
      */
-    public const ARRAY_DEF = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
+    public const string ARRAY_DEF = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
 
     /**
      * A list of special fields in the Front Matter that will support expansion.
@@ -160,10 +160,10 @@ class FrontMatterParser
     public static function transformVariableSyntax(string $input): string
     {
         // Transform %{variable.name} to {{variable.name}} first (to avoid conflicts with %variable)
-        $input = preg_replace_callback('/(?<!\\\)%\{([a-zA-Z][a-zA-Z0-9_\.]*[a-zA-Z0-9_]?)\}/', fn ($matches) => '{{' . $matches[1] . '}}', $input);
+        $input = preg_replace_callback('/(?<!\\\)%\{([a-zA-Z][a-zA-Z0-9_\.]*[a-zA-Z0-9_]?)\}/', fn ($matches): string => '{{' . $matches[1] . '}}', $input);
 
         // Transform %variable to {{variable}} (only match word characters, end at word boundary)
-        return preg_replace_callback('/(?<!\\\)%([a-zA-Z][a-zA-Z0-9_]*)/', fn ($matches) => '{{' . $matches[1] . '}}', $input);
+        return preg_replace_callback('/(?<!\\\)%([a-zA-Z][a-zA-Z0-9_]*)/', fn ($matches): string => '{{' . $matches[1] . '}}', $input);
     }
 
     /**
@@ -283,9 +283,9 @@ class FrontMatterParser
      *
      * @param string|string[] $fmStatement
      *
-     * @return array<string|ExpandedValue[]>
+     * @return array<ExpandedValue[]|string>
      */
-    private function evaluateExpandableField(string $key, string|array $fmStatement): array
+    private function evaluateExpandableField(string $key, array|string $fmStatement): array
     {
         if (!is_array($fmStatement))
         {
@@ -315,15 +315,15 @@ class FrontMatterParser
     /**
      * Convert a string or an array into an array of ExpandedValue objects created through "value expansion".
      *
-     * @param string                       $frontMatterKey     The current hierarchy of the Front Matter keys being used
-     * @param string|array<string|ExpandedValue> $expandableValue    The Front Matter value that will be expanded
-     * @param string[]                     $arrayVariableNames The Front Matter variable names that reference arrays
-     *
-     * @return ExpandedValue[]
+     * @param string                             $frontMatterKey     The current hierarchy of the Front Matter keys being used
+     * @param array<ExpandedValue|string>|string $expandableValue    The Front Matter value that will be expanded
+     * @param string[]                           $arrayVariableNames The Front Matter variable names that reference arrays
      *
      * @throws YamlUnsupportedVariableException If a multidimensional array is given for value expansion
+     *
+     * @return ExpandedValue[]
      */
-    private function evaluateArrayType(string $frontMatterKey, string|array $expandableValue, array $arrayVariableNames): array
+    private function evaluateArrayType(string $frontMatterKey, array|string $expandableValue, array $arrayVariableNames): array
     {
         if (!is_array($expandableValue))
         {

@@ -22,7 +22,7 @@ class CompilerPostRenderRepeaterPageView extends Event
 {
     use CompilerPostRenderTrait;
 
-    public const NAME = 'compiler.postrender.repeater_pageview';
+    public const string NAME = 'compiler.postrender.repeater_pageview';
 
     public function __construct(private RepeaterPageView $pageView, private ExpandedValue $expandedValue, string|Stringable $compiledOutput)
     {

@@ -31,17 +31,17 @@ final class FileExplorer extends RecursiveFilterIterator implements Stringable
      * A bitwise flag to have FileExplorer ignore all files unless its been explicitly included; all other files will be
      * ignored.
      */
-    public const INCLUDE_ONLY_FILES = 0x1;
+    public const int INCLUDE_ONLY_FILES = 0x1;
 
     /**
      * A bitwise flag to have FileExplorer search files starting with a period as well.
      */
-    public const ALLOW_DOT_FILES = 0x2;
+    public const int ALLOW_DOT_FILES = 0x2;
 
     /**
      * A bitwise flag to have FileExplorer ignore any directories.
      */
-    public const IGNORE_DIRECTORIES = 0x4;
+    public const int IGNORE_DIRECTORIES = 0x4;
 
     /**
      * A list of common version control folders to ignore.
@@ -200,11 +200,11 @@ final class FileExplorer extends RecursiveFilterIterator implements Stringable
      *
      * @deprecated use `FileExplorer::createFromDefinition()` instead
      *
-     * @param string|Folder $folder   The path to the folder we're scanning
+     * @param Folder|string $folder   The path to the folder we're scanning
      * @param string[]      $includes
      * @param string[]      $excludes
      */
-    public static function create(string|Folder $folder, array $includes = [], array $excludes = [], ?int $flags = null): FileExplorer
+    public static function create(Folder|string $folder, array $includes = [], array $excludes = [], ?int $flags = null): FileExplorer
     {
         $folder = (string)fs::realpath((string)$folder);
         $iterator = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);

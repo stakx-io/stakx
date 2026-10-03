@@ -26,7 +26,6 @@ class WebServer
      * Return a 200 HTML Response.
      *
      * This is just a utility function available.
-     *
      */
     public static function return200(string $content, string $mimeType = 'text/html'): Response
     {

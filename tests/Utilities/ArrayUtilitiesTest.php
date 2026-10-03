@@ -8,22 +8,28 @@
 namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\ArrayUtilities;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ArrayUtilitiesTest extends TestCase
 {
+    /**
+     * @param array<mixed> $arr
+     */
     #[DataProvider('provideIsMultidimensionalCases')]
     public function testIsMultidimensional(array $arr, bool $result): void
     {
         $this->assertEquals($result, ArrayUtilities::is_multidimensional($arr));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideIsMultidimensionalCases(): iterable
     {
         return [
@@ -42,12 +48,18 @@ class ArrayUtilitiesTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<mixed> $arr
+     */
     #[DataProvider('provideArrayCanBeIndexedCases')]
     public function testArrayCanBeIndexed(array $arr, bool $result, string $index): void
     {
         $this->assertEquals($result, ArrayUtilities::array_can_be_indexed($arr, $index));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideArrayCanBeIndexedCases(): iterable
     {
         return [
@@ -108,12 +120,19 @@ class ArrayUtilitiesTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<mixed> $arr
+     * @param array<mixed> $result
+     */
     #[DataProvider('provideArrayIndexByKeyCases')]
     public function testArrayIndexByKey(array $arr, array $result, string $index): void
     {
         $this->assertEquals($result, ArrayUtilities::array_index_by_key($arr, $index));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideArrayIndexByKeyCases(): iterable
     {
         return [
@@ -158,6 +177,11 @@ class ArrayUtilitiesTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<mixed> $result
+     * @param array<mixed> $arr1
+     * @param array<mixed> $arr2
+     */
     #[DataProvider('provideArrayMergeDefaultsCases')]
     public function testArrayMergeDefaults(array $result, array $arr1, array $arr2, string $indexKey): void
     {
@@ -169,6 +193,9 @@ class ArrayUtilitiesTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideArrayMergeDefaultsCases(): iterable
     {
         return [

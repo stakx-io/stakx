@@ -8,7 +8,6 @@
 namespace allejo\stakx\Console\Command;
 
 use allejo\stakx\Console\Application;
-
 use LogicException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Container;

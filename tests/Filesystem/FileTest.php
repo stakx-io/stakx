@@ -9,13 +9,13 @@ namespace allejo\stakx\Test\Filesystem;
 
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FileTest extends PHPUnit_Stakx_TestCase
 {
     private ?string $absPath = null;

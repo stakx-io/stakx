@@ -25,19 +25,19 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'build', description: 'Builds the stakx website')]
 class BuildCommand extends ContainerAwareCommand
 {
-    public const NO_CONF = 'no-conf';
+    public const string NO_CONF = 'no-conf';
 
-    public const NO_CLEAN = 'no-clean';
+    public const string NO_CLEAN = 'no-clean';
 
-    public const USE_DRAFTS = 'use-drafts';
+    public const string USE_DRAFTS = 'use-drafts';
 
-    public const WATCHING = 'watching';
+    public const string WATCHING = 'watching';
 
-    public const USE_CACHE = 'use-cache';
+    public const string USE_CACHE = 'use-cache';
 
-    public const SAFE_MODE = 'safe';
+    public const string SAFE_MODE = 'safe';
 
-    public const BUILD_PROFILE = 'profile';
+    public const string BUILD_PROFILE = 'profile';
 
     protected function configure(): void
     {

@@ -9,15 +9,18 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\OrderFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OrderFilterTest extends PHPUnit_Stakx_TestCase
 {
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArray(array $dataset): void
     {
@@ -45,6 +48,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArray(array $dataset): void
     {
@@ -72,6 +78,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArrayCaseSensitive(array $dataset): void
     {
@@ -99,6 +108,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArrayCaseSensitive(array $dataset): void
     {
@@ -126,6 +138,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArrayCaseInsensitive(array $dataset): void
     {
@@ -153,6 +168,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArrayCaseInsensitive(array $dataset): void
     {
@@ -180,6 +198,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function dataProvider_singleLevelArray(): iterable
     {
         return [
@@ -206,6 +227,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         ];
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_multiLevelArray')]
     public function testOrderFilterAscNestedArray(array $dataset): void
     {
@@ -235,6 +259,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @param array<mixed> $dataset
+     */
     #[DataProvider('dataProvider_multiLevelArray')]
     public function testOrderFilterDescNestedArray(array $dataset): void
     {
@@ -265,6 +292,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function dataProvider_multiLevelArray(): iterable
     {
         return [
@@ -323,6 +353,9 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         }
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function keyProvider(): iterable
     {
         return [

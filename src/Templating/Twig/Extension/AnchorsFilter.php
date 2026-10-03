@@ -15,20 +15,20 @@ use Twig\TwigFilter;
 class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
-     * @param string $html          The HTML we'll be processing
-     * @param bool   $beforeHeading Set to true if the anchor should be placed before the heading's content
+     * @param string                $html          The HTML we'll be processing
+     * @param bool                  $beforeHeading Set to true if the anchor should be placed before the heading's content
      * @param array<string, string> $anchorAttrs   Any custom HTML attributes that will be added to the `<a>` tag; you may NOT use
-     *                              `href`, `class`, or `title`
-     * @param string $anchorBody    The content that will be placed inside the anchor; the `{heading}` placeholder is
-     *                              available
-     * @param string $anchorClass   The class(es) that will be used for each anchor. Separate multiple classes with a
-     *                              space
-     * @param string $anchorTitle   The title attribute that will be used for anchors; the `{heading}` placeholder is
-     *                              available
-     * @param int    $hMin          The minimum header level to build an anchor for; any header lower than this value
-     *                              will be ignored
-     * @param int    $hMax          The maximum header level to build an anchor for; any header greater than this value
-     *                              will be ignored
+     *                                             `href`, `class`, or `title`
+     * @param string                $anchorBody    The content that will be placed inside the anchor; the `{heading}` placeholder is
+     *                                             available
+     * @param string                $anchorClass   The class(es) that will be used for each anchor. Separate multiple classes with a
+     *                                             space
+     * @param string                $anchorTitle   The title attribute that will be used for anchors; the `{heading}` placeholder is
+     *                                             available
+     * @param int                   $hMin          The minimum header level to build an anchor for; any header lower than this value
+     *                                             will be ignored
+     * @param int                   $hMax          The maximum header level to build an anchor for; any header greater than this value
+     *                                             will be ignored
      */
     public static function filter(?string $html, bool $beforeHeading = false, array $anchorAttrs = [], string $anchorBody = '', string $anchorClass = '', string $anchorTitle = '', int $hMin = 1, int $hMax = 6): string
     {

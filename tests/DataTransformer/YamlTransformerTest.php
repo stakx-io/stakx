@@ -11,12 +11,12 @@ use allejo\stakx\DataTransformer\YamlTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use DateTime;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class YamlTransformerTest extends PHPUnit_Stakx_TestCase
 {
     public function testValidYamlData(): void

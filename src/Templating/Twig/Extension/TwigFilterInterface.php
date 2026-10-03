@@ -11,7 +11,7 @@ use Twig\TwigFilter;
 
 interface TwigFilterInterface
 {
-    public const CONTAINER_TAG = 'stakx.twig_filter';
+    public const string CONTAINER_TAG = 'stakx.twig_filter';
 
     public static function get(): TwigFilter;
 }

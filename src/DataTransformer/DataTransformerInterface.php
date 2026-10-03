@@ -12,7 +12,7 @@ namespace allejo\stakx\DataTransformer;
  */
 interface DataTransformerInterface
 {
-    public const CONTAINER_TAG = 'stakx.data_transformer';
+    public const string CONTAINER_TAG = 'stakx.data_transformer';
 
     /**
      * Transform content to an associative array.

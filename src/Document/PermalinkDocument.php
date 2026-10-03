@@ -20,7 +20,7 @@ interface PermalinkDocument
     /**
      * Get the destination of where this Content Item would be written to when the website is compiled.
      *
-     * @param string|null $permalink Get the target file from a given permalink. When this is null, it will call the
+     * @param null|string $permalink Get the target file from a given permalink. When this is null, it will call the
      *                               `permalink()` method.
      */
     public function getTargetFile(?string $permalink = null): string;

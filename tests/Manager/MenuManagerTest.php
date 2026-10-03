@@ -12,12 +12,12 @@ use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Manager\MenuManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MenuManagerTest extends PHPUnit_Stakx_TestCase
 {
     private ?MenuManager $mm = null;
@@ -193,6 +193,9 @@ class MenuManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertCount(2, $menu['authors']->getChildren());
     }
 
+    /**
+     * @param array<mixed> $pageViews
+     */
     private function menuFrontMatterEvaluator(array &$pageViews): void
     {
         foreach ($pageViews as $pageView)

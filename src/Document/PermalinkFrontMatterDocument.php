@@ -16,7 +16,7 @@ abstract class PermalinkFrontMatterDocument extends FrontMatterDocument implemen
 {
     use PermalinkDocumentTrait;
 
-    public function buildPermalink($force = false): void
+    public function buildPermalink(bool $force = false): void
     {
         if ($this->permalink !== null && !$force)
         {

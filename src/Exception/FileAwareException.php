@@ -7,8 +7,8 @@
 
 namespace allejo\stakx\Exception;
 
-use Throwable;
 use RuntimeException;
+use Throwable;
 use Twig\Error\SyntaxError;
 
 /**

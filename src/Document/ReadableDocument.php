@@ -192,7 +192,7 @@ abstract class ReadableDocument
      *
      * @throws RuntimeException when the file cannot be read
      */
-    abstract protected function readContents($mixed): mixed;
+    abstract protected function readContents(mixed $mixed): mixed;
 
     /**
      * After the Document's content has been read, process it and handle any parsing that's needed.

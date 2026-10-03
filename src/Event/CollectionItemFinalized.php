@@ -19,7 +19,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class CollectionItemFinalized extends Event
 {
-    public const NAME = 'collection.item.finalized';
+    public const string NAME = 'collection.item.finalized';
 
     public function __construct(private readonly CollectableItem $contentItem)
     {

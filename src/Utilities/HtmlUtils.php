@@ -47,7 +47,7 @@ abstract class HtmlUtils
 
         libxml_clear_errors();
 
-        $result = (new DOMXPath($DOMDocument))->query($xpathQuery);
+        $result = new DOMXPath($DOMDocument)->query($xpathQuery);
 
         if ($result === false)
         {

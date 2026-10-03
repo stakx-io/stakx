@@ -13,18 +13,19 @@ use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Templating\Twig\Extension\WhereFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Error\SyntaxError;
 use Twig\TwigFilter;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class WhereFilterTest extends PHPUnit_Stakx_TestCase
 {
-    private ?array $dataset = null;
+    /** @var array<array<string, mixed>> */
+    private array $dataset = [];
 
     protected function setUp(): void
     {
@@ -96,14 +97,13 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
      * @param string $fxn        The assertion function to test
      * @param string $key        The array key we'll be checking
      * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we are looking for
      */
     #[DataProvider('provideWhereFilterCases')]
     public function testWhereFilter(string $fxn, string $key, string $comparison, int|string $value): void
     {
         $whereFilter = new WhereFilter();
         $filtered = $whereFilter($this->dataset, $key, $comparison, $value);
-        $this->assertIsArray($filtered);
+        $this->assertContainsOnlyArray($filtered);
 
         foreach ($filtered as $item)
         {
@@ -111,6 +111,9 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
         }
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideWhereFilterCases(): iterable
     {
         return [
@@ -195,7 +198,6 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
     /**
      * @param string $fm         The front matter key we'll be checking
      * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we're looking for the front matter to match
      * @param int    $count      The amount of entries we're expecting to match this rule
      */
     #[DataProvider('provideWhereFilterContentItemAssertCountCases')]
@@ -209,6 +211,9 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertCount($count, $trueResults);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideWhereFilterContentItemAssertCountCases(): iterable
     {
         return [

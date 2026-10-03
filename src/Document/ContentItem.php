@@ -23,9 +23,9 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
         $this->markupEngine = $manager->getEngineByExtension($this->getExtension());
     }
 
-    ///
+    // /
     // Permalink management
-    ///
+    // /
 
     public function handleSpecialRedirects(): void
     {
@@ -44,9 +44,9 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
         }
     }
 
-    ///
+    // /
     // Document body transformation
-    ///
+    // /
 
     /**
      * @throws TemplateErrorInterface

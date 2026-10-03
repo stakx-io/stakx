@@ -15,15 +15,15 @@ use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\Twig\Extension\BaseUrlFunction;
 use allejo\stakx\Templating\Twig\TwigExtension;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
 {
     private Environment $twig_env;
@@ -33,13 +33,16 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         parent::setUp();
 
         $extension = new TwigExtension($this->createStub(MarkupEngineManager::class));
-        $extension->addFilters([new BaseUrlFunction()]);
+        $extension->addFunctions([new BaseUrlFunction()]);
 
         $loader = new FilesystemLoader();
         $this->twig_env = new Environment($loader);
         $this->twig_env->addExtension($extension);
     }
 
+    /**
+     * @param null|array<string, mixed>|StaticPageView|string $assetPath
+     */
     #[DataProvider('provideBaseUrlFunctionCases')]
     public function testBaseUrlFunction(string $expected, string $base, array|StaticPageView|string|null $assetPath): void
     {
@@ -58,6 +61,9 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $url);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideBaseUrlFunctionCases(): iterable
     {
         return [
@@ -156,6 +162,9 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($result, $url);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideUrlFilterWithExternalUrlCases(): iterable
     {
         return [

@@ -14,13 +14,13 @@ use allejo\stakx\DataTransformer\XmlTransformer;
 use allejo\stakx\DataTransformer\YamlTransformer;
 use allejo\stakx\Exception\UnsupportedDataTypeException;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
 {
     private ?DataTransformerManager $transformer = null;
@@ -38,16 +38,15 @@ class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
         ]);
     }
 
-    /**
-     * @param mixed $class
-     * @param mixed $extension
-     */
     #[DataProvider('provideCorrectTransformerCases')]
     public function testCorrectTransformer(string $class, string $extension): void
     {
         $this->assertInstanceOf($class, $this->transformer->getTransformer($extension));
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideCorrectTransformerCases(): iterable
     {
         return [

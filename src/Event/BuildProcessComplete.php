@@ -16,7 +16,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class BuildProcessComplete extends Event
 {
-    public const NAME = 'build.process.complete';
+    public const string NAME = 'build.process.complete';
 
     public function __construct()
     {

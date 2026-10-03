@@ -90,7 +90,7 @@ abstract class TrackingManager extends BaseManager
         return $this->handleTrackableItem($filePath);
     }
 
-    public function getTracked(string|FilesystemPath $filePath): mixed
+    public function getTracked(FilesystemPath|string $filePath): mixed
     {
         if ($this->isTracked($filePath))
         {
@@ -103,9 +103,9 @@ abstract class TrackingManager extends BaseManager
     /**
      * Check whether a file is already being tracked.
      *
-     * @param string|FilesystemPath $filePath The relative path of the file
+     * @param FilesystemPath|string $filePath The relative path of the file
      */
-    public function isTracked(string|FilesystemPath $filePath): bool
+    public function isTracked(FilesystemPath|string $filePath): bool
     {
         return array_key_exists((string)$filePath, $this->trackedItemsFlattened);
     }
@@ -120,15 +120,7 @@ abstract class TrackingManager extends BaseManager
      */
     public function shouldBeTracked(string $filePath): bool
     {
-        foreach ($this->folderDefinitions as $folder)
-        {
-            if (str_starts_with($filePath, $folder))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->folderDefinitions, fn (string $folder): bool => str_starts_with($filePath, $folder));
     }
 
     /**
@@ -141,13 +133,12 @@ abstract class TrackingManager extends BaseManager
         return $this->handleTrackableItem($filePath);
     }
 
-    ///
+    // /
     // Internal object handling
-    ///
+    // /
 
     /**
      * Initialize a namespace that will be tracked.
-     *
      */
     protected function declareTrackingNamespace(string $namespace): void
     {
@@ -166,7 +157,6 @@ abstract class TrackingManager extends BaseManager
 
     /**
      * Add a ReadableDocument to the tracker.
-     *
      */
     protected function addObjectToTracker(ReadableDocument $trackedItem, ?string $namespace = null): void
     {
@@ -184,7 +174,6 @@ abstract class TrackingManager extends BaseManager
 
     /**
      * Remove an entry from the tracked items array.
-     *
      */
     protected function delObjectFromTracker(ReadableDocument $trackedItem, ?string $namespace = null): void
     {
@@ -200,9 +189,9 @@ abstract class TrackingManager extends BaseManager
         unset($this->trackedItemsFlattened[$trackedItem->getIndexName()]);
     }
 
-    ///
+    // /
     // Extra options stored for future use
-    ///
+    // /
 
     /**
      * Save a folder that is tracked by this manager and its respective options.
@@ -229,16 +218,15 @@ abstract class TrackingManager extends BaseManager
 
     /**
      * Delete any options that were saved corresponding to an item.
-     *
      */
     protected function forgetTrackerOptions(string $filePath): void
     {
         unset($this->trackedItemsOptions[$filePath]);
     }
 
-    ///
+    // /
     // Handling of trackable items
-    ///
+    // /
 
     /**
      * Parse the specified folder for items to track.
@@ -277,18 +265,18 @@ abstract class TrackingManager extends BaseManager
      */
     abstract protected function handleTrackableItem(File $filePath, array $options = []): mixed;
 
-    ///
+    // /
     // Utility functions
-    ///
+    // /
 
     /**
      * Return an array of JailedDocuments created from the tracked items.
      *
      * @param array<string, CollectableItem&TemplateReadyDocument> $elements An array of elements to get jailed versions of
-     * @param Closure|null                                         $name     a closure to generate the name of the element that will be used as the key in
+     * @param null|Closure                                         $name     a closure to generate the name of the element that will be used as the key in
      *                                                                       this associative array
      *
-     * @return array<string, JailedDocument|array<string, JailedDocument>>
+     * @return array<string, array<string, JailedDocument>|JailedDocument>
      */
     protected static function getJailedTrackedItems(array &$elements, ?Closure $name = null): array
     {

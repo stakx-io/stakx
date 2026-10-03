@@ -10,12 +10,12 @@ namespace allejo\stakx\test\Templating\Twig\Extension;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Templating\Twig\Extension\SelectFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SelectFilterTest extends PHPUnit_Stakx_TestCase
 {
     public function testSelectFilterWithDefaultSettings(): void
@@ -135,7 +135,10 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(['php', 'programming', 'cooking'], $results);
     }
 
-    private function getDummyCollection()
+    /**
+     * @return ContentItem[]
+     */
+    private function getDummyCollection(): array
     {
         return $this->createMultipleFrontMatterDocumentsOfType(ContentItem::class, [
             ['frontmatter' => ['tags' => ['red', 'blue']]],

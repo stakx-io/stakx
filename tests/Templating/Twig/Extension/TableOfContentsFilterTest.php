@@ -11,23 +11,15 @@ use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\Templating\Twig\Extension\TableOfContentsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    /**
-     * @param mixed $markdown
-     * @param mixed $expectedHTML
-     * @param mixed $id
-     * @param mixed $class
-     * @param mixed $hMin
-     * @param mixed $hMax
-     */
     #[DataProvider('provideTableOfContentsFilterCases')]
     public function testTableOfContentsFilter(string $markdown, string $expectedHTML, ?string $id, ?string $class, int $hMin, int $hMax): void
     {
@@ -48,6 +40,9 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($result, $expected);
     }
 
+    /**
+     * @return iterable<array<mixed>>
+     */
     public static function provideTableOfContentsFilterCases(): iterable
     {
         return [

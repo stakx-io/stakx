@@ -12,8 +12,6 @@ namespace allejo\stakx\Filesystem;
  */
 class FileExplorerDefinition
 {
-    public Folder $folder;
-
     /** @var string[] */
     public array $includes = [];
 
@@ -22,8 +20,7 @@ class FileExplorerDefinition
 
     public ?int $flags = null;
 
-    public function __construct(Folder $folder)
+    public function __construct(public Folder $folder)
     {
-        $this->folder = $folder;
     }
 }

@@ -24,9 +24,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class Logger extends AbstractLogger
 {
-    public const string INFO = 'info';
-    public const string ERROR = 'error';
-
     /** @var array<string, int> */
     private array $verbosityLevelMap = [
         LogLevel::EMERGENCY => OutputInterface::VERBOSITY_NORMAL,
@@ -39,16 +36,16 @@ class Logger extends AbstractLogger
         LogLevel::DEBUG     => OutputInterface::VERBOSITY_DEBUG,
     ];
 
-    /** @var array<string, string> */
+    /** @var array<string, LogStyle> */
     private array $formatLevelMap = [
-        LogLevel::EMERGENCY => self::ERROR,
-        LogLevel::ALERT     => self::ERROR,
-        LogLevel::CRITICAL  => self::ERROR,
-        LogLevel::ERROR     => self::ERROR,
-        LogLevel::WARNING   => self::INFO,
-        LogLevel::NOTICE    => self::INFO,
-        LogLevel::INFO      => self::INFO,
-        LogLevel::DEBUG     => self::INFO,
+        LogLevel::EMERGENCY => LogStyle::Error,
+        LogLevel::ALERT     => LogStyle::Error,
+        LogLevel::CRITICAL  => LogStyle::Error,
+        LogLevel::ERROR     => LogStyle::Error,
+        LogLevel::WARNING   => LogStyle::Info,
+        LogLevel::NOTICE    => LogStyle::Info,
+        LogLevel::INFO      => LogStyle::Info,
+        LogLevel::DEBUG     => LogStyle::Info,
     ];
 
     public function __construct(private readonly OutputInterface $output)
@@ -90,7 +87,7 @@ class Logger extends AbstractLogger
 
             $this->output->writeln(
                 sprintf('<%1$s>%2$s[%3$s] %4$s</%1$s>',
-                    $this->formatLevelMap[$level],
+                    $this->formatLevelMap[$level]->value,
                     $prefix,
                     $level,
                     $this->interpolate($message, $context)

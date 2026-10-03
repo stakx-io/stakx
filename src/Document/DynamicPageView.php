@@ -14,16 +14,6 @@ class DynamicPageView extends BasePageView
     /** @var array<string, ContentItem|DataItem> */
     private array $collectableItems = [];
 
-    /**
-     * DynamicPageView constructor.
-     */
-    public function __construct(File $file)
-    {
-        parent::__construct($file);
-
-        $this->type = BasePageView::DYNAMIC_TYPE;
-    }
-
     public function getIndexName(): string
     {
         return $this->getCollectableNamespace();
@@ -80,5 +70,10 @@ class DynamicPageView extends BasePageView
         $fm = $this->getRawFrontMatter();
 
         return $fm['collection'] ?? $fm['dataset'];
+    }
+
+    public function getType(): PageViewType
+    {
+        return PageViewType::Dynamic;
     }
 }

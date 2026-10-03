@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class DataItemFolderAdded extends Event
 {
-    public const NAME = 'dataitem.folder.added';
+    public const string NAME = 'dataitem.folder.added';
 
     public function __construct(private readonly Folder $folder)
     {
