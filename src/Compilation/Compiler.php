@@ -90,7 +90,7 @@ class Compiler
         $this->templateBridge->setGlobalVariable('repeaters', $this->pageManager->getJailedRepeaterPageViews());
 
         $event = new TemplateBridgeConfigured($this->templateBridge);
-        $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
     }
 
     public function setTargetFolder(WritableFolder $folder): void
@@ -348,7 +348,7 @@ class Compiler
                 $pageView,
                 $redirectPageView
             );
-            $this->eventDispatcher->dispatch($redirectEvent);
+            $this->eventDispatcher->dispatch($redirectEvent, $redirectEvent::NAME);
 
             $this->compileStaticPageView($redirectPageView);
         }
@@ -384,7 +384,7 @@ class Compiler
                     $pageView,
                     $redirectPageView
                 );
-                $this->eventDispatcher->dispatch($redirectEvent);
+                $this->eventDispatcher->dispatch($redirectEvent, $redirectEvent::NAME);
 
                 $this->compilePageView($redirectPageView);
             }
@@ -412,7 +412,7 @@ class Compiler
         ]);
 
         $preEvent = new CompilerPreRenderRepeaterPageView($pageView, $expandedValue);
-        $this->eventDispatcher->dispatch($preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $template
@@ -420,7 +420,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderRepeaterPageView($pageView, $expandedValue, $output);
-        $this->eventDispatcher->dispatch($postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -437,7 +437,7 @@ class Compiler
         ];
 
         $preEvent = new CompilerPreRenderDynamicPageView($twigItem);
-        $this->eventDispatcher->dispatch($preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $template
@@ -445,7 +445,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderDynamicPageView($twigItem, $output);
-        $this->eventDispatcher->dispatch($postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -464,7 +464,7 @@ class Compiler
         ];
 
         $preEvent = new CompilerPreRenderStaticPageView($pageView);
-        $this->eventDispatcher->dispatch($preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $this
@@ -473,7 +473,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderStaticPageView($pageView, $output);
-        $this->eventDispatcher->dispatch($postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -494,7 +494,7 @@ class Compiler
             $this->templateMapping[$template->getTemplateName()] = $pageView->getRelativeFilePath();
 
             $event = new CompilerTemplateCreation($pageView, $template, $this->theme);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             return $template;
         }

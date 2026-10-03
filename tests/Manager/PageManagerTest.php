@@ -12,12 +12,14 @@ use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\DynamicPageView;
 use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\StaticPageView;
+use allejo\stakx\Event\PageViewAdded;
 use allejo\stakx\Exception\CollectionNotFoundException;
 use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\Stub;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 /**
@@ -42,6 +44,29 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
 
         $this->assertCount(3, $pageManager->getPageViewsFlattened());
         $this->assertCount(2, $pageManager->getStaticPageViews());
+    }
+
+    public function testPageViewAddedEventReachesNamedSubscribers(): void
+    {
+        $this->staticPageViewsProvider();
+
+        $received = [];
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(PageViewAdded::NAME, static function (PageViewAdded $event) use (&$received): void {
+            $received[] = $event->getPageView();
+        });
+
+        $pageManager = new PageManager(
+            $this->getMockConfiguration(),
+            $this->getMockCollectionManager(),
+            $this->getMockDataManager(),
+            $this->getMockAssetManager(),
+            $dispatcher,
+            $this->getMockLogger()
+        );
+        $pageManager->compileManager();
+
+        $this->assertCount(3, $received);
     }
 
     public function testDynamicPageViewCollectionFound(): void

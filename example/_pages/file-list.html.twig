@@ -14,7 +14,7 @@ slug: An example of the Finder filter
             Stakx has a `finder()` function for your Twig templates which exposes a [Finder](http://symfony.com/doc/3.0/components/finder.html) instance. By using the Finder instance, you may access the filesystem directly to get a list of files inside of the website folder. For example, to build a gallery from images in a specific folder, you can use the following snippet to get an array of file paths.
 
             ```twig
-            {% raw %}{% set files = finder('assets/imgs/gallery').files.name('*.jpg') %}{% endraw %}
+            {% verbatim %}{% set files = finder('assets/imgs/gallery').files.name('*.jpg') %}{% endverbatim %}
             ```
         {% endmarkdown %}
     </section>

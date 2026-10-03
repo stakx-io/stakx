@@ -124,7 +124,7 @@ class CollectionManager extends TrackingManager
             $folder = new Folder($collection['folder']);
 
             $event = new CollectionDefinitionAdded($collection['name'], $folder);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             // Only fetch ContentItems with supported extensions
             $def = new FileExplorerDefinition($folder);
@@ -177,7 +177,7 @@ class CollectionManager extends TrackingManager
         ]);
 
         $event = new CollectionItemAdded($contentItem);
-        $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
 
         return $contentItem;
     }

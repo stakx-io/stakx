@@ -81,14 +81,14 @@ class PageManager extends TrackingManager
     public function parsePageViews(array $pageViewFolders): void
     {
         $preEvent = new PageManagerPreProcess($this);
-        $this->eventDispatcher->dispatch($preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         foreach ($pageViewFolders as $pageViewFolderName)
         {
             $folder = new Folder($pageViewFolderName);
 
             $event = new PageViewDefinitionAdded($folder);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             $def = new FileExplorerDefinition($folder);
             $def->flags = FileExplorer::INCLUDE_ONLY_FILES;
@@ -98,7 +98,7 @@ class PageManager extends TrackingManager
         }
 
         $postEvent = new PageManagerPostProcess($this);
-        $this->eventDispatcher->dispatch($postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
     }
 
     /**
@@ -202,7 +202,7 @@ class PageManager extends TrackingManager
         }
 
         $event = new PageViewAdded($pageView);
-        $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
 
         $this->declareTrackingNamespace($namespace);
         $this->addObjectToTracker($pageView, $namespace);
@@ -305,7 +305,7 @@ class PageManager extends TrackingManager
             }
 
             $event = new CollectionItemFinalized($item);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             $pageView->addCollectableItem($item);
         }

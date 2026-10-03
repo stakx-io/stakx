@@ -87,7 +87,7 @@ class DataManager extends TrackingManager
             ]);
 
             $event = new DataItemFolderAdded($cls);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             $def = new FileExplorerDefinition($cls);
             $this->scanTrackableItems($def);
@@ -118,7 +118,7 @@ class DataManager extends TrackingManager
             ]);
 
             $event = new DatasetDefinitionAdded($dataSet['name'], $folder);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             $def = new FileExplorerDefinition($folder);
             $this->declareTrackingNamespace($dataSet['name']);
@@ -142,7 +142,7 @@ class DataManager extends TrackingManager
             $dataItem->setNamespace($namespace);
 
             $event = new DataItemAdded($dataItem);
-            $this->eventDispatcher->dispatch($event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             $this->addObjectToTracker($dataItem, $namespace);
             $this->saveTrackerOptions($dataItem->getRelativeFilePath(), $options);

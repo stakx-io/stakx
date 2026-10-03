@@ -67,8 +67,11 @@ services:
     arguments:
       - '@output'
 
-  Symfony\Contracts\EventDispatcher\EventDispatcherInterface:
+  # RegisterListenersPass wires event subscribers to the "event_dispatcher" service id
+  event_dispatcher:
     class: Symfony\Component\EventDispatcher\EventDispatcher
+
+  Symfony\Contracts\EventDispatcher\EventDispatcherInterface: '@event_dispatcher'
 
   output:
     class: Symfony\Component\Console\Output\ConsoleOutput

@@ -211,7 +211,7 @@ class Configuration
         self::$configImports = [];
 
         $event = new ConfigurationParseComplete($this);
-        $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
     }
 
     /**
