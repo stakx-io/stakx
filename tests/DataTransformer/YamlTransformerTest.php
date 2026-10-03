@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class YamlTransformerTest extends PHPUnit_Stakx_TestCase
 {
-    public function testValidYamlData()
+    public function testValidYamlData(): void
     {
         $file = <<<FILE
 month: January
@@ -39,7 +39,7 @@ FILE;
         $this->assertEquals($expected, $actual);
     }
 
-    public function testInvalidYamlData()
+    public function testInvalidYamlData(): void
     {
         $file = "root:\tkey: 1";
 

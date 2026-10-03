@@ -16,7 +16,7 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
     use CollectableItemTrait;
     use TemplateEngineDependent;
 
-    private MarkupEngineInterface $markupEngine;
+    private ?MarkupEngineInterface $markupEngine = null;
 
     public function setMarkupEngine(MarkupEngineManager $manager): void
     {

@@ -17,13 +17,13 @@ use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use allejo\stakx\Test\StreamInterceptor;
-use PHPUnit_Framework_MockObject_MockObject as MockObject;
+use PHPUnit\Framework\Stub\Stub;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 class PageManagerTest extends PHPUnit_Stakx_TestCase
 {
     /**
-     * @return Configuration|MockObject
+     * @return Configuration|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockConfiguration()
     {
@@ -41,7 +41,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
     /**
      * @return CollectionManager
      */
-    private function getCollectionManager()
+    private function getCollectionManager(): \allejo\stakx\Manager\CollectionManager
     {
         $cm = new CollectionManager(
             $this->getMockMarkupEngineManager(),
@@ -53,7 +53,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $cm->parseCollections([
             [
                 'name' => 'books',
-                'folder' => 'tests/allejo/stakx/Test/assets/MyBookCollection/',
+                'folder' => 'tests/assets/MyBookCollection/',
             ],
         ]);
 
@@ -81,7 +81,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         ]);
     }
 
-    public function testStaticPageViewTitles()
+    public function testStaticPageViewTitles(): void
     {
         $this->staticPageViewsProvider();
 
@@ -99,7 +99,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertCount(2, $pageManager->getStaticPageViews());
     }
 
-    public function testDynamicPageViewCollectionFound()
+    public function testDynamicPageViewCollectionFound(): void
     {
         $this->createFrontMatterDocumentOfType(DynamicPageView::class, 'dynamic.html.twig', [
             'collection' => 'books',
@@ -122,9 +122,9 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertInstanceOf(DynamicPageView::class, current($pageViews));
     }
 
-    public function testDynamicPageViewCollectionNotFound()
+    public function testDynamicPageViewCollectionNotFound(): void
     {
-        $this->setExpectedException(CollectionNotFoundException::class);
+        $this->expectException(CollectionNotFoundException::class);
 
         $this->createFrontMatterDocumentOfType(DynamicPageView::class, 'dynamic.html.twig', [
             'collection' => 'non-existent',
@@ -142,7 +142,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $pageManager->compileManager();
     }
 
-    public function testPageViewsContentItems()
+    public function testPageViewsContentItems(): void
     {
         $this->createFrontMatterDocumentOfType(DynamicPageView::class, 'dynamic.html.twig', [
             'collection' => 'books',
@@ -167,7 +167,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($collectionManager->getCollections()['books'], $contentItems);
     }
 
-    public function testJailedStaticPageViews()
+    public function testJailedStaticPageViews(): void
     {
         $this->staticPageViewsProvider();
 
@@ -187,7 +187,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertInstanceOf(JailedDocument::class, current($pageViews));
     }
 
-    public function testAddingContentItemToPageView()
+    public function testAddingContentItemToPageView(): void
     {
         $this->createFrontMatterDocumentOfType(DynamicPageView::class, 'dynamic.html.twig', [
             'collection' => 'books',
@@ -221,11 +221,11 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertCount($originalCount + 1, $pageView->getCollectableItems());
     }
 
-    public function testWarningThrownWhenPageViewFolderNotFound()
+    public function testWarningThrownWhenPageViewFolderNotFound(): void
     {
-        $this->setExpectedException(FileNotFoundException::class);
+        $this->expectException(FileNotFoundException::class);
 
-        /** @var Configuration|MockObject $conf */
+        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $conf */
         $conf = parent::getMockConfiguration();
         $conf
             ->method('getPageViewFolders')

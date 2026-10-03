@@ -4,9 +4,9 @@ namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\HtmlUtils;
 
-class HtmlUtilsTest extends \PHPUnit_Framework_TestCase
+class HtmlUtilsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testRenderedSmartQuotesRemain()
+    public function testRenderedSmartQuotesRemain(): void
     {
         $content = <<<HTML
 <p>

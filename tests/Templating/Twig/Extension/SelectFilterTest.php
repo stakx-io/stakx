@@ -22,7 +22,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         ]);
     }
 
-    public function testSelectFilterWithDefaultSettings()
+    public function testSelectFilterWithDefaultSettings(): void
     {
         $posts = $this->getDummyCollection();
 
@@ -37,7 +37,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         }
     }
 
-    public function testSelectFilterWithFlattenOnly()
+    public function testSelectFilterWithFlattenOnly(): void
     {
         $posts = $this->getDummyCollection();
         $filter = new SelectFilter();
@@ -47,7 +47,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertContains(['red', 'blue'], $results);
     }
 
-    public function testSelectFilterWithFlattenNoDistinct()
+    public function testSelectFilterWithFlattenNoDistinct(): void
     {
         $posts = $this->getDummyCollection();
         $filter = new SelectFilter();
@@ -56,7 +56,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertCount(7, $results);
     }
 
-    public function testSelectFilterWithMultidimensionalArray()
+    public function testSelectFilterWithMultidimensionalArray(): void
     {
         $mdArray = [
             ['tags' => ['red', ['nested', 'color', 'blue']]],
@@ -70,7 +70,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertContains('nested', $results);
     }
 
-    public function testSelectFilterWithNullValuesKeepsNull()
+    public function testSelectFilterWithNullValuesKeepsNull(): void
     {
         $nullArray = [
             ['tags' => ['hello', 'beautiful']],
@@ -84,7 +84,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(['hello', 'beautiful', null, 'world'], $results);
     }
 
-    public function testSelectFilterDropsNullValues()
+    public function testSelectFilterDropsNullValues(): void
     {
         $nullArray = [
             ['tags' => ['hello', 'beautiful']],
@@ -97,7 +97,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(['hello', 'beautiful', 'world'], $results);
     }
 
-    public function testSelectFilterKeepsDuplicateNull()
+    public function testSelectFilterKeepsDuplicateNull(): void
     {
         $nullArray = [
             ['tags' => ['hello', 'beautiful']],
@@ -111,7 +111,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(['hello', 'beautiful', null, null, 'world'], $results);
     }
 
-    public function testSelectFilterKeepsDistinctNull()
+    public function testSelectFilterKeepsDistinctNull(): void
     {
         $nullArray = [
             ['tags' => ['hello', 'beautiful']],
@@ -125,7 +125,7 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals(['hello', 'beautiful', null, 'world'], $results);
     }
 
-    public function testSelectFilterDotNotation()
+    public function testSelectFilterDotNotation(): void
     {
         $nestedArray = [
             ['metadata' => ['tags' => ['php', 'programming']]],

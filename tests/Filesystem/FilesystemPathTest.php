@@ -12,22 +12,22 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class FilesystemPathTest extends PHPUnit_Stakx_TestCase
 {
-    public function testCannotAppendToFilePath()
+    public function testCannotAppendToFilePath(): void
     {
-        $this->setExpectedException(\InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         $path = new FilesystemPath('/root/bacon');
         $path->appendToPath('vegan');
     }
 
-    public function testFilePathIsDirectory()
+    public function testFilePathIsDirectory(): void
     {
         $path = new FilesystemPath('/root/hello/');
 
         $this->assertTrue($path->isDir(false));
     }
 
-    public function testFilePathAppendDirectory()
+    public function testFilePathAppendDirectory(): void
     {
         $path = new FilesystemPath('/root/toast/', '/');
         $path->appendToPath('/cheese/');
@@ -35,7 +35,7 @@ class FilesystemPathTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals((string)$path, '/root/toast/cheese/');
     }
 
-    public function testFilePathAppendWindowsDirectory()
+    public function testFilePathAppendWindowsDirectory(): void
     {
         $path = new FilesystemPath('/root/toast/', '/');
         $path->appendToPath('\cheese\\');
@@ -43,7 +43,7 @@ class FilesystemPathTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals((string)$path, '/root/toast/cheese/');
     }
 
-    public function testWindowsFilePathAppendUnix()
+    public function testWindowsFilePathAppendUnix(): void
     {
         $path = new FilesystemPath('C:\Users\stakx\\', '\\');
         $path->appendToPath('/_site/');
@@ -51,7 +51,7 @@ class FilesystemPathTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('C:\Users\stakx\_site\\', (string)$path);
     }
 
-    public function testWindowsFilePathAppendWindows()
+    public function testWindowsFilePathAppendWindows(): void
     {
         $path = new FilesystemPath('C:\Users\stakx\\', '\\');
         $path->appendToPath('\_site\\');

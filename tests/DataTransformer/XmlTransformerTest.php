@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class XmlTransformerTest extends PHPUnit_Stakx_TestCase
 {
-    public function testValidXmlData()
+    public function testValidXmlData(): void
     {
         $file = <<<FILE
 <note>
@@ -34,7 +34,7 @@ FILE;
         $this->assertEquals($expected, $actual);
     }
 
-    public function testInvalidXmlData()
+    public function testInvalidXmlData(): void
     {
         $file = <<<FILE
 { "message": "some fancy json" }

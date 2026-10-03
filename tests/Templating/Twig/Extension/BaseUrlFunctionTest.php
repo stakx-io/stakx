@@ -15,29 +15,26 @@ use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\Twig\Extension\BaseUrlFunction;
 use allejo\stakx\Templating\Twig\TwigExtension;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit_Framework_MockObject_MockObject as MockObject;
+use PHPUnit\Framework\Stub\Stub;
 
 class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var \Twig_Environment */
-    private $twig_env;
+    /** @var \Twig\Environment */
+    private \Twig\Environment $twig_env;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
-        /** @var MockObject|MarkupEngineManager $markupEngine */
-        $markupEngine = $this->getMock(MarkupEngineManager::class);
-
-        $extension = new TwigExtension($markupEngine);
+        $extension = new TwigExtension($this->createStub(MarkupEngineManager::class));
         $extension->addFilters([new BaseUrlFunction()]);
 
-        $loader = new \Twig_Loader_Filesystem();
-        $this->twig_env = new \Twig_Environment($loader);
+        $loader = new \Twig\Loader\FilesystemLoader();
+        $this->twig_env = new \Twig\Environment($loader);
         $this->twig_env->addExtension($extension);
     }
 
-    public static function dataProvider()
+    public static function dataProvider(): array
     {
         return [
             ['/toast/link.html', '/toast/', 'link.html'],
@@ -67,13 +64,13 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider
      *
      * @param $expected
      * @param $base
      * @param $assetPath
      */
-    public function testBaseUrlFunction($expected, $base, $assetPath)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider')]
+    public function testBaseUrlFunction(string $expected, string $base, string|\allejo\stakx\Document\StaticPageView|array|null $assetPath): void
     {
         if ($assetPath instanceof FrontMatterDocument)
         {
@@ -90,7 +87,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $url);
     }
 
-    public function testUrlFilterAsAbsolute()
+    public function testUrlFilterAsAbsolute(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -102,7 +99,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('http://domain.com/path/', $url);
     }
 
-    public function testUrlFilterAsAbsoluteWithBaseUrl()
+    public function testUrlFilterAsAbsoluteWithBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -115,7 +112,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('http://domain.com/blog/path/', $url);
     }
 
-    public function testUrlFilterAsRelativeWithBaseUrl()
+    public function testUrlFilterAsRelativeWithBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -128,7 +125,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/blog/path/', $url);
     }
 
-    public function testUrlFilterAsRelativeWithNoBaseUrl()
+    public function testUrlFilterAsRelativeWithNoBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -140,7 +137,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/path/', $url);
     }
 
-    public function testUrlFilterAsAbsoluteWithoutUrl()
+    public function testUrlFilterAsAbsoluteWithoutUrl(): void
     {
         $this->twig_env->addGlobal('site', []);
 
@@ -150,7 +147,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/hello/', $url);
     }
 
-    public static function dataProviderExternalURLs()
+    public static function dataProviderExternalURLs(): array
     {
         return [
             ['https://google.com'],
@@ -160,10 +157,8 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         ];
     }
 
-    /**
-     * @dataProvider dataProviderExternalURLs
-     */
-    public function testUrlFilterWithExternalUrl($url)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderExternalURLs')]
+    public function testUrlFilterWithExternalUrl(string $url): void
     {
         $filter = new BaseUrlFunction();
         $result = $filter($this->twig_env, $url);

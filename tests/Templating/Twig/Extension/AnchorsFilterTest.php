@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderAnchors()
+    public static function dataProviderAnchors(): array
     {
         return [
             [
@@ -150,15 +150,14 @@ class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderAnchors
      *
      * @param $input
      * @param $expected
      * @param $options
-     *
      * @throws \ReflectionException
      */
-    public function testAnchorsFilter($input, $expected, $options)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderAnchors')]
+    public function testAnchorsFilter(string $input, string $expected, array $options): void
     {
         $options['html'] = $input;
 

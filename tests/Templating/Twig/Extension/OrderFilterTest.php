@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class OrderFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProvider_singleLevelArray()
+    public static function dataProvider_singleLevelArray(): array
     {
         return [
             [
@@ -39,11 +39,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterAscOnArray($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterAscOnArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'sort');
@@ -70,11 +69,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterDescOnArray($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterDescOnArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'sort', 'DESC');
@@ -101,11 +99,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterAscOnArrayCaseSensitive($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterAscOnArrayCaseSensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'name', 'ASC');
@@ -132,11 +129,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterDescOnArrayCaseSensitive($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterDescOnArrayCaseSensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'name', 'DESC');
@@ -163,11 +159,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterAscOnArrayCaseInsensitive($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterAscOnArrayCaseInsensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'name', 'ASC', true);
@@ -194,11 +189,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_singleLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterDescOnArrayCaseInsensitive($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    public function testOrderFilterDescOnArrayCaseInsensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'name', 'DESC', true);
@@ -224,7 +218,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    public static function dataProvider_multiLevelArray()
+    public static function dataProvider_multiLevelArray(): array
     {
         return [
             [
@@ -253,11 +247,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_multiLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterAscNestedArray($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_multiLevelArray')]
+    public function testOrderFilterAscNestedArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'metadata.sort');
@@ -286,11 +279,10 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_multiLevelArray
-     *
      * @param array $dataset
      */
-    public function testOrderFilterDescNestedArray($dataset)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_multiLevelArray')]
+    public function testOrderFilterDescNestedArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'metadata.sort', 'DESC');
@@ -319,7 +311,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    public static function keyProvider()
+    public static function keyProvider(): array
     {
         return [
             ['page_count'],
@@ -328,44 +320,42 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider keyProvider
-     *
      * @param $sortKey
      */
-    public function testOrderFilterOnFrontMatterNumericAsc($sortKey)
+    #[\PHPUnit\Framework\Attributes\DataProvider('keyProvider')]
+    public function testOrderFilterOnFrontMatterNumericAsc(string $sortKey): void
     {
         $books = $this->bookCollectionProvider()['books'];
         $orderFilter = new OrderFilter();
         $results = $orderFilter($books, $sortKey);
-        $lastCount = -1;
+        $lastCount = null;
 
         foreach ($results as $result)
         {
-            $this->assertGreaterThanOrEqual($lastCount, $result[$sortKey]);
+            $lastCount !== null && $this->assertGreaterThanOrEqual($lastCount, $result[$sortKey]);
             $lastCount = $result[$sortKey];
         }
     }
 
     /**
-     * @dataProvider keyProvider
-     *
      * @param $sortKey
      */
-    public function testOrderFilterOnFrontMatterNumericDesc($sortKey)
+    #[\PHPUnit\Framework\Attributes\DataProvider('keyProvider')]
+    public function testOrderFilterOnFrontMatterNumericDesc(string $sortKey): void
     {
         $books = $this->bookCollectionProvider()['books'];
         $orderFilter = new OrderFilter();
         $results = $orderFilter($books, $sortKey, 'DESC');
-        $lastCount = 999999;
+        $lastCount = null;
 
         foreach ($results as $result)
         {
-            $this->assertLessThanOrEqual($lastCount, $result[$sortKey]);
+            $lastCount !== null && $this->assertLessThanOrEqual($lastCount, $result[$sortKey]);
             $lastCount = $result[$sortKey];
         }
     }
 
-    public function testOrderFilterNonArray()
+    public function testOrderFilterNonArray(): void
     {
         $myString = 'Hello World';
         $orderFilter = new OrderFilter();

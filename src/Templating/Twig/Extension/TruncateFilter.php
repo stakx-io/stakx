@@ -19,7 +19,7 @@ use Twig\TwigFilter;
  */
 class TruncateFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(\Twig_Environment $env, $value, $length = 30, $preserve = false, $separator = '...')
+    public function __invoke(\Twig\Environment $env, $value, $length = 30, $preserve = false, $separator = '...')
     {
         if (mb_strlen($value, $env->getCharset()) > $length)
         {

@@ -47,7 +47,7 @@ abstract class ReadableDocument
     /**
      * Get the contents of this document.
      */
-    public function getContent(): string
+    public function getContent(): string|array
     {
         return $this->bodyContent;
     }

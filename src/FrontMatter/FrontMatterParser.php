@@ -184,30 +184,16 @@ class FrontMatterParser
         return $input;
     }
 
+    /**
+     * Quote plain YAML values that start with `{{` so they are not parsed as flow mappings.
+     */
     public static function unsafeTransformAutoAddQuotes(string $input): string
     {
-        $lines = explode("\n", $input);
-        $transformed = [];
-
-        foreach ($lines as $line) {
-            $colonIdx = strpos($line, ':');
-            $nextCharIdx = $colonIdx + 1;
-
-            if ($colonIdx === false || $nextCharIdx >= strlen($line)) {
-                continue;
-            }
-
-            $hasSpaceAfter = $line[$nextCharIdx] === ' ';
-            $hasQuote = $line[$nextCharIdx + 1] === '"' || $line[$nextCharIdx + 1] === "'";
-
-            if ($hasSpaceAfter && !$hasQuote) {
-                $transformed[] = substr($line, 0, $nextCharIdx + 1) . ' "' . substr($line, $nextCharIdx + 1) . '"';
-            } else {
-                $transformed[] = $line;
-            }
-        }
-
-        return implode("\n", $transformed);
+        return preg_replace_callback(
+            '/^(\s*(?:-\s+|[^:#\n]+:\s+))(\{\{.*?)\s*$/m',
+            static fn (array $m): string => $m[1] . "'" . str_replace("'", "''", $m[2]) . "'",
+            $input
+        );
     }
 
     /**
@@ -302,7 +288,7 @@ class FrontMatterParser
             {
                 $value = $this->evaluateBasicType($keys, $value);
             }
-            elseif ($value instanceof \DateTime)
+            elseif ($value instanceof \DateTimeInterface)
             {
                 $value = $this->castDateTimeTimezone($value->format('U'));
             }
@@ -384,9 +370,7 @@ class FrontMatterParser
                 {
                     $evaluatedValue = ($statement instanceof ExpandedValue) ? clone $statement : new ExpandedValue($statement);
 
-                    $varTemplate = $this->getVariableTemplate($variable);
-
-                    $evaluatedValue->setEvaluated(str_replace($varTemplate, $value, $evaluatedValue->getEvaluated()));
+                    $evaluatedValue->setEvaluated($this->replaceVariable($variable, $value, $evaluatedValue->getEvaluated()));
                     $evaluatedValue->setIterator($variable, $value);
 
                     $wip[] = $evaluatedValue;
@@ -429,9 +413,7 @@ class FrontMatterParser
                 throw new YamlUnsupportedVariableException("Yaml variable `$variable` for `$key` is not a supported data type.");
             }
 
-            // The FM variable template that we need to replace with our evaluated value
-            $varTemplate = $this->getVariableTemplate($variable);
-            $string = str_replace($varTemplate, $value, $string);
+            $string = $this->replaceVariable($variable, $value, $string);
         }
 
         return $string;
@@ -450,15 +432,9 @@ class FrontMatterParser
      */
     private function findFrontMatterVariables($string)
     {
-        $primitiveVars = [];
-        preg_match_all(self::VARIABLE_DEF, $string, $primitiveVars);
+        preg_match_all(self::ANY_VARIABLE, $string, $matches);
 
-        $complexVars = [];
-        preg_match_all(self::ARRAY_DEF, $string, $complexVars);
-
-        // Default behavior causes $primitiveVars[0] is the entire string that was matched. $primitiveVars[1] will be each
-        // matching result individually.
-        return array_merge($primitiveVars[1], $complexVars[1]);
+        return array_values(array_unique($matches[1]));
     }
 
     /**
@@ -494,17 +470,13 @@ class FrontMatterParser
     }
 
     /**
-     * Get variable template that needs to be replaced.
-     *
-     * The syntax now uses unified {{variable}} for both primitive and complex variables.
-     *
-     * @param string $variableName The variable name
-     *
-     * @return string
+     * Replace every `{{ variable }}` occurrence (with optional inner whitespace) in a string.
      */
-    private function getVariableTemplate($variableName)
+    private function replaceVariable(string $variableName, mixed $value, string $subject): string
     {
-        return sprintf('{{%s}}', $variableName);
+        $pattern = sprintf('/(?<!\\\\){{\s*%s\s*}}/', preg_quote($variableName, '/'));
+
+        return preg_replace_callback($pattern, static fn (): string => (string)$value, $subject);
     }
 
     //

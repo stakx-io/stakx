@@ -37,7 +37,7 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Yaml\Yaml;
 
-abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
+abstract class PHPUnit_Stakx_TestCase extends \PHPUnit\Framework\TestCase
 {
     const FM_OBJ_TEMPLATE = "---\n%s\n---\n\n%s";
 
@@ -48,7 +48,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     /** @var vfsStreamDirectory */
     protected $rootDir;
 
-    public function setUp()
+    protected function setUp(): void
     {
         $this->dummyFile = vfsStream::newFile('stakx.html.twig');
         $this->rootDir = vfsStream::setup();
@@ -62,7 +62,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
         // vfsStream::inspect(new vfsStreamStructureVisitor())->getStructure();
     }
 
-    public function tearDown()
+    protected function tearDown(): void
     {
         if ($this->assetFolder !== null)
         {
@@ -79,7 +79,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
      * @param string $haystack
      * @param string $message
      */
-    protected function assertStringContains($needle, $haystack, $message = '')
+    protected function assertStringContains($needle, $haystack, string $message = '')
     {
         $this->assertNotFalse(strpos($haystack, $needle), $message);
     }
@@ -91,11 +91,32 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
      */
     protected function assertFileContains($fileContent, $filePath, $message = '')
     {
-        (substr($filePath, -1, 1) == '/') && $filePath .= 'index.html';
+        (str_ends_with($filePath, '/')) && $filePath .= 'index.html';
 
         $contents = file_get_contents($filePath);
 
         $this->assertStringContains($fileContent, $contents, $message);
+    }
+
+    protected function assertTriggersWarning(callable $fn): void
+    {
+        $triggered = false;
+        set_error_handler(static function () use (&$triggered): bool {
+            $triggered = true;
+
+            return true;
+        }, E_USER_WARNING);
+
+        try
+        {
+            $fn();
+        }
+        finally
+        {
+            restore_error_handler();
+        }
+
+        $this->assertTrue($triggered, "Expected an E_USER_WARNING to be triggered");
     }
 
     ///
@@ -182,7 +203,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
      *
      * @return object An instance of $classType
      */
-    protected function createFrontMatterDocumentOfType($classType, $filename = null, $frontMatter = [], $content = 'Body Text')
+    protected function createFrontMatterDocumentOfType($classType, $filename = null, array $frontMatter = [], $content = 'Body Text')
     {
         $body = $this->buildFrontMatterTemplate($frontMatter, $content);
 
@@ -218,9 +239,9 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
 
         foreach ($elements as $element)
         {
-            $filename = (isset($element['filename'])) ? $element['filename'] : null;
+            $filename = $element['filename'] ?? null;
             $frontMatter = (!isset($element['frontmatter']) || empty($element['frontmatter'])) ? [] : $element['frontmatter'];
-            $body = (isset($element['body'])) ? $element['body'] : 'Body Text';
+            $body = $element['body'] ?? 'Body Text';
 
             /** @var FrontMatterDocument $item */
             $item = $this->createFrontMatterDocumentOfType($classType, $filename, $frontMatter, $body);
@@ -251,7 +272,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     ///
 
     /**
-     * @return AssetEngineManager|\PHPUnit_Framework_MockObject_MockBuilder
+     * @return AssetEngineManager|\PHPUnit\Framework\Stub\MockBuilder
      */
     protected function getMockAssetEngineManager()
     {
@@ -267,13 +288,11 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @return Configuration|\PHPUnit_Framework_MockObject_MockObject
+     * @return Configuration|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockConfiguration()
     {
-        $stub = $this->getMockBuilder(Configuration::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        $stub = $this->createStub(Configuration::class)
         ;
 
         $stub->method('getConfiguration')->willReturn([]);
@@ -283,13 +302,11 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @return PageManager|\PHPUnit_Framework_MockObject_MockObject
+     * @return PageManager|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockPageManager()
     {
-        $stub = $this->getMockBuilder(PageManager::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        $stub = $this->createStub(PageManager::class)
         ;
 
         $stub->method('getJailedStaticPageViews')->willReturn([]);
@@ -298,13 +315,11 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @return MenuManager|\PHPUnit_Framework_MockObject_MockObject
+     * @return MenuManager|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockMenuManager()
     {
-        $stub = $this->getMockBuilder(MenuManager::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        $stub = $this->createStub(MenuManager::class)
         ;
 
         $stub->method('getSiteMenu')->willReturn([]);
@@ -313,13 +328,11 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @return CollectionManager|\PHPUnit_Framework_MockObject_MockObject
+     * @return CollectionManager|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockCollectionManager()
     {
-        $stub = $this->getMockBuilder(CollectionManager::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        $stub = $this->createStub(CollectionManager::class)
         ;
 
         $stub->method('getJailedCollections')->willReturn([]);
@@ -328,13 +341,11 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @return DataManager|\PHPUnit_Framework_MockObject_MockObject
+     * @return DataManager|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockDataManager()
     {
-        $stub = $this->getMockBuilder(DataManager::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        $stub = $this->createStub(DataManager::class)
         ;
 
         $stub->method('getJailedDataItems')->willReturn([]);
@@ -385,21 +396,21 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
     /**
      * Get a mock EventDispatcher.
      *
-     * @return EventDispatcherInterface|\PHPUnit_Framework_MockObject_MockObject
+     * @return EventDispatcherInterface|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockEventDistpatcher()
     {
-        return $this->getMock(EventDispatcherInterface::class);
+        return $this->createStub(EventDispatcherInterface::class);
     }
 
     /**
      * Get a mock logger.
      *
-     * @return LoggerInterface|\PHPUnit_Framework_MockObject_MockObject
+     * @return LoggerInterface|\PHPUnit\Framework\Stub\Stub
      */
     protected function getMockLogger()
     {
-        return $this->getMock(LoggerInterface::class);
+        return $this->createStub(LoggerInterface::class);
     }
 
     /**
@@ -454,16 +465,14 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
      *
      * @return mixed
      */
-    protected function invokeClassFunctionWithNamedParams($cls, $method, $namedParams = [])
+    protected function invokeClassFunctionWithNamedParams($cls, string $method, array $namedParams = [])
     {
         $clsReflection = new \ReflectionClass($cls);
         $fxns = $clsReflection->getMethods();
 
         /** @var \ReflectionMethod $fxnToCall */
         $fxnToCall = \__::chain($fxns)
-            ->filter(function (\ReflectionMethod $fxn) use ($method) {
-                return $fxn->getName() === $method;
-            })
+            ->filter(fn(\ReflectionMethod $fxn): bool => $fxn->getName() === $method)
             ->get(0, null)
             ->value()
         ;
@@ -508,7 +517,7 @@ abstract class PHPUnit_Stakx_TestCase extends \PHPUnit_Framework_TestCase
         $cm->parseCollections([
             [
                 'name' => 'books',
-                'folder' => 'tests/allejo/stakx/Test/assets/MyBookCollection/',
+                'folder' => 'tests/assets/MyBookCollection/',
             ],
         ]);
 

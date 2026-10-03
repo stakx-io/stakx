@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderTwigDependencyTests()
+    public static function dataProviderTwigDependencyTests(): array
     {
         return [
             [
@@ -115,22 +115,22 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderTwigDependencyTests
      *
      * @param $twig
      * @param $namespace
      * @param $needle
      * @param mixed $match
      */
-    public function testHasTwigDependencyRegex($twig, $namespace, $needle, $match)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTwigDependencyTests')]
+    public function testHasTwigDependencyRegex(string $twig, string $namespace, ?string $needle, bool $match): void
     {
-        $bridge = new TwigStakxBridge($this->getMock(\Twig_Environment::class));
+        $bridge = new TwigStakxBridge($this->createStub(\Twig\Environment::class));
         $deps = $bridge->getAssortmentDependencies($namespace, $twig);
 
         $this->assertEquals($match, (in_array($needle, $deps) || (is_null($needle) && !empty($deps))));
     }
 
-    public static function dataProviderTwigImportTests()
+    public static function dataProviderTwigImportTests(): array
     {
         return [
             [
@@ -165,14 +165,14 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderTwigImportTests
      *
      * @param mixed $twig
      * @param mixed $needle
      */
-    public function testHasImportDependencyRegex($twig, $needle)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTwigImportTests')]
+    public function testHasImportDependencyRegex(string $twig, string $needle): void
     {
-        $bridge = new TwigStakxBridge($this->getMock(\Twig_Environment::class));
+        $bridge = new TwigStakxBridge($this->createStub(\Twig\Environment::class));
         $deps = $bridge->getTemplateImportDependencies($twig);
 
         $this->assertContains($needle, $deps);

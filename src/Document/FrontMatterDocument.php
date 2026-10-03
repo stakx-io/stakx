@@ -154,12 +154,14 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
                 $transformedYaml = FrontMatterParser::transformVariableSyntax($fileStructure[1]);
                 $transformedYaml = FrontMatterParser::unsafeTransformAutoAddQuotes($transformedYaml);
 
-                $this->rawFrontMatter = Yaml::parse($transformedYaml, Yaml::PARSE_DATETIME);
+                $parsed = Yaml::parse($transformedYaml, Yaml::PARSE_DATETIME);
 
-                if (!empty($this->rawFrontMatter) && !is_array($this->rawFrontMatter))
+                if (!empty($parsed) && !is_array($parsed))
                 {
-                    throw new ParseException('The evaluated FrontMatter should be an array');
+                    throw new ParseException("The evaluated FrontMatter should be an array");
                 }
+
+                $this->rawFrontMatter = $parsed ?? [];
 
                 // Apply special FrontMatter handling (like date field processing)
                 if (isset($this->rawFrontMatter['date']))

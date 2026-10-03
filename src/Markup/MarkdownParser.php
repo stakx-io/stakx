@@ -4,6 +4,7 @@ namespace allejo\stakx\Markup;
 
 use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\RuntimeStatus;
+use __;
 use allejo\stakx\Service;
 use Highlight\Highlighter;
 
@@ -24,29 +25,21 @@ class MarkdownParser extends \ParsedownExtra
     {
         $Block = parent::blockHeader($Line);
 
-        if (isset($Block['element']['text']))
+        if (isset($Block["element"]["handler"]["argument"]))
         {
-            $Block['element']['attributes']['id'] = $this->slugifyHeader($Block);
+            $Block["element"]["attributes"]["id"] = $this->slugifyHeader($Block);
         }
 
         return $Block;
     }
 
-    protected function blockSetextHeader($Line, array $Block = null)
+    protected function blockSetextHeader($Line, ?array $Block = null)
     {
-        // @TODO Remove this `@` operator in an update to Parsedown and ParsedownExtra
-        //   https://wiki.php.net/rfc/notice-for-non-valid-array-container
-        //   https://github.com/erusev/parsedown-extra/issues/134
-        $Block = @parent::blockSetextHeader($Line, $Block);
+        $Block = parent::blockSetextHeader($Line, $Block);
 
-        if (isset($Block['element']['name']))
+        if (isset($Block["element"]["handler"]["argument"]))
         {
-            $element = $Block['element']['name'];
-
-            if (in_array($element, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']))
-            {
-                $Block['element']['attributes']['id'] = $this->slugifyHeader($Block);
-            }
+            $Block["element"]["attributes"]["id"] = $this->slugifyHeader($Block);
         }
 
         return $Block;
@@ -55,10 +48,14 @@ class MarkdownParser extends \ParsedownExtra
     protected function blockFencedCodeComplete($block)
     {
         // The class has a `language-` prefix, remove this to get the language
-        if (isset($block['element']['text']['attributes']) && Service::hasRunTimeFlag(RuntimeStatus::USING_HIGHLIGHTER))
+        $code = $block["element"]["element"] ?? [];
+
+        if (isset($code["attributes"]["class"]) && Service::hasRunTimeFlag(RuntimeStatus::USING_HIGHLIGHTER))
         {
-            $cssClass = $block['element']['text']['attributes']['class'];
-            $block['markup'] = $this->highlightCode($cssClass, $block['element']['text']['text']);
+            $block["element"] = [
+                "rawHtml" => $this->highlightCode($code["attributes"]["class"], $code["text"]),
+                "allowRawHtmlInSafeMode" => true,
+            ];
 
             return $block;
         }
@@ -82,6 +79,6 @@ class MarkdownParser extends \ParsedownExtra
 
     private function slugifyHeader($Block): string
     {
-        return __::slug($Block['element']['text']);
+        return __::slug($Block["element"]["handler"]["argument"]);
     }
 }

@@ -18,7 +18,7 @@ class TwigStakxBridge implements TemplateBridgeInterface
     private $twig;
     private $logger;
 
-    /** @var \Twig_Profiler_Profile */
+    /** @var \Twig\Profiler\Profile */
     private $profiler;
 
     public function __construct(Environment $twig)

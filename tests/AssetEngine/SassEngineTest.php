@@ -25,13 +25,11 @@ use org\bovigo\vfs\vfsStream;
 
 class SassEngineTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var SassEngine */
-    private $sassEngine;
+    private ?\allejo\stakx\AssetEngine\Sass\SassEngine $sassEngine = null;
 
-    /** @var AssetEngineManager */
-    private $manager;
+    private ?\allejo\stakx\AssetEngine\AssetEngineManager $manager = null;
 
-    private $sass = <<<'SASS'
+    private string $sass = <<<'SASS'
 // A comment
 $color: red;
 
@@ -40,7 +38,7 @@ $color: red;
 }
 SASS;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -53,7 +51,7 @@ SASS;
     /**
      * @param array $options
      *
-     * @return Configuration|\PHPUnit_Framework_MockObject_MockObject
+     * @return Configuration|\PHPUnit\Framework\Stub\Stub
      */
     private function mockConfigurationGenerator(array $options)
     {
@@ -61,10 +59,8 @@ SASS;
             'scss' => $options,
         ];
 
-        /** @var Configuration|\PHPUnit_Framework_MockObject_MockObject $config */
-        $config = $this->getMockBuilder(Configuration::class)
-            ->disableOriginalConstructor()
-            ->getMock()
+        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $config */
+        $config = $this->createStub(Configuration::class)
         ;
         $config
             ->method('getConfiguration')
@@ -78,7 +74,7 @@ SASS;
         return $config;
     }
 
-    public static function dataProvider_outputStyles()
+    public static function dataProvider_outputStyles(): array
     {
         return [
             ['nested'],
@@ -89,11 +85,10 @@ SASS;
     }
 
     /**
-     * @dataProvider dataProvider_outputStyles
-     *
      * @param string $outputFormat
      */
-    public function testSassOutputStyleFromConfiguration($outputFormat)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_outputStyles')]
+    public function testSassOutputStyleFromConfiguration(string $outputFormat): void
     {
         $config = $this->mockConfigurationGenerator([
             'style' => $outputFormat,
@@ -105,13 +100,13 @@ SASS;
 
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $expectedEngine = new SassCompiler();
-        $expectedEngine->setFormatter(SassEngine::stringToFormatter($outputFormat));
+        $expectedEngine->setOutputStyle(SassEngine::stringToFormatter($outputFormat));
 
         $this->assertNotEquals($expectedEngine, $actualEngine);
-        $this->assertEquals($expectedEngine->compile($this->sass), $actualEngine->parse($this->sass));
+        $this->assertEquals($expectedEngine->compileString($this->sass)->getCss(), $actualEngine->parse($this->sass));
     }
 
-    public function testSassDisabledSourceMap()
+    public function testSassDisabledSourceMap(): void
     {
         $config = $this->mockConfigurationGenerator([
             'sourcemap' => false,
@@ -124,10 +119,10 @@ SASS;
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $contents = $actualEngine->parse($this->sass);
 
-        $this->assertNotContains('/*# sourceMappingURL=data:application/json', $contents);
+        $this->assertStringNotContainsString('/*# sourceMappingURL=data:application/json', $contents);
     }
 
-    public function testSassInlineSourceMap()
+    public function testSassInlineSourceMap(): void
     {
         $config = $this->mockConfigurationGenerator([
             'sourcemap' => 'inline',
@@ -140,10 +135,10 @@ SASS;
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $contents = $actualEngine->parse($this->sass);
 
-        $this->assertContains('/*# sourceMappingURL=data:application/json', $contents);
+        $this->assertStringContainsString('/*# sourceMappingURL=data:application/json', $contents);
     }
 
-    public function testSassExternalSourceMap()
+    public function testSassExternalSourceMap(): void
     {
         Service::setWorkingDirectory($this->rootDir->url());
         vfsStream::create([

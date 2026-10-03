@@ -17,9 +17,9 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
 {
-    private $transformer;
+    private ?\allejo\stakx\DataTransformer\DataTransformerManager $transformer = null;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -32,7 +32,7 @@ class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
         ]);
     }
 
-    public static function dataProviderExtensions()
+    public static function dataProviderExtensions(): array
     {
         return [
             [CsvTransformer::class, 'csv'],
@@ -44,19 +44,19 @@ class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderExtensions
      *
      * @param mixed $class
      * @param mixed $extension
      */
-    public function testCorrectTransformer($class, $extension)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderExtensions')]
+    public function testCorrectTransformer(string $class, string $extension): void
     {
         $this->assertInstanceOf($class, $this->transformer->getTransformer($extension));
     }
 
-    public function testUnsupportedTransformerThrowsException()
+    public function testUnsupportedTransformerThrowsException(): void
     {
-        $this->setExpectedException(UnsupportedDataTypeException::class);
+        $this->expectException(UnsupportedDataTypeException::class);
 
         $this->transformer->getTransformer('fake-extension');
     }

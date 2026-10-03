@@ -11,13 +11,13 @@ use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Service;
 use Twig\TwigFunction;
-use Twig_Environment;
+use Twig\Environment;
 
 class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInterface
 {
     private $site;
 
-    public function __invoke(Twig_Environment $env, $assetPath, $absolute = false, $params = [])
+    public function __invoke(Environment $env, $assetPath, $absolute = false, $params = [])
     {
         if ($this->isExternalUrl($assetPath))
         {

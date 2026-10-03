@@ -15,7 +15,7 @@ use org\bovigo\vfs\vfsStream;
 
 class CompilerTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProvider_StaticAndRepeaterPageViews()
+    public static function dataProvider_StaticAndRepeaterPageViews(): array
     {
         return [
             // Static page with single explicit URL with custom extension
@@ -335,12 +335,12 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProvider_StaticAndRepeaterPageViews
      *
      * @param array $sourcePages
      * @param array $expectedFiles
      */
-    public function testCompileStaticAndRepeaterPageViews(array $sourcePages, array $expectedFiles)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_StaticAndRepeaterPageViews')]
+    public function testCompileStaticAndRepeaterPageViews(array $sourcePages, array $expectedFiles): void
     {
         $filesystem = [
             '_pages' => [],
@@ -381,7 +381,6 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
             $this->getMockDataManager(),
             $this->getMockMenuManager(),
             $pageManager,
-            $this->getMockRedirectMapper(),
             $this->getMockEventDistpatcher(),
             $this->getMockLogger()
         );

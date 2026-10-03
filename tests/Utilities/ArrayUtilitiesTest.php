@@ -9,9 +9,9 @@ namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\ArrayUtilities;
 
-class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
+class ArrayUtilitiesTest extends \PHPUnit\Framework\TestCase
 {
-    public static function dataProviderMultidimensionalArrays()
+    public static function dataProviderMultidimensionalArrays(): array
     {
         return [
             [
@@ -30,17 +30,17 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderMultidimensionalArrays
      *
      * @param array $arr
      * @param       $result
      */
-    public function testIsMultidimensional(array $arr, $result)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderMultidimensionalArrays')]
+    public function testIsMultidimensional(array $arr, bool $result): void
     {
         $this->assertEquals($result, ArrayUtilities::is_multidimensional($arr));
     }
 
-    public static function dataProviderIndexedTestArrays()
+    public static function dataProviderIndexedTestArrays(): array
     {
         return [
             [
@@ -101,18 +101,18 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderIndexedTestArrays
      *
      * @param array $arr
      * @param       $result
      * @param       $index
      */
-    public function testArrayCanBeIndexed(array $arr, $result, $index)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderIndexedTestArrays')]
+    public function testArrayCanBeIndexed(array $arr, bool $result, string $index): void
     {
         $this->assertEquals($result, ArrayUtilities::array_can_be_indexed($arr, $index));
     }
 
-    public static function dataProviderIndexableArrays()
+    public static function dataProviderIndexableArrays(): array
     {
         return [
             [
@@ -157,18 +157,18 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderIndexableArrays
      *
      * @param array $arr
      * @param       $result
      * @param       $index
      */
-    public function testArrayIndexByKey(array $arr, $result, $index)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderIndexableArrays')]
+    public function testArrayIndexByKey(array $arr, array $result, string $index): void
     {
         $this->assertEquals($result, ArrayUtilities::array_index_by_key($arr, $index));
     }
 
-    public static function dataProviderMergeDefaultsArrays()
+    public static function dataProviderMergeDefaultsArrays(): array
     {
         return [
             [
@@ -252,14 +252,14 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderMergeDefaultsArrays
      *
      * @param array $result
      * @param array $arr1
      * @param array $arr2
      * @param       $indexKey
      */
-    public function testArrayMergeDefaults(array $result, array $arr1, array $arr2, $indexKey)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderMergeDefaultsArrays')]
+    public function testArrayMergeDefaults(array $result, array $arr1, array $arr2, string $indexKey): void
     {
         $merged = ArrayUtilities::array_merge_defaults($arr1, $arr2, $indexKey);
 
@@ -269,7 +269,7 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
         }
     }
 
-    public function testAssociativeArraySplit()
+    public function testAssociativeArraySplit(): void
     {
         $array = [
             'index1' => 1,
@@ -289,7 +289,7 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
         $this->assertEquals($result, ArrayUtilities::associative_array_split('index2', $array));
     }
 
-    public function testAssociativeArraySplitNotInclusive()
+    public function testAssociativeArraySplitNotInclusive(): void
     {
         $array = [
             'index1' => 1,

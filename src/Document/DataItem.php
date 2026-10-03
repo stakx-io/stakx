@@ -100,7 +100,7 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
     /**
      * {@inheritdoc}
      */
-    public function getContent(): string
+    public function getContent(): array
     {
         return $this->data;
     }

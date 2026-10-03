@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class ZipFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderZipData()
+    public static function dataProviderZipData(): array
     {
         return [
             [
@@ -89,7 +89,6 @@ class ZipFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderZipData
      *
      * @param array  $a1
      * @param array  $a2
@@ -97,7 +96,8 @@ class ZipFilterTest extends PHPUnit_Stakx_TestCase
      * @param bool   $strict
      * @param array  $expected
      */
-    public function testZipFilter(array $a1, array $a2, $glue, $strict, $expected)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderZipData')]
+    public function testZipFilter(array $a1, array $a2, string $glue, bool $strict, array $expected): void
     {
         $filter = new ZipFilter();
         $result = $filter($a1, $a2, $glue, $strict);

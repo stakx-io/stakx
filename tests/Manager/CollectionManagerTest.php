@@ -15,18 +15,17 @@ use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit_Framework_MockObject_MockObject as MockObject;
+use PHPUnit\Framework\Stub\Stub;
 
 class CollectionManagerTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var CollectionManager */
-    private $cm;
+    private ?\allejo\stakx\Manager\CollectionManager $cm = null;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
-        /** @var Configuration|MockObject $conf */
+        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $conf */
         $conf = $this->getMockConfiguration();
         $conf
             ->method('hasCollections')
@@ -52,14 +51,14 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
         $this->cm->compileManager();
     }
 
-    public function testCollectionCount()
+    public function testCollectionCount(): void
     {
         $collections = $this->cm->getCollections();
 
         $this->assertCount(1, $collections);
     }
 
-    public function testCollectionEmpty()
+    public function testCollectionEmpty(): void
     {
         /** @var Configuration $conf */
         $conf = $this->getMockConfiguration();
@@ -76,7 +75,7 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertEmpty($cm->getCollections());
     }
 
-    public function testCollectionManagerContainsContentItem()
+    public function testCollectionManagerContainsContentItem(): void
     {
         $path = fs::path($this->getTestRoot() . '/assets/MyBookCollection/Tale-of-Despereaux.md');
         $file = new File($path);
@@ -87,7 +86,7 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertTrue($this->cm->isTracked($file->getRelativeFilePath()));
     }
 
-    public function testCollectionManagerGetContentItem()
+    public function testCollectionManagerGetContentItem(): void
     {
         $path = fs::path($this->getTestRoot() . '/assets/MyBookCollection/Tiger-Rising.md');
         $file = new File($path);
@@ -99,7 +98,7 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('0763680877', $contentItem['isbn_10']);
     }
 
-    public function testCollectionManagerHasDrafts()
+    public function testCollectionManagerHasDrafts(): void
     {
         $withoutDrafts = count($this->cm->getJailedCollections()['My Books']);
 
@@ -110,7 +109,7 @@ class CollectionManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertGreaterThan($withoutDrafts, $withDrafts);
     }
 
-    public function testCollectionManagerAdditionNewContentItem()
+    public function testCollectionManagerAdditionNewContentItem(): void
     {
         $this->createMultipleFrontMatterDocumentsOfType(ContentItem::class, [
             [

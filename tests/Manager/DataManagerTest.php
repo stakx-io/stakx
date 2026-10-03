@@ -19,7 +19,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class DataManagerTest extends PHPUnit_Stakx_TestCase
 {
-    public function getDataTransformerManager()
+    public function getDataTransformerManager(): \allejo\stakx\DataTransformer\DataTransformerManager
     {
         $manager = new DataTransformerManager();
         $manager->addDataTransformer(new CsvTransformer());
@@ -30,7 +30,7 @@ class DataManagerTest extends PHPUnit_Stakx_TestCase
         return $manager;
     }
 
-    public function testDataSetParsing()
+    public function testDataSetParsing(): void
     {
         $dataSetName = 'calendar';
 
@@ -69,7 +69,7 @@ class DataManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertArrayHasKey('calendar', $prison);
     }
 
-    public function testDataItemParsing()
+    public function testDataItemParsing(): void
     {
         $dm = new DataManager(
             $this->getDataTransformerManager(),

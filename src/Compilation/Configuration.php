@@ -44,7 +44,7 @@ class Configuration
      *
      * This is the file that will be handling imports, if any.
      */
-    private File $configFile;
+    private ?File $configFile = null;
 
     /**
      * The current configuration file being processed.
@@ -52,7 +52,7 @@ class Configuration
      * If there are no imports used, this value will equal $this->configFile. Otherwise, this file will equal to the
      * current imported configuration file that is being evaluated.
      */
-    private File $currentFile;
+    private ?File $currentFile = null;
 
     /**
      * Configuration constructor.
@@ -90,7 +90,7 @@ class Configuration
     /**
      * @return string[]
      */
-    public function getDataFolders(): array
+    public function getDataFolders(): ?array
     {
         return __::get($this->configuration, 'data');
     }
@@ -98,7 +98,7 @@ class Configuration
     /**
      * @return string[]
      */
-    public function getDataSets(): array
+    public function getDataSets(): ?array
     {
         return __::get($this->configuration, 'datasets');
     }
@@ -137,7 +137,7 @@ class Configuration
         return __::get($this->configuration, 'highlighter.line_numbers', false);
     }
 
-    public function getTheme(): string
+    public function getTheme(): ?string
     {
         return __::get($this->configuration, 'theme');
     }
@@ -334,11 +334,11 @@ class Configuration
     /**
      * Resolve a single import definition.
      *
-     * @param string $importDef     The path for a given import; this will be treated as a relative path to the parent
+     * @param mixed  $importDef     The path for a given import; this will be treated as a relative path to the parent
      *                              configuration
      * @param array  $configuration The array representation of the current configuration; this will be modified in place
      */
-    private function handleImport(string $importDef, array &$configuration): void
+    private function handleImport(mixed $importDef, array &$configuration): void
     {
         if (!is_string($importDef))
         {

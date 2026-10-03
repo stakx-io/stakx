@@ -17,7 +17,7 @@ use Twig\Compiler;
  */
 class Node extends \Twig\Node\Node
 {
-    public function __construct(\Twig_Node $body, $lineno, $tag)
+    public function __construct(\Twig\Node\Node $body, $lineno, $tag)
     {
         parent::__construct(['body' => $body], [], $lineno, $tag);
     }
@@ -25,7 +25,7 @@ class Node extends \Twig\Node\Node
     /**
      * Compiles the node to PHP.
      *
-     * @param Compiler A Twig_Compiler instance
+     * @param Compiler A Twig Compiler instance
      */
     public function compile(Compiler $compiler)
     {

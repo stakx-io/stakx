@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class CsvTransformerTest extends PHPUnit_Stakx_TestCase
 {
-    public function testValidCsvData()
+    public function testValidCsvData(): void
     {
         $file = <<<FILE
 id,name,gender
@@ -37,7 +37,7 @@ FILE;
         $this->assertEquals($expected, $actual);
     }
 
-    public function testInvalidCsvData()
+    public function testInvalidCsvData(): void
     {
         $file = <<<FILE
 { "message": "this is actually json" }

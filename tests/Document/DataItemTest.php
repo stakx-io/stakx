@@ -21,7 +21,7 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 class DataItemTest extends PHPUnit_Stakx_TestCase
 {
-    public function testJsonAsDataItem()
+    public function testJsonAsDataItem(): void
     {
         $jsonFile = <<<LINE
 {
@@ -72,7 +72,7 @@ LINE;
         ], $dataItem->getContent());
     }
 
-    public function testCsvAsDataItem()
+    public function testCsvAsDataItem(): void
     {
         $csvFile = <<<LINE
 id,name,gender
@@ -104,7 +104,7 @@ LINE;
         ], $dataItem->getContent());
     }
 
-    public function testYamlAsDataItem()
+    public function testYamlAsDataItem(): void
     {
         $yamlFile = <<<LINE
 month: January
@@ -136,7 +136,7 @@ LINE;
         ], $dataItem->getContent());
     }
 
-    public function testXmlAsDataItem()
+    public function testXmlAsDataItem(): void
     {
         $xmlFile = <<<LINE
 <note>
@@ -158,16 +158,16 @@ LINE;
         ], $dataItem->getContent());
     }
 
-    public function testDataItemDoesNotExist()
+    public function testDataItemDoesNotExist(): void
     {
-        $this->setExpectedException(FileNotFoundException::class);
+        $this->expectException(FileNotFoundException::class);
 
         new DataItem(new File('/path/to/my-data.yml'));
     }
 
-    public function testUnsupportedDataItemExtension()
+    public function testUnsupportedDataItemExtension(): void
     {
-        $this->setExpectedException(UnsupportedDataTypeException::class);
+        $this->expectException(UnsupportedDataTypeException::class);
 
         /** @var ContentItem $contentItem */
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class);
@@ -179,7 +179,7 @@ LINE;
     /**
      * @return DataTransformerManager
      */
-    private function getDataTransformerManager()
+    private function getDataTransformerManager(): \allejo\stakx\DataTransformer\DataTransformerManager
     {
         $manager = new DataTransformerManager();
         $manager->addDataTransformer(new CsvTransformer());

@@ -19,7 +19,7 @@ use Twig\TwigFilter;
  */
 class WordWrapFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(\Twig_Environment $env, $value, $length = 80, $separator = "\n", $preserve = false)
+    public function __invoke(\Twig\Environment $env, $value, $length = 80, $separator = "\n", $preserve = false)
     {
         $sentences = [];
 

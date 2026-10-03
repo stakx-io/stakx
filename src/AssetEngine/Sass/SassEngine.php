@@ -18,19 +18,13 @@ use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
-use ScssPhp\ScssPhp\Formatter\Compact;
-use ScssPhp\ScssPhp\Formatter\Compressed;
-use ScssPhp\ScssPhp\Formatter\Crunched;
-use ScssPhp\ScssPhp\Formatter\Expanded;
-use ScssPhp\ScssPhp\Formatter\Nested;
 use ScssPhp\ScssPhp\OutputStyle;
 
 class SassEngine implements AssetEngineInterface
 {
-    private ?WritableFolder $cacheDirectory;
     private Configuration $configuration;
     private PageManager $pageManager;
-    private ?Compiler $compiler;
+    private ?Compiler $compiler = null;
     /** @var array<string, mixed> */
     private array $options = [];
     private bool $fileSourceMap = false;
@@ -103,21 +97,19 @@ class SassEngine implements AssetEngineInterface
         $sourceMapOptions = array_merge($sourceMapOptions, [
             'sourceMapFilename' => $sourceMapFilename,
             'sourceMapURL' => $pageView->getPermalink() . '.map',
-            'sourceMapWriteTo' => $sourceMapTargetPath,
         ]);
 
-        $sourceMapGenerator = new SourceMapGenerator($sourceMapOptions);
-        $this->compiler->setSourceMap($sourceMapGenerator);
+        $this->compiler->setSourceMapOptions($sourceMapOptions);
 
-        $sass = $this->compiler->compileString($content)->getCss();
+        $result = $this->compiler->compileString($content);
 
         $sourceMapPageView = BasePageView::createVirtual([
-            'permalink' => $pageView->getPermalink() . '.map',
-        ], $sourceMapGenerator->getSourceMapContents());
+            "permalink" => $pageView->getPermalink() . ".map",
+        ], (string)$result->getSourceMap());
 
         $this->pageManager->trackNewPageView($sourceMapPageView);
 
-        return $sass;
+        return $result->getCss();
     }
 
     public function setOptions(array $options): void
@@ -132,7 +124,7 @@ class SassEngine implements AssetEngineInterface
 
     public function loadCache(WritableFolder $cacheDir): void
     {
-        $this->cacheDirectory = $cacheDir;
+        // scssphp 2 no longer supports a compilation cache
     }
 
     public function saveCache(WritableFolder $cacheDir): void
@@ -185,18 +177,7 @@ class SassEngine implements AssetEngineInterface
             return;
         }
 
-        $cacheOptions = [];
-
-        // If we have a cache directory set, use it.
-        if ($this->cacheDirectory)
-        {
-            $cacheOptions = [
-                'cacheDir' => (string) $this->cacheDirectory->getFilesystemPath(),
-                'forceRefresh' => false,
-            ];
-        }
-
-        $this->compiler = new Compiler($cacheOptions);
+        $this->compiler = new Compiler();
 
         $this->configureImportPath();
         $this->configureOutputStyle();
@@ -212,7 +193,7 @@ class SassEngine implements AssetEngineInterface
         }
     }
 
-    public static function stringToFormatter($format): string
+    public static function stringToFormatter(string $format): OutputStyle
     {
         return match ($format) {
             'nested', 'expanded' => OutputStyle::EXPANDED,

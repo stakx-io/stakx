@@ -12,7 +12,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class JsonTransformerTest extends PHPUnit_Stakx_TestCase
 {
-    public function testValidJsonData()
+    public function testValidJsonData(): void
     {
         $file = <<<LINE
 {
@@ -50,7 +50,7 @@ LINE;
         $this->assertEquals($expected, $actual);
     }
 
-    public function testInvalidJsonData()
+    public function testInvalidJsonData(): void
     {
         $file = <<<LINE
 invalid JSON

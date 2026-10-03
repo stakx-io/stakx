@@ -13,7 +13,7 @@ use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
 class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderTOC()
+    public static function dataProviderTOC(): array
     {
         return [
             ['
@@ -151,7 +151,6 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     * @dataProvider dataProviderTOC
      *
      * @param mixed $markdown
      * @param mixed $expectedHTML
@@ -160,7 +159,8 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
      * @param mixed $hMin
      * @param mixed $hMax
      */
-    public function testTableOfContentsFilter($markdown, $expectedHTML, $id, $class, $hMin, $hMax)
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTOC')]
+    public function testTableOfContentsFilter(string $markdown, string $expectedHTML, ?string $id, ?string $class, int $hMin, int $hMax): void
     {
         $md = new MarkdownEngine($this->getMockAssetManager());
         $html = $md->parse($markdown);
@@ -186,7 +186,7 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
      *
      * @return string
      */
-    private function standardizeHTML($html)
+    private function standardizeHTML(string|bool $html): string
     {
         return trim(preg_replace('/(\R\s+|\R)/', '', $html));
     }
