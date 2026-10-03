@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,11 +19,8 @@ class DataItemFolderAdded extends Event
 {
     public const NAME = 'dataitem.folder.added';
 
-    private Folder $folder;
-
-    public function __construct(Folder $folderName)
+    public function __construct(private readonly Folder $folder)
     {
-        $this->folder = $folderName;
     }
 
     public function getFolder(): Folder

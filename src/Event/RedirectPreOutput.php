@@ -1,8 +1,14 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Event;
 
 use allejo\stakx\Document\BasePageView;
+use allejo\stakx\Document\PermalinkDocument;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -15,17 +21,8 @@ class RedirectPreOutput extends Event
 {
     public const NAME = 'redirect.preoutput';
 
-    private string $fromUrl;
-    private string $toUrl;
-    private BasePageView $parentPageView;
-    private BasePageView $redirectPageView;
-
-    public function __construct(string $from, string $to, BasePageView $pageView, BasePageView $redirectPageView)
+    public function __construct(private readonly string $fromUrl, private readonly string $toUrl, private readonly PermalinkDocument $parentPageView, private readonly BasePageView $redirectPageView)
     {
-        $this->fromUrl = $from;
-        $this->toUrl = $to;
-        $this->parentPageView = $pageView;
-        $this->redirectPageView = $redirectPageView;
     }
 
     public function getFromUrl(): string
@@ -41,7 +38,7 @@ class RedirectPreOutput extends Event
     /**
      * Read-only access to the PageView who this redirect belongs to.
      */
-    public function getParentPageView(): BasePageView
+    public function getParentPageView(): PermalinkDocument
     {
         return clone $this->parentPageView;
     }

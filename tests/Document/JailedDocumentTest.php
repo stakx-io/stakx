@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,7 +11,15 @@ use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use BadMethodCallException;
+use DateTime;
+use DateTimeZone;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 {
     public function getJailObject()
@@ -38,7 +46,7 @@ class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 
         $this->assertTrue($jail['active']);
         $this->assertCount(4, $jail['powers']);
-        $this->assertInstanceOf(\DateTime::class, $jail['joined']);
+        $this->assertInstanceOf(DateTime::class, $jail['joined']);
         $this->assertNull($jail['my-fake-key']);
     }
 
@@ -58,7 +66,7 @@ class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 
         $jail = $this->getJailObject();
 
-        $this->assertEquals(new \DateTimeZone('America/New_York'), $jail['joined']->getTimezone());
+        $this->assertEquals(new DateTimeZone('America/New_York'), $jail['joined']->getTimezone());
 
         date_default_timezone_set($defaultTimezone);
     }
@@ -86,7 +94,7 @@ class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 
     public function testJailInvalidFunction(): void
     {
-        $this->expectException(\BadMethodCallException::class);
+        $this->expectException(BadMethodCallException::class);
 
         /** @var ContentItem $contentItem */
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class);

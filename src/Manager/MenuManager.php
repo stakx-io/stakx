@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -14,29 +14,15 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class MenuManager extends BaseManager
 {
-    /** @var StaticPageView */
-    private $siteMenu = [];
-    private $pageManager;
-    private $eventDispatcher;
-    private $logger;
+    /** @var array<string, mixed> */
+    private array $siteMenu = [];
 
-    public function __construct(PageManager $pageManager, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger)
+    public function __construct(private readonly PageManager $pageManager)
     {
-        $this->pageManager = $pageManager;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->logger = $logger;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function compileManager()
+    public function compileManager(): void
     {
-        if ($this->pageManager === null)
-        {
-            return;
-        }
-
         $this->buildFromPageViews($this->pageManager->getStaticPageViews());
     }
 
@@ -45,7 +31,7 @@ class MenuManager extends BaseManager
      *
      * @return JailedDocument[]
      */
-    public function getSiteMenu()
+    public function getSiteMenu(): array
     {
         $jailedMenu = [];
 
@@ -66,7 +52,7 @@ class MenuManager extends BaseManager
     /**
      * @param StaticPageView[] $pageViews
      */
-    public function buildFromPageViews($pageViews)
+    public function buildFromPageViews(array $pageViews): void
     {
         foreach ($pageViews as $pageView)
         {
@@ -74,10 +60,7 @@ class MenuManager extends BaseManager
         }
     }
 
-    /**
-     * @param StaticPageView $pageView
-     */
-    public function addToSiteMenu($pageView)
+    public function addToSiteMenu(StaticPageView $pageView): void
     {
         $frontMatter = $pageView->getFrontMatter();
 
@@ -102,7 +85,7 @@ class MenuManager extends BaseManager
             $name = array_shift($dirs);
             $name = (!empty($name)) ? $name : '.';
 
-            if (!is_null($name) && count($dirs) == 0)
+            if (count($dirs) === 0)
             {
                 if (isset($root[$name]) && is_array($root[$name]))
                 {

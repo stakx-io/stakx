@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,17 +7,19 @@
 
 namespace allejo\stakx\Exception;
 
+use Throwable;
+use RuntimeException;
 use Twig\Error\SyntaxError;
 
 /**
  * Exception thrown when an error is found in a file.
  */
-class FileAwareException extends \RuntimeException
+class FileAwareException extends RuntimeException
 {
     public function __construct(
         string $message = '',
         int $code = 0,
-        ?\Exception $previous = null,
+        ?Throwable $previous = null,
         private readonly string $filePath = '',
         private readonly int $lineNumber = -1
     ) {
@@ -34,7 +36,7 @@ class FileAwareException extends \RuntimeException
         return $this->filePath;
     }
 
-    public static function castException(\Exception $e, $filePath): FileAwareException
+    public static function castException(Throwable $e, string $filePath): self
     {
         $lineNumber = ($e instanceof SyntaxError) ? $e->getTemplateLine() : -1;
 

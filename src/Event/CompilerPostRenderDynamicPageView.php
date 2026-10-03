@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,6 +8,7 @@
 namespace allejo\stakx\Event;
 
 use allejo\stakx\Document\CollectableItem;
+use Stringable;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -22,16 +23,13 @@ class CompilerPostRenderDynamicPageView extends Event
 
     public const NAME = 'compiler.postrender.dynamic_pageview';
 
-    private CollectableItem $collectableItem;
-
-    public function __construct(CollectableItem $collectableItem, string|\Stringable $compiledOutput)
+    public function __construct(private CollectableItem $collectableItem, string|Stringable $compiledOutput)
     {
-        $this->collectableItem = $collectableItem;
         $this->compiledOutput = $compiledOutput;
     }
 
     /**
-     * A clone of the CollectableItem;
+     * A clone of the CollectableItem;.
      */
     public function getCollectableItem(): CollectableItem
     {

@@ -1,4 +1,9 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Markup;
 
@@ -7,6 +12,7 @@ use allejo\stakx\Manager\AssetManager;
 use Doctrine\RST\Directives\Directive;
 use Doctrine\RST\Nodes\Node;
 use Doctrine\RST\Parser;
+use RuntimeException;
 
 /**
  * This custom ImageDirective is used to hook into the RST parser and listen in for linked assets to register them with
@@ -43,8 +49,9 @@ class RstImageDirective extends Directive
 
         $url = $environment->relativeUrl($data);
 
-        if ($url === null) {
-            throw new \RuntimeException(sprintf('Could not get relative url for %s', $data));
+        if ($url === null)
+        {
+            throw new RuntimeException(sprintf('Could not get relative url for %s', $data));
         }
 
         $this->registerAsset($url);

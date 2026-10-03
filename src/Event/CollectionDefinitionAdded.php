@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,13 +19,8 @@ class CollectionDefinitionAdded extends Event
 {
     public const NAME = 'collection.definition.added';
 
-    private string $collectionName;
-    private Folder $folder;
-
-    public function __construct($collectionName, Folder $folder)
+    public function __construct(private readonly string $collectionName, private readonly Folder $folder)
     {
-        $this->collectionName = $collectionName;
-        $this->folder = $folder;
     }
 
     public function getCollectionName(): string

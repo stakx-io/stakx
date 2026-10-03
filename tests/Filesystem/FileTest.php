@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,10 +11,16 @@ use allejo\stakx\Filesystem\File;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FileTest extends PHPUnit_Stakx_TestCase
 {
     private ?string $absPath = null;
-    private ?\allejo\stakx\Filesystem\File $file = null;
+
+    private ?File $file = null;
 
     protected function setUp(): void
     {

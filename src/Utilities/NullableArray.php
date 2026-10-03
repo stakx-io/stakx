@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,13 +7,12 @@
 
 namespace allejo\stakx\Utilities;
 
-class NullableArray implements \ArrayAccess
-{
-    private $data;
+use ArrayAccess;
 
-    public function __construct(array $arr = [])
+class NullableArray implements ArrayAccess
+{
+    public function __construct(private array $data = [])
     {
-        $this->data = $arr;
     }
 
     public function offsetExists($offset): bool
@@ -23,12 +22,7 @@ class NullableArray implements \ArrayAccess
 
     public function offsetGet($offset): mixed
     {
-        if (isset($this->data[$offset]))
-        {
-            return $this->data[$offset];
-        }
-
-        return null;
+        return $this->data[$offset] ?? null;
     }
 
     public function offsetSet($offset, $value): void

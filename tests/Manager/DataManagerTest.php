@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -17,9 +17,14 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Manager\DataManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class DataManagerTest extends PHPUnit_Stakx_TestCase
 {
-    public function getDataTransformerManager(): \allejo\stakx\DataTransformer\DataTransformerManager
+    public function getDataTransformerManager(): DataTransformerManager
     {
         $manager = new DataTransformerManager();
         $manager->addDataTransformer(new CsvTransformer());
@@ -48,10 +53,7 @@ class DataManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertGreaterThan(0, $dm->getDataItems());
         $this->assertGreaterThan(0, $dm->getJailedDataItems());
 
-        /**
-         * @var string
-         * @var DataItem[] $items
-         */
+        /** @var DataItem[] $items */
         foreach ($dm->getDataItems() as $key => $items)
         {
             $this->assertEquals($key, $dataSetName);
@@ -87,7 +89,7 @@ class DataManagerTest extends PHPUnit_Stakx_TestCase
         /** @var DataItem $item */
         foreach ($dm->getDataItems() as $item)
         {
-            $this->assertNull($item->getNamespace());
+            $this->assertSame('', $item->getNamespace());
         }
 
         // Test jail items

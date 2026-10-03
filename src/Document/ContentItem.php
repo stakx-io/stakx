@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -68,13 +68,9 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
         return (string)$this->bodyContent;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function createJail(): JailedDocument
     {
-        $whiteListedFunctions = array_merge(self::$whiteListedFunctions, [
-        ]);
+        $whiteListedFunctions = array_merge(self::$whiteListedFunctions, []);
 
         $jailedFunctions = [
             'getCollection' => 'getNamespace',

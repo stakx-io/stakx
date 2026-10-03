@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,12 +9,18 @@ namespace allejo\stakx\Test\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemPath;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use InvalidArgumentException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FilesystemPathTest extends PHPUnit_Stakx_TestCase
 {
     public function testCannotAppendToFilePath(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         $path = new FilesystemPath('/root/bacon');
         $path->appendToPath('vegan');
@@ -32,7 +38,7 @@ class FilesystemPathTest extends PHPUnit_Stakx_TestCase
         $path = new FilesystemPath('/root/toast/', '/');
         $path->appendToPath('/cheese/');
 
-        $this->assertEquals((string)$path, '/root/toast/cheese/');
+        $this->assertEquals('/root/toast/cheese/', (string)$path);
     }
 
     public function testFilePathAppendWindowsDirectory(): void
@@ -40,7 +46,7 @@ class FilesystemPathTest extends PHPUnit_Stakx_TestCase
         $path = new FilesystemPath('/root/toast/', '/');
         $path->appendToPath('\cheese\\');
 
-        $this->assertEquals((string)$path, '/root/toast/cheese/');
+        $this->assertEquals('/root/toast/cheese/', (string)$path);
     }
 
     public function testWindowsFilePathAppendUnix(): void

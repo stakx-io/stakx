@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -20,12 +20,17 @@ use org\bovigo\vfs\vfsStream;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Exception\ParseException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class ContentItemTest extends PHPUnit_Stakx_TestCase
 {
     public function testContentItemFilePath(): void
     {
         $this->dummyFile->setContent(sprintf(self::FM_OBJ_TEMPLATE, '', 'Body Text'))
-                        ->at($this->rootDir)
+            ->at($this->rootDir)
         ;
 
         $contentItem = $this->createContentItemFromVFS();
@@ -114,12 +119,12 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
         $this->assertNull($contentItem['day']);
     }
 
-    public function testContentItemFrontMatterInvalidYaml(): \allejo\stakx\Document\ContentItem
+    public function testContentItemFrontMatterInvalidYaml(): ContentItem
     {
         $this->expectException(ParseException::class);
 
         $this->dummyFile->setContent(sprintf(self::FM_OBJ_TEMPLATE, 'invalid yaml', 'body text'))
-             ->at($this->rootDir)
+            ->at($this->rootDir)
         ;
 
         return $this->createContentItemFromVFS();
@@ -302,7 +307,7 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
         $file = vfsStream::newFile('foo.html.twig');
 
         $file->setContent(sprintf(self::FM_OBJ_TEMPLATE, '', 'Body Text'))
-             ->at($rootDir)
+            ->at($rootDir)
         ;
 
         $url = $rootDir->getChild('foo.html.twig')->url();
@@ -326,7 +331,7 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
         $this->expectExceptionMessage('must have a body to render');
 
         $this->dummyFile->setContent("---\n---\n\n  \n \t\n")
-                        ->at($this->rootDir)
+            ->at($this->rootDir)
         ;
 
         $this->createContentItemFromVFS();
@@ -338,7 +343,7 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
         $this->expectExceptionMessage('Invalid FrontMatter file');
 
         $this->dummyFile->setContent("---\n---")
-                        ->at($this->rootDir)
+            ->at($this->rootDir)
         ;
 
         $this->createContentItemFromVFS();
@@ -485,10 +490,8 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
 
     /**
      * Create a ContentItem from the default virtual file in the VFS.
-     *
-     * @return ContentItem
      */
-    private function createContentItemFromVFS(): \allejo\stakx\Document\ContentItem
+    private function createContentItemFromVFS(): ContentItem
     {
         return new ContentItem(
             $this->createFileObjectFromPath($this->dummyFile->url())
@@ -499,10 +502,8 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
      * Create a virtual ContentItem with only body text.
      *
      * @param string $body
-     *
-     * @return ContentItem
      */
-    private function createContentItemWithEmptyFrontMatter(string|bool $body = 'Body Text')
+    private function createContentItemWithEmptyFrontMatter(bool|string $body = 'Body Text'): ContentItem
     {
         return $this->createContentItem([], $body);
     }
@@ -510,13 +511,9 @@ class ContentItemTest extends PHPUnit_Stakx_TestCase
     /**
      * Create a virtual ContentItem.
      *
-     * @param array  $frontMatter
      * @param string $body
-     * @param string $filename
-     *
-     * @return ContentItem
      */
-    private function createContentItem(array $frontMatter, string|bool $body = 'Body Text', string $filename = 'document.md')
+    private function createContentItem(array $frontMatter, bool|string $body = 'Body Text', string $filename = 'document.md'): ContentItem
     {
         /** @var ContentItem $contentItem */
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class, $filename, $frontMatter, $body);

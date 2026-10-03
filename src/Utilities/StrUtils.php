@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -15,11 +15,8 @@ abstract class StrUtils
      * @author PHP Framework Interoperability Group
      *
      * @param string $message
-     * @param array  $context
-     *
-     * @return string
      */
-    public static function interpolate($message, array $context)
+    public static function interpolate($message, array $context): string
     {
         // build a replacement array with braces around the context keys
         $replace = [];
@@ -42,10 +39,8 @@ abstract class StrUtils
      * @param mixed $mixed
      *
      * @see https://stackoverflow.com/a/5496674
-     *
-     * @return bool
      */
-    public static function canBeCastedToString($mixed)
+    public static function canBeCastedToString($mixed): bool
     {
         if (is_string($mixed))
         {
@@ -53,11 +48,10 @@ abstract class StrUtils
         }
 
         return
-            (!is_array($mixed)) &&
-            (
-                (!is_object($mixed) && settype($mixed, 'string') !== false) ||
-                (is_object($mixed) && method_exists($mixed, '__toString'))
-            )
-        ;
+            (!is_array($mixed))
+            && (
+                (!is_object($mixed) && settype($mixed, 'string') !== false)
+                || (is_object($mixed) && method_exists($mixed, '__toString'))
+            );
     }
 }

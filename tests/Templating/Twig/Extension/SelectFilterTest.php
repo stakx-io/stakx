@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,17 +11,13 @@ use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Templating\Twig\Extension\SelectFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class SelectFilterTest extends PHPUnit_Stakx_TestCase
 {
-    private function getDummyCollection()
-    {
-        return $this->createMultipleFrontMatterDocumentsOfType(ContentItem::class, [
-            ['frontmatter' => ['tags' => ['red', 'blue']]],
-            ['frontmatter' => ['tags' => ['red', 'green']]],
-            ['frontmatter' => ['tags' => ['green', 'blue', 'orange']]],
-        ]);
-    }
-
     public function testSelectFilterWithDefaultSettings(): void
     {
         $posts = $this->getDummyCollection();
@@ -137,5 +133,14 @@ class SelectFilterTest extends PHPUnit_Stakx_TestCase
         $results = $filter($nestedArray, 'metadata.tags');
 
         $this->assertEquals(['php', 'programming', 'cooking'], $results);
+    }
+
+    private function getDummyCollection()
+    {
+        return $this->createMultipleFrontMatterDocumentsOfType(ContentItem::class, [
+            ['frontmatter' => ['tags' => ['red', 'blue']]],
+            ['frontmatter' => ['tags' => ['red', 'green']]],
+            ['frontmatter' => ['tags' => ['green', 'blue', 'orange']]],
+        ]);
     }
 }

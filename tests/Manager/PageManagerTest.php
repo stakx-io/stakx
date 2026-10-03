@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -16,71 +16,16 @@ use allejo\stakx\Exception\CollectionNotFoundException;
 use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use allejo\stakx\Test\StreamInterceptor;
 use PHPUnit\Framework\Stub\Stub;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class PageManagerTest extends PHPUnit_Stakx_TestCase
 {
-    /**
-     * @return Configuration|\PHPUnit\Framework\Stub\Stub
-     */
-    protected function getMockConfiguration()
-    {
-        $mock = parent::getMockConfiguration();
-        $mock
-            ->method('getPageViewFolders')
-            ->willReturn([
-                $this->rootDir->url(),
-            ])
-        ;
-
-        return $mock;
-    }
-
-    /**
-     * @return CollectionManager
-     */
-    private function getCollectionManager(): \allejo\stakx\Manager\CollectionManager
-    {
-        $cm = new CollectionManager(
-            $this->getMockMarkupEngineManager(),
-            $this->getMockConfiguration(),
-            $this->getMockTemplateBridge(),
-            $this->getMockEventDistpatcher(),
-            $this->getMockLogger()
-        );
-        $cm->parseCollections([
-            [
-                'name' => 'books',
-                'folder' => 'tests/assets/MyBookCollection/',
-            ],
-        ]);
-
-        return $cm;
-    }
-
-    /**
-     * @return StaticPageView[]
-     */
-    private function staticPageViewsProvider()
-    {
-        return $this->createMultipleFrontMatterDocumentsOfType(StaticPageView::class, [
-            [
-                'filename' => 'pageview-1.html.twig',
-                'frontmatter' => ['title' => 'Hello World'],
-            ],
-            [
-                'filename' => 'pageview-2.html.twig',
-                'frontmatter' => [],
-            ],
-            [
-                'filename' => 'pageview-3.html.twig',
-                'frontmatter' => ['title' => 'Lorem Ipsum'],
-            ],
-        ]);
-    }
-
     public function testStaticPageViewTitles(): void
     {
         $this->staticPageViewsProvider();
@@ -225,7 +170,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
     {
         $this->expectException(FileNotFoundException::class);
 
-        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $conf */
+        /** @var Configuration|Stub $conf */
         $conf = parent::getMockConfiguration();
         $conf
             ->method('getPageViewFolders')
@@ -243,5 +188,58 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $pageManager->compileManager();
 
         $this->assertCount(0, $pageManager->getPageViewsFlattened());
+    }
+
+    protected function getMockConfiguration(): Configuration|Stub
+    {
+        $mock = parent::getMockConfiguration();
+        $mock
+            ->method('getPageViewFolders')
+            ->willReturn([
+                $this->rootDir->url(),
+            ])
+        ;
+
+        return $mock;
+    }
+
+    private function getCollectionManager(): CollectionManager
+    {
+        $cm = new CollectionManager(
+            $this->getMockMarkupEngineManager(),
+            $this->getMockConfiguration(),
+            $this->getMockTemplateBridge(),
+            $this->getMockEventDistpatcher(),
+            $this->getMockLogger()
+        );
+        $cm->parseCollections([
+            [
+                'name' => 'books',
+                'folder' => 'tests/assets/MyBookCollection/',
+            ],
+        ]);
+
+        return $cm;
+    }
+
+    /**
+     * @return StaticPageView[]
+     */
+    private function staticPageViewsProvider(): array
+    {
+        return $this->createMultipleFrontMatterDocumentsOfType(StaticPageView::class, [
+            [
+                'filename' => 'pageview-1.html.twig',
+                'frontmatter' => ['title' => 'Hello World'],
+            ],
+            [
+                'filename' => 'pageview-2.html.twig',
+                'frontmatter' => [],
+            ],
+            [
+                'filename' => 'pageview-3.html.twig',
+                'frontmatter' => ['title' => 'Lorem Ipsum'],
+            ],
+        ]);
     }
 }

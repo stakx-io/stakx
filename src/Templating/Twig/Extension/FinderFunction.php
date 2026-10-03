@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,7 +13,7 @@ use Twig\TwigFunction;
 
 class FinderFunction extends AbstractFilesystemTwigExtension implements TwigFunctionInterface
 {
-    public function __invoke($folderLocation)
+    public function __invoke(string $folderLocation): Finder
     {
         parent::__invoke($folderLocation);
 
@@ -23,12 +23,12 @@ class FinderFunction extends AbstractFilesystemTwigExtension implements TwigFunc
         return $finder;
     }
 
-    public static function get()
+    public static function get(): TwigFunction
     {
         return new TwigFunction('finder', new self());
     }
 
-    public static function disableInSafeMode()
+    public static function disableInSafeMode(): bool
     {
         return true;
     }

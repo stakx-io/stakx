@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,30 +9,37 @@ namespace allejo\stakx\Test\DataTransformer;
 
 use allejo\stakx\DataTransformer\YamlTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DateTime;
+use DateTimeZone;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class YamlTransformerTest extends PHPUnit_Stakx_TestCase
 {
     public function testValidYamlData(): void
     {
-        $file = <<<FILE
-month: January
-events:
-  - 2017-01-01
-  - 2017-01-18
-  - 2017-01-19
-  - 2017-01-30
-FILE;
+        $file = <<<'FILE'
+            month: January
+            events:
+              - 2017-01-01
+              - 2017-01-18
+              - 2017-01-19
+              - 2017-01-30
+            FILE;
 
-        $tz = new \DateTimeZone('UTC');
+        $tz = new DateTimeZone('UTC');
 
         $actual = YamlTransformer::transformData($file);
         $expected = [
             'month' => 'January',
             'events' => [
-                new \DateTime('2017-01-01', $tz),
-                new \DateTime('2017-01-18', $tz),
-                new \DateTime('2017-01-19', $tz),
-                new \DateTime('2017-01-30', $tz),
+                new DateTime('2017-01-01', $tz),
+                new DateTime('2017-01-18', $tz),
+                new DateTime('2017-01-19', $tz),
+                new DateTime('2017-01-30', $tz),
             ],
         ];
 

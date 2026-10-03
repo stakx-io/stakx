@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -26,26 +26,14 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class DataManager extends TrackingManager
 {
-    private $dataTransformerManager;
-    private $configuration;
-    private $eventDispatcher;
-    private $logger;
-
     /**
      * DataManager constructor.
      */
-    public function __construct(DataTransformerManager $dataTransformerManager, Configuration $configuration, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger)
+    public function __construct(private readonly DataTransformerManager $dataTransformerManager, private readonly Configuration $configuration, private readonly EventDispatcherInterface $eventDispatcher, private readonly LoggerInterface $logger)
     {
-        $this->dataTransformerManager = $dataTransformerManager;
-        $this->configuration = $configuration;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->logger = $logger;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function compileManager()
+    public function compileManager(): void
     {
         if (!$this->configuration->hasDataItems())
         {
@@ -61,21 +49,19 @@ class DataManager extends TrackingManager
     /**
      * Get all of the DataItems and DataSets in this manager.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function &getDataItems()
+    public function &getDataItems(): array
     {
         return $this->trackedItems;
     }
 
     /**
-     * {@inheritdoc}
+     * @return array<string, mixed>
      */
-    public function getJailedDataItems()
+    public function getJailedDataItems(): array
     {
-        return self::getJailedTrackedItems($this->trackedItemsFlattened, function (DataItem $dataItem) {
-            return $dataItem->getBasename();
-        });
+        return self::getJailedTrackedItems($this->trackedItemsFlattened, fn (DataItem $dataItem) => $dataItem->getBasename());
     }
 
     /**
@@ -83,9 +69,9 @@ class DataManager extends TrackingManager
      *
      * For each folder, supported file type is read, parsed, and made available through `$this->getDataItems()`
      *
-     * @param string[] $folders An array of folders to be searched for to contain DataItems
+     * @param string[]|null $folders An array of folders to be searched for to contain DataItems
      */
-    public function parseDataItems($folders)
+    public function parseDataItems(?array $folders): void
     {
         if ($folders === null)
         {
@@ -113,23 +99,15 @@ class DataManager extends TrackingManager
      *
      * For each folder, supported file type is read, parsed, and made available through `$this->getDataItems()`
      *
-     * @param string[] $dataSets An array of DataSets
+     * @param array<array{name: string, folder: string}>|null $dataSets An array of DataSets
      */
-    public function parseDataSets($dataSets)
+    public function parseDataSets(?array $dataSets): void
     {
         if ($dataSets === null)
         {
             return;
         }
 
-        /**
-         * The information which each DataSet has from the configuration file.
-         *
-         * @var array $dataSet = [
-         *   'name' => '(string) The name of the collection',
-         *   'folder' => '(string) The folder where this collection has its ContentItems'
-         * ]
-         */
         foreach ($dataSets as $dataSet)
         {
             $folder = new Folder($dataSet['folder']);
@@ -151,13 +129,13 @@ class DataManager extends TrackingManager
     }
 
     /**
-     * {@inheritdoc}
+     * @param array<string, mixed> $options
      */
-    protected function handleTrackableItem(File $filePath, array $options = [])
+    protected function handleTrackableItem(File $filePath, array $options = []): string
     {
         try
         {
-            $namespace = (isset($options['namespace'])) ? $options['namespace'] : null;
+            $namespace = $options['namespace'] ?? '';
 
             $dataItem = new DataItem($filePath);
             $dataItem->setDataTransformer($this->dataTransformerManager);

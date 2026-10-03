@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,75 +10,81 @@ namespace allejo\stakx\Test\FrontMatter;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Exception\InvalidSyntaxException;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FrontMatterFormatTest extends PHPUnit_Stakx_TestCase
 {
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testBlankLineAfterFrontMatter(): void
     {
-        $expectedFormat = <<<LINE
----
-foo: bar
----
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar
+            ---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testNoBlankLineAfterFrontMatter(): void
     {
-        $expectedFormat = <<<LINE
----
-foo: bar
----
-Some content
-LINE;
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar
+            ---
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testEmptyFrontMatter(): void
     {
-        $expectedFormat = <<<LINE
----
----
+        $expectedFormat = <<<'LINE'
+            ---
+            ---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testEmptyWithLineFrontMatter(): void
     {
-        $expectedFormat = <<<LINE
----
+        $expectedFormat = <<<'LINE'
+            ---
 
 
----
+            ---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testMultipleBlankLinesAfterFrontMatter(): void
     {
-        $expectedFormat = <<<LINE
----
-foo: bar
----
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar
+            ---
 
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -86,11 +92,11 @@ LINE;
     public function testNoNewLineAfterFrontMatterThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----
-foo: bar
----Some content
-LINE;
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar
+            ---Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -98,12 +104,12 @@ LINE;
     public function testNoNewLineAtBeginningOfFrontMatterThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----foo: bar
----
+        $expectedFormat = <<<'LINE'
+            ---foo: bar
+            ---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -111,11 +117,11 @@ LINE;
     public function testFrontMatterInOneLineThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----foo: bar---
+        $expectedFormat = <<<'LINE'
+            ---foo: bar---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -123,12 +129,12 @@ LINE;
     public function testNoNewLineBeforeFrontMatterClosesThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----
-foo: bar---
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar---
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -136,10 +142,10 @@ LINE;
     public function testNoBodyThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----
-foo: bar---
-LINE;
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar---
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -147,12 +153,12 @@ LINE;
     public function testWhiteSpaceBodyThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
----
-foo: bar---
+        $expectedFormat = <<<'LINE'
+            ---
+            foo: bar---
 
 
-LINE;
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }
@@ -160,11 +166,11 @@ LINE;
     public function testEmptyFrontMatterOneLineThrowsException(): void
     {
         $this->expectException(InvalidSyntaxException::class);
-        $expectedFormat = <<<LINE
-------
+        $expectedFormat = <<<'LINE'
+            ------
 
-Some content
-LINE;
+            Some content
+            LINE;
 
         $this->createFile(ContentItem::class, $expectedFormat);
     }

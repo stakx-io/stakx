@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -21,11 +21,8 @@ class CollectionItemFinalized extends Event
 {
     public const NAME = 'collection.item.finalized';
 
-    private CollectableItem $contentItem;
-
-    public function __construct(CollectableItem $contentItem)
+    public function __construct(private readonly CollectableItem $contentItem)
     {
-        $this->contentItem = $contentItem;
     }
 
     /**

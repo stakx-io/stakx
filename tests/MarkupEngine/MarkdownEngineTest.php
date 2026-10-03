@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,9 +10,14 @@ namespace allejo\stakx\Test\Engines\Markdown;
 use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class MarkdownEngineTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\MarkupEngine\MarkdownEngine $mdEngine = null;
+    private ?MarkdownEngine $mdEngine = null;
 
     protected function setUp(): void
     {
@@ -33,12 +38,12 @@ class MarkdownEngineTest extends PHPUnit_Stakx_TestCase
     public function testCodeBlockWithLanguage(): void
     {
         $codeBlock = <<<'CODE'
-```php
-<?php
+            ```php
+            <?php
 
-echo "hello world";
-```
-CODE;
+            echo "hello world";
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
 
         $this->assertStringContainsString('<code class="hljs language-php">', $compiled);
@@ -47,12 +52,12 @@ CODE;
     public function testCodeBlockWithLanguageSingleLineNumber(): void
     {
         $codeBlock = <<<'CODE'
-```php{3}
-<?php
+            ```php{3}
+            <?php
 
-echo "hello world";
-```
-CODE;
+            echo "hello world";
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
         $chunks = explode("\n", $compiled);
 
@@ -64,18 +69,18 @@ CODE;
     public function testCodeBlockWithLanguageSingleLineRange(): void
     {
         $codeBlock = <<<'CODE'
-```php{6-8}
-<?php
+            ```php{6-8}
+            <?php
 
-/**
- * Hello World
- *
- * @api
- * @since 1.0.0
- * @param string $str Some string parameter
- */
-```
-CODE;
+            /**
+             * Hello World
+             *
+             * @api
+             * @since 1.0.0
+             * @param string $str Some string parameter
+             */
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
         $chunks = explode("\n", $compiled);
 
@@ -89,18 +94,18 @@ CODE;
     public function testCodeBlockWithLanguageTwoSingleNumbers(): void
     {
         $codeBlock = <<<'CODE'
-```php{4,7}
-<?php
+            ```php{4,7}
+            <?php
 
-/**
- * Hello World
- *
- * @api
- * @since 1.0.0
- * @param string $str Some string parameter
- */
-```
-CODE;
+            /**
+             * Hello World
+             *
+             * @api
+             * @since 1.0.0
+             * @param string $str Some string parameter
+             */
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
         $chunks = explode("\n", $compiled);
 
@@ -114,18 +119,18 @@ CODE;
     public function testCodeBlockWithLanguageSingleNumberAndRange(): void
     {
         $codeBlock = <<<'CODE'
-```php{6-8,1}
-<?php
+            ```php{6-8,1}
+            <?php
 
-/**
- * Hello World
- *
- * @api
- * @since 1.0.0
- * @param string $str Some string parameter
- */
-```
-CODE;
+            /**
+             * Hello World
+             *
+             * @api
+             * @since 1.0.0
+             * @param string $str Some string parameter
+             */
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
         $chunks = explode("\n", $compiled);
 
@@ -139,11 +144,11 @@ CODE;
 
     public function testCodeBlockWithNoLanguage(): void
     {
-        $codeBlock = <<<CODE
-```
-Plain text!
-```
-CODE;
+        $codeBlock = <<<'CODE'
+            ```
+            Plain text!
+            ```
+            CODE;
         $compiled = $this->mdEngine->parse($codeBlock);
 
         $this->assertStringContainsString('<code>', $compiled);
@@ -152,11 +157,11 @@ CODE;
 
     public function testCodeBlockWithUnsupportedLanguage(): void
     {
-        $codeBlock = <<<CODE
-```toast
-toast("some made up");
-```
-CODE;
+        $codeBlock = <<<'CODE'
+            ```toast
+            toast("some made up");
+            ```
+            CODE;
         $this->assertTriggersWarning(fn (): string => $this->mdEngine->parse($codeBlock));
     }
 }

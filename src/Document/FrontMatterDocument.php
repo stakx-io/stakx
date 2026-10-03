@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,21 +11,41 @@ use allejo\stakx\Exception\FileAwareException;
 use allejo\stakx\Exception\InvalidSyntaxException;
 use allejo\stakx\FrontMatter\Exception\YamlVariableUndefinedException;
 use allejo\stakx\FrontMatter\FrontMatterParser;
+use ArrayAccess;
+use ArrayIterator;
+use DateTime;
+use DateTimeInterface;
+use DateTimeZone;
+use Exception;
+use IteratorAggregate;
+use LogicException;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
-abstract class FrontMatterDocument extends ReadableDocument implements \IteratorAggregate, \ArrayAccess
+/**
+ * @implements IteratorAggregate<string, mixed>
+ * @implements ArrayAccess<string, mixed>
+ */
+abstract class FrontMatterDocument extends ReadableDocument implements IteratorAggregate, ArrayAccess
 {
     public const TEMPLATE = "---\n%s\n---\n\n%s";
 
-    /** Functions that are whitelisted and can be called from templates. */
+    /**
+     * Functions that are whitelisted and can be called from templates.
+     *
+     * @var string[]
+     */
     public static array $whiteListedFunctions = [
         'getPermalink', 'getRedirects', 'getTargetFile', 'getContent',
         'getFilename', 'getBasename', 'getExtension', 'isDraft',
     ];
 
-    /** FrontMatter keys that will be defined internally and cannot be overridden by users. */
+    /**
+     * FrontMatter keys that will be defined internally and cannot be overridden by users.
+     *
+     * @var array<string, mixed>
+     */
     protected array $specialFrontMatter = [
         'filePath' => null,
     ];
@@ -33,12 +53,20 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
     /** Whether the body content has been evaluated yet. */
     protected bool $bodyContentEvaluated = false;
 
-    protected FrontMatterParser $frontMatterParser;
+    protected ?FrontMatterParser $frontMatterParser = null;
 
-    /** The raw FrontMatter that has not been evaluated. */
+    /**
+     * The raw FrontMatter that has not been evaluated.
+     *
+     * @var array<string, mixed>
+     */
     protected array $rawFrontMatter = [];
 
-    /** FrontMatter that is read from user documents. */
+    /**
+     * FrontMatter that is read from user documents.
+     *
+     * @var array<string, mixed>|null
+     */
     protected ?array $frontMatter = null;
 
     /** @var int The number of lines that Twig template errors should offset. */
@@ -48,9 +76,12 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
     // Getter functions
     ///
 
-    public function getIterator(): \ArrayIterator
+    /**
+     * @return ArrayIterator<string, mixed>
+     */
+    public function getIterator(): ArrayIterator
     {
-        return new \ArrayIterator($this->frontMatter);
+        return new ArrayIterator($this->frontMatter ?? []);
     }
 
     /**
@@ -67,6 +98,94 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
     public function isDraft(): bool
     {
         return isset($this->frontMatter['draft']) && $this->frontMatter['draft'] === true;
+    }
+
+    /**
+     * Get the FrontMatter without evaluating its variables or special functionality.
+     *
+     * @return array<string, mixed>
+     */
+    final public function getRawFrontMatter(): array
+    {
+        return $this->rawFrontMatter;
+    }
+
+    /**
+     * Get the FrontMatter for this document.
+     *
+     * @param bool $evaluateYaml whether to evaluate any variables
+     *
+     * @return array<string, mixed>
+     */
+    final public function getFrontMatter(bool $evaluateYaml = true): array
+    {
+        if ($this->frontMatter === null)
+        {
+            throw new LogicException('FrontMatter has not been evaluated yet, be sure FrontMatterDocument::evaluateFrontMatter() is called before.');
+        }
+
+        return $this->frontMatter;
+    }
+
+    /**
+     * @param array<string, mixed> $variables
+     * @param array<string, mixed> $complexVariables
+     */
+    final public function evaluateFrontMatter(array $variables = [], array $complexVariables = []): void
+    {
+        $this->frontMatter = array_merge($this->rawFrontMatter, $variables);
+        $this->evaluateYaml($this->frontMatter, $complexVariables);
+    }
+
+    /**
+     * Returns true when the evaluated Front Matter has expanded values embedded.
+     */
+    final public function hasExpandedFrontMatter(): bool
+    {
+        return $this->frontMatterParser->hasExpansion();
+    }
+
+    ///
+    // ArrayAccess Implementation
+    ///
+
+    public function offsetSet(mixed $offset, mixed $value): void
+    {
+        throw new LogicException('FrontMatter is read-only.');
+    }
+
+    public function offsetExists(mixed $offset): bool
+    {
+        if (isset($this->frontMatter[$offset]) || isset($this->specialFrontMatter[$offset]))
+        {
+            return true;
+        }
+
+        $fxnCall = 'get' . ucfirst((string)$offset);
+
+        return method_exists($this, $fxnCall) && in_array($fxnCall, static::$whiteListedFunctions, true);
+    }
+
+    public function offsetUnset(mixed $offset): void
+    {
+        throw new LogicException('FrontMatter is read-only.');
+    }
+
+    public function offsetGet(mixed $offset): mixed
+    {
+        if (isset($this->specialFrontMatter[$offset]))
+        {
+            return $this->specialFrontMatter[$offset];
+        }
+
+        $fxnCall = 'get' . ucfirst((string)$offset);
+
+        if (in_array($fxnCall, self::$whiteListedFunctions, true) && method_exists($this, $fxnCall))
+        {
+            return $this->{$fxnCall}();
+        }
+
+        return $this->frontMatter[$offset] ?? null;
     }
 
     ///
@@ -91,9 +210,6 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
         return true;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     protected function readContents(mixed $readNecessary): mixed
     {
         if (!$readNecessary)
@@ -118,10 +234,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
         return $fileStructure;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function afterReadContents($fileStructure): void
+    protected function afterReadContents(mixed $fileStructure): void
     {
         // The file wasn't modified since our last read, so we can exit out quickly
         if (empty($fileStructure))
@@ -158,7 +271,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
 
                 if (!empty($parsed) && !is_array($parsed))
                 {
-                    throw new ParseException("The evaluated FrontMatter should be an array");
+                    throw new ParseException('The evaluated FrontMatter should be an array');
                 }
 
                 $this->rawFrontMatter = $parsed ?? [];
@@ -169,7 +282,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
                     $date = &$this->rawFrontMatter['date'];
                     $itemDate = $this->guessDateTime($date);
 
-                    if (!$itemDate === false)
+                    if ($itemDate !== false)
                     {
                         $this->rawFrontMatter['date'] = $itemDate->format('U');
                         $this->rawFrontMatter['year'] = $itemDate->format('Y');
@@ -199,48 +312,10 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
     }
 
     /**
-     * Get the FrontMatter without evaluating its variables or special functionality.
-     *
-     * @return array
-     */
-    final public function getRawFrontMatter(): array
-    {
-        return $this->rawFrontMatter;
-    }
-
-    /**
-     * Get the FrontMatter for this document.
-     *
-     * @param bool $evaluateYaml whether to evaluate any variables
-     */
-    final public function getFrontMatter(bool $evaluateYaml = true): ?array
-    {
-        if ($this->frontMatter === null)
-        {
-            throw new \LogicException('FrontMatter has not been evaluated yet, be sure FrontMatterDocument::evaluateFrontMatter() is called before.');
-        }
-
-        return $this->frontMatter;
-    }
-
-    final public function evaluateFrontMatter(array $variables = [], array $complexVariables = []): void
-    {
-        $this->frontMatter = array_merge($this->rawFrontMatter, $variables);
-        $this->evaluateYaml($this->frontMatter, $complexVariables);
-    }
-
-    /**
-     * Returns true when the evaluated Front Matter has expanded values embedded.
-     */
-    final public function hasExpandedFrontMatter(): bool
-    {
-        return $this->frontMatterParser->hasExpansion();
-    }
-
-    /**
      * Evaluate an array of data for FrontMatter variables. This function will modify the array in place.
      *
-     * @param array $yaml An array of data containing FrontMatter variables
+     * @param array<mixed>         $yaml             An array of data containing FrontMatter variables
+     * @param array<string, mixed> $complexVariables
      *
      * @see $specialFrontMatter
      *
@@ -259,94 +334,40 @@ abstract class FrontMatterDocument extends ReadableDocument implements \Iterator
             $this->frontMatterParser->addComplexVariables($complexVariables);
             $this->frontMatterParser->parse();
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
             throw FileAwareException::castException($e, $this->getRelativeFilePath());
         }
     }
 
     ///
-    // ArrayAccess Implementation
-    ///
-
-    public function offsetSet($offset, $value): void
-    {
-        throw new \LogicException('FrontMatter is read-only.');
-    }
-
-    public function offsetExists($offset): bool
-    {
-        if (isset($this->frontMatter[$offset]) || isset($this->specialFrontMatter[$offset]))
-        {
-            return true;
-        }
-
-        $fxnCall = 'get' . ucfirst($offset);
-
-        return method_exists($this, $fxnCall) && in_array($fxnCall, static::$whiteListedFunctions);
-    }
-
-    public function offsetUnset($offset): void
-    {
-        throw new \LogicException('FrontMatter is read-only.');
-    }
-
-    public function offsetGet($offset): mixed
-    {
-        if (isset($this->specialFrontMatter[$offset]))
-        {
-            return $this->specialFrontMatter[$offset];
-        }
-
-        $fxnCall = 'get' . ucfirst($offset);
-
-        if (in_array($fxnCall, self::$whiteListedFunctions, true) && method_exists($this, $fxnCall))
-        {
-            return call_user_func_array([$this, $fxnCall], []);
-        }
-
-        return $this->frontMatter[$offset] ?? null;
-    }
-
-    ///
     // Utility functions
     ///
 
-    /**
-     * @param string $epochTime
-     *
-     * @return bool|\DateTime
-     */
-    private function castDateTimeTimezone($epochTime)
+    private function castDateTimeTimezone(float|int|string $epochTime): DateTime|false
     {
-        $timezone = new \DateTimeZone(date_default_timezone_get());
-        $value = \DateTime::createFromFormat('U', $epochTime);
-        $value->setTimezone($timezone);
+        $value = DateTime::createFromFormat('U', (string)$epochTime);
 
-        return $value;
+        return $value === false ? false : $value->setTimezone(new DateTimeZone(date_default_timezone_get()));
     }
 
-    /**
-     * @param $guess
-     *
-     * @return bool|\DateTime
-     */
-    private function guessDateTime($guess)
+    private function guessDateTime(mixed $guess): DateTimeInterface|false
     {
-        if ($guess instanceof \DateTimeInterface)
+        if ($guess instanceof DateTimeInterface)
         {
             return $guess;
         }
-        elseif (is_numeric($guess))
+
+        if (is_numeric($guess))
         {
             return $this->castDateTimeTimezone($guess);
         }
 
         try
         {
-            return new \DateTime($guess);
+            return new DateTime($guess);
         }
-        catch (\Exception $e)
+        catch (Exception)
         {
             return false;
         }

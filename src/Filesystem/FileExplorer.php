@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,6 +8,13 @@
 namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
+use Iterator;
+use RecursiveDirectoryIterator;
+use RecursiveFilterIterator;
+use RecursiveIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+use Stringable;
 
 /**
  * The core class to handle reading files from directories on the filesystem.
@@ -17,8 +24,10 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
  * `FileExplorer::getFileIterator()` to retrieve File objects.
  *
  * @internal
+ *
+ * @extends RecursiveFilterIterator<string, File|Folder, RecursiveIterator<string, SplFileInfo>>
  */
-class FileExplorer extends \RecursiveFilterIterator implements \Iterator
+class FileExplorer extends RecursiveFilterIterator implements Stringable
 {
     /**
      * A bitwise flag to have FileExplorer ignore all files unless its been explicitly included; all other files will be
@@ -64,27 +73,25 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
      *
      * @var string[]
      */
-    private array $excludes;
+    private readonly array $excludes;
 
     /**
      * FileExplorer constructor.
      *
-     * @param \RecursiveIterator $iterator
-     * @param string[]           $includes A list of phrases to explicitly include in the search.
-     * @param string[]           $excludes
-     * @param int|null           $flags    The bitwise sum of the flags applied to this FileExplorer instance.
+     * @param string[] $includes a list of phrases to explicitly include in the search
+     * @param string[] $excludes
+     * @param null|int $flags    the bitwise sum of the flags applied to this FileExplorer instance
+     *
+     * @param RecursiveIterator<string, SplFileInfo> $iterator
      */
-    public function __construct(\RecursiveIterator $iterator, private readonly array $includes = [], array $excludes = [], private readonly ?int $flags = null)
+    public function __construct(RecursiveIterator $iterator, private readonly array $includes = [], array $excludes = [], private readonly ?int $flags = null)
     {
         parent::__construct($iterator);
 
         $this->excludes = array_merge(self::$vcsPatterns, $excludes);
     }
 
-    /**
-     * @return string
-     */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->current()->getFilename();
     }
@@ -115,9 +122,9 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
      */
     public function current(): File|Folder
     {
-        /** @var \SplFileInfo $current */
+        /** @var SplFileInfo $current */
         $current = parent::current();
-        $path = new FilesystemPath($current->getPathname());
+        $path = $current->getPathname();
 
         if ($current->isDir())
         {
@@ -127,10 +134,16 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
         return new File($path);
     }
 
-    public function getChildren(): FileExplorer|\RecursiveFilterIterator|null
+    public function getChildren(): static
     {
-        $explorer = new self(
-            $this->getInnerIterator()->getChildren(), $this->includes, $this->excludes, $this->flags
+        /** @var RecursiveIterator<string, SplFileInfo> $inner */
+        $inner = $this->getInnerIterator();
+
+        $explorer = new static(
+            $inner->getChildren(),
+            $this->includes,
+            $this->excludes,
+            $this->flags
         );
 
         foreach ($this->matchers as $matcher)
@@ -143,10 +156,12 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
 
     /**
      * Get an Iterator with all the files (and *only* files) that have met the search requirements.
+     *
+     * @return RecursiveIteratorIterator<FileExplorer>
      */
-    public function getFileIterator(): \RecursiveIteratorIterator
+    public function getFileIterator(): RecursiveIteratorIterator
     {
-        return new \RecursiveIteratorIterator($this);
+        return new RecursiveIteratorIterator($this);
     }
 
     /**
@@ -167,8 +182,8 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
             return false;
         }
 
-        if (!($this->flags & self::ALLOW_DOT_FILES) &&
-            preg_match('#(^|\\\\|\/)\..+(\\\\|\/|$)#', $filePath) === 1)
+        if (!($this->flags & self::ALLOW_DOT_FILES)
+            && preg_match('#(^|\\\|\/)\..+(\\\|\/|$)#', $filePath) === 1)
         {
             return false;
         }
@@ -187,19 +202,16 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
     /**
      * Create an instance of FileExplorer from a directory path as a string.
      *
-     * @deprecated Use `FileExplorer::createFromDefinition()` instead.
+     * @deprecated use `FileExplorer::createFromDefinition()` instead
      *
-     * @param string $folder The path to the folder we're scanning
-     * @param string[] $includes
-     * @param string[] $excludes
-     * @param int|null $flags
-     *
-     * @return FileExplorer
+     * @param string|Folder $folder   The path to the folder we're scanning
+     * @param string[]      $includes
+     * @param string[]      $excludes
      */
-    public static function create(string $folder, array $includes = [], array $excludes = [], ?int $flags = null): FileExplorer
+    public static function create(string|Folder $folder, array $includes = [], array $excludes = [], ?int $flags = null): FileExplorer
     {
-        $folder = fs::realpath($folder);
-        $iterator = new \RecursiveDirectoryIterator($folder, \RecursiveDirectoryIterator::SKIP_DOTS);
+        $folder = (string)fs::realpath((string)$folder);
+        $iterator = new RecursiveDirectoryIterator($folder, RecursiveDirectoryIterator::SKIP_DOTS);
 
         return new self($iterator, $includes, $excludes, $flags);
     }
@@ -212,28 +224,22 @@ class FileExplorer extends \RecursiveFilterIterator implements \Iterator
     /**
      * Search a given string for an array of possible elements.
      *
-     * @param string   $haystack
      * @param string[] $needle
-     * @param int      $offset
      *
      * @return bool True if an element from the given array was found in the string
      */
     private static function strpos_array(string $haystack, array $needle, int $offset = 0): bool
     {
-        if (!is_array($needle))
-        {
-            $needle = [$needle];
-        }
-
         foreach ($needle as $query)
         {
-            if (str_starts_with($query, '/') && substr($query, -1, 1) === '/' && preg_match($query, $haystack) === 1)
+            if (str_starts_with($query, '/') && str_ends_with($query, '/') && preg_match($query, $haystack) === 1)
             {
                 return true;
             }
 
-            if (strpos($haystack, $query, $offset) !== false)
-            { // stop on first true result
+            // stop on first true result
+            if (str_contains(substr($haystack, $offset), $query))
+            {
                 return true;
             }
         }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,7 +13,15 @@ use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Templating\Twig\Extension\WhereFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Error\SyntaxError;
+use Twig\TwigFilter;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class WhereFilterTest extends PHPUnit_Stakx_TestCase
 {
     private ?array $dataset = null;
@@ -84,7 +92,26 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
         ];
     }
 
-    public static function dataProvider(): array
+    /**
+     * @param string $fxn        The assertion function to test
+     * @param string $key        The array key we'll be checking
+     * @param string $comparison The comparison we'll be using
+     * @param mixed  $value      The value we are looking for
+     */
+    #[DataProvider('provideWhereFilterCases')]
+    public function testWhereFilter(string $fxn, string $key, string $comparison, int|string $value): void
+    {
+        $whereFilter = new WhereFilter();
+        $filtered = $whereFilter($this->dataset, $key, $comparison, $value);
+        $this->assertIsArray($filtered);
+
+        foreach ($filtered as $item)
+        {
+            $this->{$fxn}($value, __::get($item, $key));
+        }
+    }
+
+    public static function provideWhereFilterCases(): iterable
     {
         return [
             ['assertEquals', 'cost', '==', 50],
@@ -112,29 +139,9 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
         ];
     }
 
-    /**
-     *
-     * @param string $fxn        The assertion function to test
-     * @param string $key        The array key we'll be checking
-     * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we are looking for
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider')]
-    public function testWhereFilter(string $fxn, string $key, string $comparison, int|string $value): void
-    {
-        $whereFilter = new WhereFilter();
-        $filtered = $whereFilter($this->dataset, $key, $comparison, $value);
-        $this->assertIsArray($filtered);
-
-        foreach ($filtered as $item)
-        {
-            $this->$fxn($value, __::get($item, $key));
-        }
-    }
-
     public function testInvalidFilterEmptyResult(): void
     {
-        $this->expectException(\Twig\Error\SyntaxError::class);
+        $this->expectException(SyntaxError::class);
 
         $whereFilter = new WhereFilter();
         $whereFilter($this->dataset, 'name', 'non-existent-comparison', 'the_map');
@@ -152,7 +159,7 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
     {
         $twigSimpleFilter = WhereFilter::get();
 
-        $this->assertInstanceOf(\Twig\TwigFilter::class, $twigSimpleFilter);
+        $this->assertInstanceOf(TwigFilter::class, $twigSimpleFilter);
     }
 
     public function testWhereFilterAgainstContentItem(): void
@@ -185,7 +192,24 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertCount(2, $filteredCategory);
     }
 
-    public static function fmDataProvider(): array
+    /**
+     * @param string $fm         The front matter key we'll be checking
+     * @param string $comparison The comparison we'll be using
+     * @param mixed  $value      The value we're looking for the front matter to match
+     * @param int    $count      The amount of entries we're expecting to match this rule
+     */
+    #[DataProvider('provideWhereFilterContentItemAssertCountCases')]
+    public function testWhereFilterContentItemAssertCount(string $fm, string $comparison, bool|float|int|string|null $value, int $count): void
+    {
+        $collections = $this->bookCollectionProvider(true);
+        $books = $collections['books'];
+        $filter = new WhereFilter();
+
+        $trueResults = $filter($books, $fm, $comparison, $value);
+        $this->assertCount($count, $trueResults);
+    }
+
+    public static function provideWhereFilterContentItemAssertCountCases(): iterable
     {
         return [
             ['completed', '==', true, 3],
@@ -207,23 +231,5 @@ class WhereFilterTest extends PHPUnit_Stakx_TestCase
             ['animals', '_=', 'Dog', 2],
             ['publisher', '/=', '/.wick.?/', 3],
         ];
-    }
-
-    /**
-     *
-     * @param string $fm         The front matter key we'll be checking
-     * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we're looking for the front matter to match
-     * @param int    $count      The amount of entries we're expecting to match this rule
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('fmDataProvider')]
-    public function testWhereFilterContentItemAssertCount(string $fm, string $comparison, bool|int|float|string|null $value, int $count): void
-    {
-        $collections = $this->bookCollectionProvider(true);
-        $books = $collections['books'];
-        $filter = new WhereFilter();
-
-        $trueResults = $filter($books, $fm, $comparison, $value);
-        $this->assertCount($count, $trueResults);
     }
 }

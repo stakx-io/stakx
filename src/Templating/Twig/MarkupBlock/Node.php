@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -17,7 +17,7 @@ use Twig\Compiler;
  */
 class Node extends \Twig\Node\Node
 {
-    public function __construct(\Twig\Node\Node $body, $lineno, $tag)
+    public function __construct(\Twig\Node\Node $body, int $lineno, $tag)
     {
         parent::__construct(['body' => $body], [], $lineno, $tag);
     }
@@ -27,7 +27,7 @@ class Node extends \Twig\Node\Node
      *
      * @param Compiler A Twig Compiler instance
      */
-    public function compile(Compiler $compiler)
+    public function compile(Compiler $compiler): void
     {
         $compiler
             ->addDebugInfo($this)

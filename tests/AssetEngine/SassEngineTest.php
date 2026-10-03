@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -20,23 +20,30 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use ScssPhp\ScssPhp\Compiler as SassCompiler;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Stub\Stub;
+use ScssPhp\ScssPhp\Compiler as SassCompiler;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class SassEngineTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\AssetEngine\Sass\SassEngine $sassEngine = null;
+    private ?SassEngine $sassEngine = null;
 
-    private ?\allejo\stakx\AssetEngine\AssetEngineManager $manager = null;
+    private ?AssetEngineManager $manager = null;
 
     private string $sass = <<<'SASS'
-// A comment
-$color: red;
+        // A comment
+        $color: red;
 
-.text-#{$color} {
-    color: $color;
-}
-SASS;
+        .text-#{$color} {
+            color: $color;
+        }
+        SASS;
 
     protected function setUp(): void
     {
@@ -48,46 +55,7 @@ SASS;
         $this->manager->addAssetEngine($this->sassEngine);
     }
 
-    /**
-     * @param array $options
-     *
-     * @return Configuration|\PHPUnit\Framework\Stub\Stub
-     */
-    private function mockConfigurationGenerator(array $options)
-    {
-        $settings = [
-            'scss' => $options,
-        ];
-
-        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $config */
-        $config = $this->createStub(Configuration::class)
-        ;
-        $config
-            ->method('getConfiguration')
-            ->willReturn($settings)
-        ;
-        $config
-            ->method('getTargetFolder')
-            ->willReturn('_site')
-        ;
-
-        return $config;
-    }
-
-    public static function dataProvider_outputStyles(): array
-    {
-        return [
-            ['nested'],
-            ['expanded'],
-            ['compact'],
-            ['compressed'],
-        ];
-    }
-
-    /**
-     * @param string $outputFormat
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_outputStyles')]
+    #[DataProvider('provideSassOutputStyleFromConfigurationCases')]
     public function testSassOutputStyleFromConfiguration(string $outputFormat): void
     {
         $config = $this->mockConfigurationGenerator([
@@ -104,6 +72,16 @@ SASS;
 
         $this->assertNotEquals($expectedEngine, $actualEngine);
         $this->assertEquals($expectedEngine->compileString($this->sass)->getCss(), $actualEngine->parse($this->sass));
+    }
+
+    public static function provideSassOutputStyleFromConfigurationCases(): iterable
+    {
+        return [
+            ['nested'],
+            ['expanded'],
+            ['compact'],
+            ['compressed'],
+        ];
     }
 
     public function testSassDisabledSourceMap(): void
@@ -196,5 +174,25 @@ SASS;
         }
 
         $this->assertEquals(count($expectedFiles), $actualFileCount);
+    }
+
+    private function mockConfigurationGenerator(array $options): Configuration|Stub
+    {
+        $settings = [
+            'scss' => $options,
+        ];
+
+        /** @var Configuration|Stub $config */
+        $config = $this->createStub(Configuration::class);
+        $config
+            ->method('getConfiguration')
+            ->willReturn($settings)
+        ;
+        $config
+            ->method('getTargetFolder')
+            ->willReturn('_site')
+        ;
+
+        return $config;
     }
 }

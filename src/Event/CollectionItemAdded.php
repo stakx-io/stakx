@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -20,11 +20,8 @@ class CollectionItemAdded extends Event
 {
     public const NAME = 'collection.item.added';
 
-    private ContentItem $contentItem;
-
-    public function __construct(ContentItem $contentItem)
+    public function __construct(private readonly ContentItem $contentItem)
     {
-        $this->contentItem = $contentItem;
     }
 
     public function getContentItem(): ContentItem

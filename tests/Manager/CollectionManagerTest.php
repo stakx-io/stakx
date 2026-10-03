@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -17,15 +17,20 @@ use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 use PHPUnit\Framework\Stub\Stub;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class CollectionManagerTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\Manager\CollectionManager $cm = null;
+    private ?CollectionManager $cm = null;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        /** @var Configuration|\PHPUnit\Framework\Stub\Stub $conf */
+        /** @var Configuration|Stub $conf */
         $conf = $this->getMockConfiguration();
         $conf
             ->method('hasCollections')

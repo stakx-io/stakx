@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,6 +12,8 @@ use allejo\stakx\DataTransformer\DataTransformerInterface;
 use allejo\stakx\MarkupEngine\MarkupEngineInterface;
 use allejo\stakx\Templating\Twig\Extension\TwigFilterInterface;
 use allejo\stakx\Templating\Twig\Extension\TwigFunctionInterface;
+use Exception;
+use Phar;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder as BaseBuilder;
 use Symfony\Component\DependencyInjection\Dumper\PhpDumper;
@@ -20,17 +22,15 @@ use Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass;
 
 class ContainerBuilder
 {
-    private string $containerPath;
-    private array $options;
+    private readonly string $containerPath;
 
-    public function __construct(array $options)
+    public function __construct(private array $options)
     {
         $this->containerPath = __DIR__ . '/Container.php';
-        $this->options = $options;
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public function build(): string
     {
@@ -44,11 +44,11 @@ class ContainerBuilder
 
     private function isPhar(): bool
     {
-        return \Phar::running() !== '';
+        return Phar::running() !== '';
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     private function compileAndDump(): void
     {
@@ -90,7 +90,7 @@ class ContainerBuilder
             ->addTag(TwigFunctionInterface::CONTAINER_TAG)
         ;
 
-        $container->compile();
+        $container->compile(true);
 
         $dumper = new PhpDumper($container);
         file_put_contents($this->containerPath, $dumper->dump());

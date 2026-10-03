@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,7 +19,7 @@ class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
             return $array;
         }
 
-        usort($array, function ($a, $b) use ($key, $order, $case_insensitive) {
+        usort($array, function ($a, $b) use ($key, $order, $case_insensitive): int {
             $aValue = __::get($a, $key);
             $bValue = __::get($b, $key);
 
@@ -45,7 +45,7 @@ class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $array;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('order', new self());
     }

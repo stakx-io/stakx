@@ -1,4 +1,9 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Markup;
 
@@ -16,11 +21,29 @@ trait AssetHandlerTrait
 {
     protected AssetManager $assetManager;
 
-    protected ?ContentItem $contentItem;
+    protected ?ContentItem $contentItem = null;
 
     public function setContentItem(?ContentItem $contentItem): void
     {
         $this->contentItem = $contentItem;
+    }
+
+    /**
+     * Given a URL to a local path, register this function with the AssetManager so it can be available at compile time.
+     *
+     * @since 0.2.1
+     */
+    protected function registerAsset(string $path): void
+    {
+        if ($this->isValidURL($path))
+        {
+            return;
+        }
+
+        $asset = $this->getFileFromPath($path);
+        $permalink = $this->getPermalinkFromFile($asset);
+
+        $this->assetManager->addExplicitAsset($permalink, $asset);
     }
 
     /**
@@ -30,7 +53,8 @@ trait AssetHandlerTrait
     {
         $path = fs::path($this->contentItem->getAbsoluteFilePath())
             ->getParentDirectory()
-            ->generatePath($localPath);
+            ->generatePath($localPath)
+        ;
 
         return new File($path);
     }
@@ -53,23 +77,5 @@ trait AssetHandlerTrait
     private function isValidURL(string $url): bool
     {
         return filter_var($url, FILTER_VALIDATE_URL);
-    }
-
-    /**
-     * Given a URL to a local path, register this function with the AssetManager so it can be available at compile time.
-     *
-     * @since 0.2.1
-     */
-    protected function registerAsset(string $path): void
-    {
-        if ($this->isValidURL($path))
-        {
-            return;
-        }
-
-        $asset = $this->getFileFromPath($path);
-        $permalink = $this->getPermalinkFromFile($asset);
-
-        $this->assetManager->addExplicitAsset($permalink, $asset);
     }
 }

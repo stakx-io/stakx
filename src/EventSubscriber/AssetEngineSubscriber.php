@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -21,6 +21,7 @@ use allejo\stakx\Filesystem\FilesystemPath;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
+use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -83,7 +84,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
                         'engine' => $engine,
                     ];
                 }
-                catch (\Exception $e)
+                catch (Exception $e)
                 {
                     $this->logger->error('An exception occurred while creating a Static PageView for an AssetEngine');
                     $this->logger->error('  {message}', [
@@ -136,9 +137,9 @@ class AssetEngineSubscriber implements EventSubscriberInterface
             ->appendToPath(__::slug(strtolower($engine->getName())) . '/')
         ;
 
-        fs::mkdir($cacheDirPath);
+        fs::mkdir((string)$cacheDirPath);
 
-        $cacheDir = new WritableFolder($cacheDirPath);
+        $cacheDir = new WritableFolder((string)$cacheDirPath);
         $cacheDir->freeze();
 
         return $cacheDir;

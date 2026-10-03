@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -22,16 +22,17 @@ use ScssPhp\ScssPhp\OutputStyle;
 
 class SassEngine implements AssetEngineInterface
 {
-    private Configuration $configuration;
-    private PageManager $pageManager;
+    private ?PageManager $pageManager = null;
+
     private ?Compiler $compiler = null;
+
     /** @var array<string, mixed> */
     private array $options = [];
+
     private bool $fileSourceMap = false;
 
-    public function __construct(Configuration $configuration)
+    public function __construct(private readonly Configuration $configuration)
     {
-        $this->configuration = $configuration;
     }
 
     public function getName(): string
@@ -104,7 +105,7 @@ class SassEngine implements AssetEngineInterface
         $result = $this->compiler->compileString($content);
 
         $sourceMapPageView = BasePageView::createVirtual([
-            "permalink" => $pageView->getPermalink() . ".map",
+            'permalink' => $pageView->getPermalink() . '.map',
         ], (string)$result->getSourceMap());
 
         $this->pageManager->trackNewPageView($sourceMapPageView);
@@ -129,6 +130,17 @@ class SassEngine implements AssetEngineInterface
 
     public function saveCache(WritableFolder $cacheDir): void
     {
+    }
+
+    public static function stringToFormatter(string $format): OutputStyle
+    {
+        return match ($format)
+        {
+            'nested', 'expanded' => OutputStyle::EXPANDED,
+
+            // Also handle `compressed`
+            default => OutputStyle::COMPRESSED,
+        };
     }
 
     private function configureImportPath(): void
@@ -186,20 +198,10 @@ class SassEngine implements AssetEngineInterface
 
     private function handleThemeImports(string &$content): void
     {
-        if (($themeName = $this->configuration->getTheme()))
+        if ($themeName = $this->configuration->getTheme())
         {
             $themePath = "../_themes/{$themeName}/_sass";
             $content = preg_replace("/(@import ['\"])(@theme)(.+)/", "$1{$themePath}$3", $content);
         }
-    }
-
-    public static function stringToFormatter(string $format): OutputStyle
-    {
-        return match ($format) {
-            'nested', 'expanded' => OutputStyle::EXPANDED,
-
-            // Also handle `compressed`
-            default => OutputStyle::COMPRESSED,
-        };
     }
 }

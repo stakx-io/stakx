@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -18,7 +18,7 @@ class AssetEngineManager
     private array $foldersToWatch = [];
 
     /** @var AssetEngineInterface[] All registered engines */
-    private array $engines;
+    private array $engines = [];
 
     public function addAssetEngines(iterable $assetEngines): void
     {

@@ -1,4 +1,9 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Filesystem;
 
@@ -7,21 +12,16 @@ namespace allejo\stakx\Filesystem;
  */
 class FileExplorerDefinition
 {
-    /** @var Folder */
-    public $folder;
+    public Folder $folder;
 
     /** @var string[] */
-    public $includes = [];
+    public array $includes = [];
 
     /** @var string[] */
-    public $excludes = [];
+    public array $excludes = [];
 
-    /** @var int */
-    public $flags = null;
+    public ?int $flags = null;
 
-    /**
-     * @param Folder $folder
-     */
     public function __construct(Folder $folder)
     {
         $this->folder = $folder;

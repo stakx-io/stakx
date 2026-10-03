@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -21,11 +21,8 @@ class CompilerPreRenderDynamicPageView extends Event
 
     public const NAME = 'compiler.prerender.dynamic_pageview';
 
-    private CollectableItem $collectableItem;
-
-    public function __construct(CollectableItem $collectable)
+    public function __construct(private CollectableItem $collectableItem)
     {
-        $this->collectableItem = $collectable;
     }
 
     /**

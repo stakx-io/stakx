@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,10 +9,29 @@ namespace allejo\stakx\Test\FrontMatter;
 
 use allejo\stakx\Templating\Twig\TwigStakxBridge;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Environment;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderTwigDependencyTests(): array
+    /**
+     * @param mixed $match
+     */
+    #[DataProvider('provideHasTwigDependencyRegexCases')]
+    public function testHasTwigDependencyRegex(string $twig, string $namespace, ?string $needle, bool $match): void
+    {
+        $bridge = new TwigStakxBridge($this->createStub(Environment::class));
+        $deps = $bridge->getAssortmentDependencies($namespace, $twig);
+
+        $this->assertEquals($match, in_array($needle, $deps) || (is_null($needle) && !empty($deps)));
+    }
+
+    public static function provideHasTwigDependencyRegexCases(): iterable
     {
         return [
             [
@@ -115,22 +134,19 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     *
-     * @param $twig
-     * @param $namespace
-     * @param $needle
-     * @param mixed $match
+     * @param mixed $twig
+     * @param mixed $needle
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTwigDependencyTests')]
-    public function testHasTwigDependencyRegex(string $twig, string $namespace, ?string $needle, bool $match): void
+    #[DataProvider('provideHasImportDependencyRegexCases')]
+    public function testHasImportDependencyRegex(string $twig, string $needle): void
     {
-        $bridge = new TwigStakxBridge($this->createStub(\Twig\Environment::class));
-        $deps = $bridge->getAssortmentDependencies($namespace, $twig);
+        $bridge = new TwigStakxBridge($this->createStub(Environment::class));
+        $deps = $bridge->getTemplateImportDependencies($twig);
 
-        $this->assertEquals($match, (in_array($needle, $deps) || (is_null($needle) && !empty($deps))));
+        $this->assertContains($needle, $deps);
     }
 
-    public static function dataProviderTwigImportTests(): array
+    public static function provideHasImportDependencyRegexCases(): iterable
     {
         return [
             [
@@ -162,19 +178,5 @@ class FrontMatterDocumentTest extends PHPUnit_Stakx_TestCase
                 '_includes/footer.html.twig',
             ],
         ];
-    }
-
-    /**
-     *
-     * @param mixed $twig
-     * @param mixed $needle
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTwigImportTests')]
-    public function testHasImportDependencyRegex(string $twig, string $needle): void
-    {
-        $bridge = new TwigStakxBridge($this->createStub(\Twig\Environment::class));
-        $deps = $bridge->getTemplateImportDependencies($twig);
-
-        $this->assertContains($needle, $deps);
     }
 }

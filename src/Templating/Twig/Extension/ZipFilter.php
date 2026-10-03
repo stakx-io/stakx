@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,7 +11,13 @@ use Twig\TwigFilter;
 
 class ZipFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(array $array1, array $array2, $glue = '', $strict = false)
+    /**
+     * @param mixed $glue
+     * @param mixed $strict
+     *
+     * @return mixed[]
+     */
+    public function __invoke(array $array1, array $array2, $glue = '', $strict = false): array
     {
         $result = [];
         $arr1_length = count($array1);
@@ -30,11 +36,13 @@ class ZipFilter extends AbstractTwigExtension implements TwigFilterInterface
             if (empty($rhs))
             {
                 $result[] = $lhs;
+
                 continue;
             }
-            elseif (empty($lhs))
+            if (empty($lhs))
             {
                 $result[] = $rhs;
+
                 continue;
             }
 
@@ -56,12 +64,12 @@ class ZipFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $result;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('zip', new self());
     }
 
-    private static function safe_get(array &$array, $key, $default = '')
+    private static function safe_get(array &$array, int $key, $default = '')
     {
         return isset($array[$key]) ? (string)$array[$key] : $default;
     }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,14 +19,11 @@ class PageViewDefinitionAdded extends Event
 {
     public const NAME = 'pageview.definition.added';
 
-    private Folder $folder;
-
-    public function __construct(Folder $folder)
+    public function __construct(private readonly Folder $folder)
     {
-        $this->folder = $folder;
     }
 
-    public function getFolder(): string|Folder
+    public function getFolder(): Folder|string
     {
         return $this->folder;
     }

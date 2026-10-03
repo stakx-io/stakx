@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,19 +7,13 @@
 
 namespace allejo\stakx\MarkupEngine;
 
-use __;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Manager\AssetManager;
-use allejo\stakx\Markup\AssetHandlerTrait;
 use allejo\stakx\Markup\MarkdownParser;
-use allejo\stakx\Markup\SyntaxHighlighterTrait;
-use allejo\stakx\RuntimeStatus;
-use allejo\stakx\Service;
-use Highlight\Highlighter;
 
 class MarkdownEngine implements MarkupEngineInterface
 {
-    private MarkdownParser $parser;
+    private readonly MarkdownParser $parser;
 
     public function __construct(AssetManager $assetManager)
     {

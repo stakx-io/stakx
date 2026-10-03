@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -14,10 +14,16 @@ use allejo\stakx\DataTransformer\XmlTransformer;
 use allejo\stakx\DataTransformer\YamlTransformer;
 use allejo\stakx\Exception\UnsupportedDataTypeException;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\DataTransformer\DataTransformerManager $transformer = null;
+    private ?DataTransformerManager $transformer = null;
 
     protected function setUp(): void
     {
@@ -32,7 +38,17 @@ class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
         ]);
     }
 
-    public static function dataProviderExtensions(): array
+    /**
+     * @param mixed $class
+     * @param mixed $extension
+     */
+    #[DataProvider('provideCorrectTransformerCases')]
+    public function testCorrectTransformer(string $class, string $extension): void
+    {
+        $this->assertInstanceOf($class, $this->transformer->getTransformer($extension));
+    }
+
+    public static function provideCorrectTransformerCases(): iterable
     {
         return [
             [CsvTransformer::class, 'csv'],
@@ -41,17 +57,6 @@ class DataTransformerManagerTest extends PHPUnit_Stakx_TestCase
             [YamlTransformer::class, 'yaml'],
             [YamlTransformer::class, 'yml'],
         ];
-    }
-
-    /**
-     *
-     * @param mixed $class
-     * @param mixed $extension
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderExtensions')]
-    public function testCorrectTransformer(string $class, string $extension): void
-    {
-        $this->assertInstanceOf($class, $this->transformer->getTransformer($extension));
     }
 
     public function testUnsupportedTransformerThrowsException(): void

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,39 +9,16 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\OrderFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class OrderFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProvider_singleLevelArray(): array
-    {
-        return [
-            [
-                [
-                    [
-                        'name' => 'Order of Bacon',
-                        'sort' => 30,
-                    ],
-                    [
-                        'name' => 'Whee',
-                        'sort' => 0,
-                    ],
-                    [
-                        'name' => 'Side order of fries',
-                        'sort' => 3,
-                    ],
-                    [
-                        'name' => 'super size me',
-                        'sort' => 10,
-                    ],
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -68,10 +45,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -98,10 +72,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArrayCaseSensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -128,10 +99,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArrayCaseSensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -158,10 +126,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterAscOnArrayCaseInsensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -188,10 +153,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_singleLevelArray')]
+    #[DataProvider('dataProvider_singleLevelArray')]
     public function testOrderFilterDescOnArrayCaseInsensitive(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -218,38 +180,33 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    public static function dataProvider_multiLevelArray(): array
+    public static function dataProvider_singleLevelArray(): iterable
     {
         return [
             [
                 [
                     [
                         'name' => 'Order of Bacon',
-                        'metadata' => [
-                            'sort' => 30,
-                        ],
+                        'sort' => 30,
                     ],
                     [
                         'name' => 'Whee',
-                        'metadata' => [
-                            'sort' => 0,
-                        ],
+                        'sort' => 0,
                     ],
                     [
                         'name' => 'Side order of fries',
-                        'metadata' => [
-                            'sort' => 3,
-                        ],
+                        'sort' => 3,
+                    ],
+                    [
+                        'name' => 'super size me',
+                        'sort' => 10,
                     ],
                 ],
             ],
         ];
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_multiLevelArray')]
+    #[DataProvider('dataProvider_multiLevelArray')]
     public function testOrderFilterAscNestedArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
@@ -278,16 +235,13 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    /**
-     * @param array $dataset
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider_multiLevelArray')]
+    #[DataProvider('dataProvider_multiLevelArray')]
     public function testOrderFilterDescNestedArray(array $dataset): void
     {
         $orderFilter = new OrderFilter();
         $result = $orderFilter($dataset, 'metadata.sort', 'DESC');
-        $expected =
-        $expected = [
+        $expected
+        = $expected = [
             [
                 'name' => 'Order of Bacon',
                 'metadata' => [
@@ -311,18 +265,35 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $result);
     }
 
-    public static function keyProvider(): array
+    public static function dataProvider_multiLevelArray(): iterable
     {
         return [
-            ['page_count'],
-            ['publisher'],
+            [
+                [
+                    [
+                        'name' => 'Order of Bacon',
+                        'metadata' => [
+                            'sort' => 30,
+                        ],
+                    ],
+                    [
+                        'name' => 'Whee',
+                        'metadata' => [
+                            'sort' => 0,
+                        ],
+                    ],
+                    [
+                        'name' => 'Side order of fries',
+                        'metadata' => [
+                            'sort' => 3,
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 
-    /**
-     * @param $sortKey
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('keyProvider')]
+    #[DataProvider('keyProvider')]
     public function testOrderFilterOnFrontMatterNumericAsc(string $sortKey): void
     {
         $books = $this->bookCollectionProvider()['books'];
@@ -337,10 +308,7 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
         }
     }
 
-    /**
-     * @param $sortKey
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('keyProvider')]
+    #[DataProvider('keyProvider')]
     public function testOrderFilterOnFrontMatterNumericDesc(string $sortKey): void
     {
         $books = $this->bookCollectionProvider()['books'];
@@ -353,6 +321,14 @@ class OrderFilterTest extends PHPUnit_Stakx_TestCase
             $lastCount !== null && $this->assertLessThanOrEqual($lastCount, $result[$sortKey]);
             $lastCount = $result[$sortKey];
         }
+    }
+
+    public static function keyProvider(): iterable
+    {
+        return [
+            ['page_count'],
+            ['publisher'],
+        ];
     }
 
     public function testOrderFilterNonArray(): void

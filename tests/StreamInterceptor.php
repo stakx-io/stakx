@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,14 +7,16 @@
 
 namespace allejo\stakx\Test;
 
+use php_user_filter;
+
 /**
  * Class StreamIntercept.
  *
  * @see http://stackoverflow.com/a/39785995
  */
-class StreamInterceptor extends \php_user_filter
+class StreamInterceptor extends php_user_filter
 {
-    public static string $output = "";
+    public static string $output = '';
 
     public function filter($in, $out, &$consumed, bool $closing): int
     {

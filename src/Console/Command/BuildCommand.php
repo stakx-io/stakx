@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,25 +8,35 @@
 namespace allejo\stakx\Console\Command;
 
 use allejo\stakx\Compilation\Configuration;
+use allejo\stakx\Compilation\Website;
 use allejo\stakx\Exception\FileAwareException;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\StrUtils;
-use allejo\stakx\Compilation\Website;
+use Exception;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'build', description: 'Builds the stakx website')]
 class BuildCommand extends ContainerAwareCommand
 {
     public const NO_CONF = 'no-conf';
+
     public const NO_CLEAN = 'no-clean';
+
     public const USE_DRAFTS = 'use-drafts';
+
     public const WATCHING = 'watching';
+
     public const USE_CACHE = 'use-cache';
+
     public const SAFE_MODE = 'safe';
+
     public const BUILD_PROFILE = 'profile';
 
     protected function configure(): void
@@ -39,9 +49,6 @@ class BuildCommand extends ContainerAwareCommand
         $this->addOption(self::USE_DRAFTS, 'd', InputOption::VALUE_NONE, 'Publish all ContentItems marked as drafts');
         $this->addOption(self::USE_CACHE, null, InputOption::VALUE_NONE, 'Use the existing cache folder for building the website');
         $this->addOption(self::BUILD_PROFILE, null, InputOption::VALUE_NONE, 'Display a profile of Twig templates');
-
-        $this->setName('build');
-        $this->setDescription('Builds the stakx website');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -56,34 +63,37 @@ class BuildCommand extends ContainerAwareCommand
             $website = $this->getContainer()->get(Website::class);
             $website->build();
 
-            $output->writeln(sprintf('Your site built successfully! It can be found at: %s',
+            $output->writeln(sprintf(
+                'Your site built successfully! It can be found at: %s',
                 $website->getConfiguration()->getTargetFolder()
             ));
 
-            return 0;
+            return Command::SUCCESS;
         }
         catch (FileAwareException $e)
         {
             $output->writeln(StrUtils::interpolate(
-                "Your website failed to build with the following error in file '{file}'{line}: {message}", [
+                "Your website failed to build with the following error in file '{file}'{line}: {message}",
+                [
                     'file' => $e->getPath(),
                     'line' => (($l = $e->getLineNumber()) >= 0) ? ' on line ' . $l : '',
                     'message' => $e->getMessage(),
                 ]
             ));
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
-            $output->writeln(sprintf('Your website failed to build with the following error: %s',
+            $output->writeln(sprintf(
+                'Your website failed to build with the following error: %s',
                 $e->getMessage()
             ));
         }
 
-        return 1;
+        return Command::FAILURE;
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     protected function configureConfigurationFile(InputInterface $input): void
     {

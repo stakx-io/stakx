@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,8 +11,14 @@ use allejo\stakx\Filesystem\File;
 use allejo\stakx\Filesystem\FileExplorer;
 use allejo\stakx\Filesystem\FileExplorerMatcher;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DateTime;
 use org\bovigo\vfs\vfsStream;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FileExplorerTest extends PHPUnit_Stakx_TestCase
 {
     public function testFindAllFilesDefaultBehavior(): void
@@ -256,22 +262,22 @@ class FileExplorerTest extends PHPUnit_Stakx_TestCase
 
     public function testCustomTimestampMatcher(): void
     {
-        $cutoff = new \DateTime('2018-12-01');
+        $cutoff = new DateTime('2018-12-01');
         $filesystem = [
-            'future.txt' => new \DateTime('2032-01-01'),
-            'new.txt' => new \DateTime('2019-01-02'),
-            'current.txt' => new \DateTime('2019-01-01'),
-            'old.txt' => new \DateTime('2018-07-01'),
-            'older.txt' => new \DateTime('2018-02-02'),
-            'oldest.txt' => new \DateTime('2010-04-30'),
+            'future.txt' => new DateTime('2032-01-01'),
+            'new.txt' => new DateTime('2019-01-02'),
+            'current.txt' => new DateTime('2019-01-01'),
+            'old.txt' => new DateTime('2018-07-01'),
+            'older.txt' => new DateTime('2018-02-02'),
+            'oldest.txt' => new DateTime('2010-04-30'),
         ];
 
         $structure = array_fill_keys(array_keys($filesystem), '');
         vfsStream::create($structure);
 
         /**
-         * @var string    $file
-         * @var \DateTime $lastMod
+         * @var string   $file
+         * @var DateTime $lastMod
          */
         foreach ($filesystem as $file => $lastMod)
         {

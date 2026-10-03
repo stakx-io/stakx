@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -26,6 +26,8 @@ use allejo\stakx\Filesystem\FileExplorer;
 use allejo\stakx\Filesystem\FileExplorerDefinition;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\Folder;
+use Exception;
+use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -38,27 +40,21 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class PageManager extends TrackingManager
 {
     /** @var StaticPageView[] A place to store a reference to static PageViews with titles. */
-    private $staticPages;
+    private array $staticPages = [];
+
     /** @var RepeaterPageView[] A place to store a reference to repeater PageViews with titles. */
-    private $repeaterPages;
-    private $configuration;
-    private $collectionManager;
-    private $dataManager;
-    private $eventDispatcher;
-    private $logger;
-    /** @var AssetManager */
-    private $assetManager;
+    private array $repeaterPages = [];
 
     /**
      * PageManager constructor.
      */
     public function __construct(
-        Configuration $configuration,
-        CollectionManager $collectionManager,
-        DataManager $dataManager,
-        AssetManager $assetManager,
-        EventDispatcherInterface $eventDispatcher,
-        LoggerInterface $logger
+        private readonly Configuration $configuration,
+        private readonly CollectionManager $collectionManager,
+        private readonly DataManager $dataManager,
+        private readonly AssetManager $assetManager,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly LoggerInterface $logger
     ) {
         $this->trackedItems = [
             BasePageView::STATIC_TYPE => [],
@@ -67,18 +63,9 @@ class PageManager extends TrackingManager
         ];
         $this->staticPages = [];
         $this->repeaterPages = [];
-        $this->configuration = $configuration;
-        $this->collectionManager = $collectionManager;
-        $this->dataManager = $dataManager;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->logger = $logger;
-        $this->assetManager = $assetManager;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function compileManager()
+    public function compileManager(): void
     {
         $this->parsePageViews($this->configuration->getPageViewFolders());
     }
@@ -90,7 +77,7 @@ class PageManager extends TrackingManager
      *
      * @since 0.1.0
      */
-    public function parsePageViews(array $pageViewFolders)
+    public function parsePageViews(array $pageViewFolders): void
     {
         $preEvent = new PageManagerPreProcess($this);
         $this->eventDispatcher->dispatch($preEvent);
@@ -120,7 +107,7 @@ class PageManager extends TrackingManager
      *
      * @return BasePageView[][]
      */
-    public function &getPageViews()
+    public function &getPageViews(): array
     {
         return $this->trackedItems;
     }
@@ -132,7 +119,7 @@ class PageManager extends TrackingManager
      *
      * @return BasePageView[]
      */
-    public function &getPageViewsFlattened()
+    public function &getPageViewsFlattened(): array
     {
         return $this->trackedItemsFlattened;
     }
@@ -144,7 +131,7 @@ class PageManager extends TrackingManager
      *
      * @return StaticPageView[]
      */
-    public function getStaticPageViews()
+    public function getStaticPageViews(): array
     {
         return $this->staticPages;
     }
@@ -156,7 +143,7 @@ class PageManager extends TrackingManager
      *
      * @return JailedDocument[]
      */
-    public function getJailedStaticPageViews()
+    public function getJailedStaticPageViews(): array
     {
         $jailedObjects = [];
 
@@ -170,8 +157,10 @@ class PageManager extends TrackingManager
 
     /**
      * Get the jailed version of repeater PageViews indexed by their title.
+     *
+     * @return mixed[]
      */
-    public function getJailedRepeaterPageViews()
+    public function getJailedRepeaterPageViews(): array
     {
         $jailedObjects = [];
 
@@ -186,34 +175,29 @@ class PageManager extends TrackingManager
     /**
      * Add a PageView for this PageManager to track.
      *
-     * @param BasePageView|StaticPageView|DynamicPageView|RepeaterPageView $pageView
+     * @param BasePageView|DynamicPageView|RepeaterPageView|StaticPageView $pageView
      *
-     * @throws \LogicException             When a PageView is treated as the wrong type
+     * @throws LogicException              When a PageView is treated as the wrong type
      * @throws CollectionNotFoundException When the collection specified in a Dynamic PageView isn't found
-     * @throws \Exception                  The permalink could not be built correctly
+     * @throws Exception                   The permalink could not be built correctly
      *
      * @since 0.2.0
      */
-    public function trackNewPageView(BasePageView $pageView)
+    public function trackNewPageView(BasePageView $pageView): void
     {
         $namespace = $pageView->getType();
 
-        switch ($namespace)
+        if ($pageView instanceof DynamicPageView)
         {
-            case BasePageView::STATIC_TYPE:
-                $this->handleTrackableStaticPageView($pageView);
-                break;
-
-            case BasePageView::DYNAMIC_TYPE:
-                $this->handleTrackableDynamicPageView($pageView);
-                break;
-
-            case BasePageView::REPEATER_TYPE:
-                $this->handleTrackableRepeaterPageView($pageView);
-                break;
-
-            default:
-                break;
+            $this->handleTrackableDynamicPageView($pageView);
+        }
+        elseif ($pageView instanceof RepeaterPageView)
+        {
+            $this->handleTrackableRepeaterPageView($pageView);
+        }
+        elseif ($pageView instanceof StaticPageView)
+        {
+            $this->handleTrackableStaticPageView($pageView);
         }
 
         $event = new PageViewAdded($pageView);
@@ -230,16 +214,16 @@ class PageManager extends TrackingManager
      *
      * @since 0.1.0
      */
-    public function trackNewContentItem(&$contentItem)
+    public function trackNewContentItem(ContentItem $contentItem): void
     {
         $collection = $contentItem->getNamespace();
         $this->trackedItems[BasePageView::DYNAMIC_TYPE][$collection]->addCollectableItem($contentItem);
     }
 
     /**
-     * {@inheritdoc}
+     * @param array<string, mixed> $options
      */
-    protected function &handleTrackableItem(File $filePath, array $options = [])
+    protected function &handleTrackableItem(File $filePath, array $options = []): BasePageView
     {
         $pageView = BasePageView::create($filePath, [
             'site' => $this->configuration->getConfiguration(),
@@ -253,11 +237,9 @@ class PageManager extends TrackingManager
     /**
      * Handle special behavior and treatment for static PageViews while we're iterating through them.
      *
-     * @param StaticPageView $pageView
-     *
      * @since 0.1.0
      */
-    private function handleTrackableStaticPageView(&$pageView)
+    private function handleTrackableStaticPageView(StaticPageView $pageView): void
     {
         $pageView->evaluateFrontMatter([], [
             'site' => $this->configuration->getConfiguration(),
@@ -268,21 +250,19 @@ class PageManager extends TrackingManager
             return;
         }
 
-        $this->staticPages[$pageView['title']] = &$pageView;
+        $this->staticPages[$pageView["title"]] = $pageView;
     }
 
     /**
      * Handle special behavior and treatment for dynamic PageViews while we're iterating through them.
      *
-     * @param DynamicPageView $pageView
-     *
      * @since 0.1.0
      *
-     * @throws \LogicException             An invalid PageView has been given as a Dynamic PageView
+     * @throws LogicException              An invalid PageView has been given as a Dynamic PageView
      * @throws CollectionNotFoundException When a collection or dataset specified in a Dynamic PageView doesn't exist
-     * @throws \Exception                  When the permalink for the given PageView hasn't been set
+     * @throws Exception                   When the permalink for the given PageView hasn't been set
      */
-    private function handleTrackableDynamicPageView(&$pageView)
+    private function handleTrackableDynamicPageView(DynamicPageView $pageView): void
     {
         $frontMatter = $pageView->getRawFrontMatter();
         $dataSource = null;
@@ -301,14 +281,14 @@ class PageManager extends TrackingManager
 
         if ($dataSource === null)
         {
-            throw new \LogicException('Invalid Dynamic PageView defined');
+            throw new LogicException('Invalid Dynamic PageView defined');
         }
 
         $collection = $frontMatter[$namespace];
 
         if (!isset($dataSource[$collection]))
         {
-            throw new CollectionNotFoundException("The '$collection' $namespace is not defined");
+            throw new CollectionNotFoundException("The '{$collection}' {$namespace} is not defined");
         }
 
         /** @var ContentItem|DataItem $item */
@@ -335,11 +315,9 @@ class PageManager extends TrackingManager
     /**
      * Handle special behavior and treatment for repeater PageViews while we're iterating through them.
      *
-     * @param RepeaterPageView $pageView
-     *
      * @since 0.2.0
      */
-    private function handleTrackableRepeaterPageView(&$pageView)
+    private function handleTrackableRepeaterPageView(RepeaterPageView $pageView): void
     {
         $pageView->evaluateFrontMatter([], [
             'site' => $this->configuration->getConfiguration(),
@@ -351,16 +329,17 @@ class PageManager extends TrackingManager
             return;
         }
 
-        $this->repeaterPages[$pageView['title']] = &$pageView;
+        $this->repeaterPages[$pageView["title"]] = $pageView;
     }
 
-    private function registerExplicitAssets(ContentItem $contentItem)
+    private function registerExplicitAssets(ContentItem $contentItem): void
     {
         $assets = $contentItem['assets'];
 
         if (!is_array($assets) && $assets !== null)
         {
             $this->logger->warning('The "assets" directive in FrontMatter must be null or an array of strings.');
+
             return;
         }
 
@@ -384,7 +363,7 @@ class PageManager extends TrackingManager
                 continue;
             }
 
-            $assetFile = new File($sourceFolder->generatePath($asset));
+            $assetFile = new File((string)$sourceFolder->generatePath($asset));
             $assetPermalink = fs::getRelativePath($permalinkFolder->generatePath($asset));
 
             $this->assetManager->addExplicitAsset($assetPermalink, $assetFile);

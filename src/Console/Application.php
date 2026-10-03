@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,6 +9,8 @@ namespace allejo\stakx\Console;
 
 use allejo\stakx\Console\Command\BuildCommand;
 use allejo\stakx\Console\Command\ServeCommand;
+use Exception;
+use ProjectServiceContainer;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -20,13 +22,15 @@ use Symfony\Component\DependencyInjection\Container;
  */
 class Application extends BaseApplication
 {
-    private bool $safeMode;
-    private bool $useCache;
+    private bool $safeMode = false;
+
+    private bool $useCache = false;
+
     private Container $container;
 
     public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
-        $input = $input ?? new ArgvInput();
+        $input ??= new ArgvInput();
         $this->handleApplicationFlags($input);
 
         $this->loadContainer([
@@ -35,7 +39,7 @@ class Application extends BaseApplication
             ],
         ]);
 
-        $output = $output ?? $this->getContainer()->get('output');
+        $output ??= $this->getContainer()->get('output');
 
         if (extension_loaded('xdebug') && !getenv('STAKX_DISABLE_XDEBUG_WARN'))
         {
@@ -43,19 +47,6 @@ class Application extends BaseApplication
         }
 
         return parent::run($input, $output);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function getDefaultCommands(): array
-    {
-        $commands = parent::getDefaultCommands();
-
-        $commands[] = new BuildCommand();
-        $commands[] = new ServeCommand();
-
-        return $commands;
     }
 
     ///
@@ -94,15 +85,6 @@ class Application extends BaseApplication
         $this->useCache = $useCache;
     }
 
-    /**
-     * Handle application wide flags.
-     */
-    private function handleApplicationFlags(InputInterface $input): void
-    {
-        $this->setUseCache($input->hasParameterOption('--use-cache'));
-        $this->setSafeMode($input->hasParameterOption('--safe'));
-    }
-
     ///
     // Container Settings
     ///
@@ -115,10 +97,29 @@ class Application extends BaseApplication
         return $this->container;
     }
 
+    protected function getDefaultCommands(): array
+    {
+        $commands = parent::getDefaultCommands();
+
+        $commands[] = new BuildCommand();
+        $commands[] = new ServeCommand();
+
+        return $commands;
+    }
+
+    /**
+     * Handle application wide flags.
+     */
+    private function handleApplicationFlags(InputInterface $input): void
+    {
+        $this->setUseCache($input->hasParameterOption('--use-cache'));
+        $this->setSafeMode($input->hasParameterOption('--safe'));
+    }
+
     /**
      * Load the cached application container or build a new one.
      *
-     * @throws \Exception
+     * @throws Exception
      */
     private function loadContainer(array $containerOptions): void
     {
@@ -128,6 +129,6 @@ class Application extends BaseApplication
 
         // The `ProjectServiceContainer` class is generated at compile time by
         // Symfony's Dependency Injection component.
-        $this->container = new \ProjectServiceContainer();
+        $this->container = new ProjectServiceContainer();
     }
 }

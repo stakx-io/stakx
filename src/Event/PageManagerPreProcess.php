@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,11 +19,8 @@ class PageManagerPreProcess extends Event
 {
     public const NAME = 'pagemanager.process.pre_process';
 
-    private PageManager $manager;
-
-    public function __construct(PageManager $manager)
+    public function __construct(private readonly PageManager $manager)
     {
-        $this->manager = $manager;
     }
 
     public function getPageManager(): PageManager

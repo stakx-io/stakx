@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,33 +13,24 @@ use allejo\stakx\Service;
 
 trait PermalinkDocumentTrait
 {
-    /** @var string */
-    protected $permalink = null;
+    protected ?string $permalink = null;
 
-    /** @var array */
-    protected $redirects = null;
+    /** @var string[]|null */
+    protected ?array $redirects = null;
 
     /** Extensions that need to be stripped from permalinks. */
-    private static $extensionsToStrip = ['twig'];
+    /** @var string[] */
+    private static array $extensionsToStrip = ['twig'];
 
-    /**
-     * {@inheritdoc}
-     */
-    public function handleSpecialRedirects()
+    public function handleSpecialRedirects(): void
     {
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    final public function getTargetFile($permalink = null)
+    final public function getTargetFile(?string $permalink = null): string
     {
-        if ($permalink === null)
-        {
-            $permalink = $this->getPermalink();
-        }
+        $permalink ??= $this->getPermalink();
 
-        $missingFile = (substr($permalink, -1) == '/');
+        $missingFile = str_ends_with($permalink, '/');
         $permalink = str_replace('/', DIRECTORY_SEPARATOR, $permalink);
 
         if ($missingFile)
@@ -50,10 +41,7 @@ trait PermalinkDocumentTrait
         return ltrim($permalink, DIRECTORY_SEPARATOR);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    final public function getPermalink()
+    final public function getPermalink(): string
     {
         $this->buildPermalink();
 
@@ -64,10 +52,7 @@ trait PermalinkDocumentTrait
         return $this->permalink;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    final public function getRedirects()
+    final public function getRedirects(): array
     {
         if ($this->redirects === null)
         {
@@ -76,16 +61,14 @@ trait PermalinkDocumentTrait
 
         $this->handleSpecialRedirects();
 
-        return $this->redirects;
+        return $this->redirects ?? [];
     }
 
     /**
      * Get the permalink based off the location of where the file is relative to the website. This permalink is to be
      * used as a fallback in the case that a permalink is not explicitly specified in the Front Matter.
-     *
-     * @return string
      */
-    final protected function getPathPermalink()
+    final protected function getPathPermalink(): string
     {
         // Remove the protocol of the path, if there is one and prepend a '/' to the beginning
         $cleanPath = preg_replace('/[\w|\d]+:\/\//', '', $this->getRelativeFilePath());
@@ -100,14 +83,12 @@ trait PermalinkDocumentTrait
         // Check the first folder and see if it's a data folder (starts with an underscore) intended for stakx
         $folders = explode(DIRECTORY_SEPARATOR, $cleanPath);
 
-        if (substr($folders[0], 0, 1) === '_')
+        if (str_starts_with($folders[0], '_'))
         {
             array_shift($folders);
         }
 
-        $cleanPath = implode(DIRECTORY_SEPARATOR, $folders);
-
-        return $cleanPath;
+        return implode(DIRECTORY_SEPARATOR, $folders);
     }
 
     /**

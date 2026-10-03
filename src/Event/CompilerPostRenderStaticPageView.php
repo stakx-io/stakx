@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,6 +8,7 @@
 namespace allejo\stakx\Event;
 
 use allejo\stakx\Document\StaticPageView;
+use Stringable;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -22,11 +23,8 @@ class CompilerPostRenderStaticPageView extends Event
 
     public const NAME = 'compiler.postrender.static_pageview';
 
-    private StaticPageView $pageView;
-
-    public function __construct(StaticPageView $pageView, string|\Stringable $compiledOutput)
+    public function __construct(private StaticPageView $pageView, string|Stringable $compiledOutput)
     {
-        $this->pageView = $pageView;
         $this->compiledOutput = $compiledOutput;
     }
 

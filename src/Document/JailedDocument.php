@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,64 +7,70 @@
 
 namespace allejo\stakx\Document;
 
+use ArrayAccess;
+use BadMethodCallException;
+use IteratorAggregate;
+use JsonSerializable;
+use LogicException;
+use Stringable;
+
 /**
  * A wrapper object to only allow certain functions on the white list to be called and will redirect "jailed" function
  * calls to their appropriate jailed calls. This is used in order to limit which functions a user can call from
  * templates to prevent unexpected behavior.
+ *
+ * @implements ArrayAccess<string, mixed>
+ * @implements IteratorAggregate<string, mixed>
  */
-class JailedDocument implements \ArrayAccess, \IteratorAggregate, \JsonSerializable
+class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable, Stringable
 {
-    /** @var string[] */
-    private $whiteListFunctions;
+    private TemplateReadyDocument $object;
 
-    /** @var string[] */
-    private $jailedFunctions;
-
-    /** @var TemplateReadyDocument */
-    private $object;
-
-    /** @var array */
-    private $debugInfo;
+    /** @var array<string, mixed> */
+    private array $debugInfo = [];
 
     /**
      * JailObject constructor.
      *
      * @param TemplateReadyDocument $object             the object that will be jailed
-     * @param array                 $whiteListFunctions a list of function names that can be called
-     * @param array                 $jailedFunctions    a list of functions that will be redirected to another function
+     * @param string[]              $whiteListFunctions a list of function names that can be called
+     * @param array<string, string> $jailedFunctions    a list of functions that will be redirected to another function
      */
-    public function __construct(TemplateReadyDocument &$object, array $whiteListFunctions, array $jailedFunctions = [])
+    public function __construct(TemplateReadyDocument $object, private readonly array $whiteListFunctions, private array $jailedFunctions = [])
     {
-        $this->object = &$object;
-        $this->whiteListFunctions = $whiteListFunctions;
-        $this->jailedFunctions = $jailedFunctions;
-        $this->debugInfo = [];
+        $this->object = $object;
     }
 
-    public function __call($name, $arguments)
+    /**
+     * @param array<int, mixed> $arguments
+     */
+    public function __call(string $name, array $arguments): mixed
     {
         // White listed functions will always be getter functions, so somehow get the name of a possible getter function
         // name.
         $lcName = lcfirst($name);
-        $getFxnCall = ($lcName[0] === '_' || strpos($lcName, 'get') === 0) ? $lcName : sprintf('get%s', ucfirst($name));
+        $getFxnCall = ($lcName[0] === '_' || str_starts_with($lcName, 'get')) ? $lcName : sprintf('get%s', ucfirst($name));
 
         // Check if our function call is a jailed call, meaning the function should be mapped to special "jailed"
         // jailed version of the function call.
         if (array_key_exists($getFxnCall, $this->jailedFunctions))
         {
-            return call_user_func_array([$this->object, $this->jailedFunctions[$getFxnCall]], $arguments);
+            return $this->object->{$this->jailedFunctions[$getFxnCall]}(...$arguments);
         }
 
         // Otherwise, test to see if the function call is in our white list and call it
-        if (in_array($getFxnCall, $this->whiteListFunctions))
+        if (in_array($getFxnCall, $this->whiteListFunctions, true))
         {
-            return call_user_func_array([$this->object, $getFxnCall], $arguments);
+            return $this->object->{$getFxnCall}(...$arguments);
         }
 
-        throw new \BadMethodCallException();
+        throw new BadMethodCallException();
     }
 
-    public function __debugInfo()
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
     {
         if (!empty($this->debugInfo))
         {
@@ -83,9 +89,9 @@ class JailedDocument implements \ArrayAccess, \IteratorAggregate, \JsonSerializa
 
             try
             {
-                $this->debugInfo[$value] = call_user_func([$this, $function]);
+                $this->debugInfo[$value] = $this->{$function}();
             }
-            catch (\BadMethodCallException $e)
+            catch (BadMethodCallException)
             {
                 // Just throw away this information because there's no point in listing an accessible value in this
                 // object that doesn't actually exist.
@@ -95,7 +101,7 @@ class JailedDocument implements \ArrayAccess, \IteratorAggregate, \JsonSerializa
         return $this->debugInfo;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         @trigger_error("You're casting a JailedDocument into a string, did you really mean to do this?", E_USER_WARNING);
 
@@ -104,60 +110,41 @@ class JailedDocument implements \ArrayAccess, \IteratorAggregate, \JsonSerializa
 
     /**
      * Check if the jailed object is an instance of a given class.
-     *
-     * @param string $class
-     *
-     * @return bool
      */
-    public function _coreInstanceOf($class)
+    public function _coreInstanceOf(string $class): bool
     {
-        return ($this->object instanceof $class) || is_subclass_of($this->object, $class);
+        return $this->object instanceof $class;
     }
 
     ///
     // ArrayAccess Implementation
     ///
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetExists($offset)
+    public function offsetExists(mixed $offset): bool
     {
         return $this->object->offsetExists($offset);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetGet($offset)
+    public function offsetGet(mixed $offset): mixed
     {
         return $this->object->offsetGet($offset);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetSet($offset, $value)
+    public function offsetSet(mixed $offset, mixed $value): void
     {
-        throw new \LogicException('A jailed document is read-only.');
+        throw new LogicException('A jailed document is read-only.');
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetUnset($offset)
+    public function offsetUnset(mixed $offset): void
     {
-        throw new \LogicException('A jailed document is read-only.');
+        throw new LogicException('A jailed document is read-only.');
     }
 
     ///
     // IteratorAggregate implementation
     ///
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getIterator()
+    public function getIterator(): \Traversable
     {
         return $this->object->getIterator();
     }
@@ -166,10 +153,7 @@ class JailedDocument implements \ArrayAccess, \IteratorAggregate, \JsonSerializa
     // JsonSerializable implementation
     ///
 
-    /**
-     * {@inheritdoc}
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->object->jsonSerialize();
     }

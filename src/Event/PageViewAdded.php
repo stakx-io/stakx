@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,7 +7,6 @@
 
 namespace allejo\stakx\Event;
 
-use allejo\stakx\Document\BasePageView;
 use allejo\stakx\Document\DynamicPageView;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
@@ -23,11 +22,8 @@ class PageViewAdded extends Event
 {
     public const NAME = 'pageview.item.added';
 
-    private DynamicPageView|RepeaterPageView|StaticPageView $pageView;
-
-    public function __construct(DynamicPageView|RepeaterPageView|StaticPageView $pageView)
+    public function __construct(private readonly DynamicPageView|RepeaterPageView|StaticPageView $pageView)
     {
-        $this->pageView = &$pageView;
     }
 
     public function getPageView(): DynamicPageView|RepeaterPageView|StaticPageView

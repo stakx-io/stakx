@@ -1,14 +1,20 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Markup;
 
+use __;
 use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\RuntimeStatus;
-use __;
 use allejo\stakx\Service;
 use Highlight\Highlighter;
+use ParsedownExtra;
 
-class MarkdownParser extends \ParsedownExtra
+class MarkdownParser extends ParsedownExtra
 {
     use AssetHandlerTrait;
     use SyntaxHighlighterTrait;
@@ -25,9 +31,9 @@ class MarkdownParser extends \ParsedownExtra
     {
         $Block = parent::blockHeader($Line);
 
-        if (isset($Block["element"]["handler"]["argument"]))
+        if (isset($Block['element']['handler']['argument']))
         {
-            $Block["element"]["attributes"]["id"] = $this->slugifyHeader($Block);
+            $Block['element']['attributes']['id'] = $this->slugifyHeader($Block);
         }
 
         return $Block;
@@ -37,9 +43,9 @@ class MarkdownParser extends \ParsedownExtra
     {
         $Block = parent::blockSetextHeader($Line, $Block);
 
-        if (isset($Block["element"]["handler"]["argument"]))
+        if (isset($Block['element']['handler']['argument']))
         {
-            $Block["element"]["attributes"]["id"] = $this->slugifyHeader($Block);
+            $Block['element']['attributes']['id'] = $this->slugifyHeader($Block);
         }
 
         return $Block;
@@ -48,13 +54,13 @@ class MarkdownParser extends \ParsedownExtra
     protected function blockFencedCodeComplete($block)
     {
         // The class has a `language-` prefix, remove this to get the language
-        $code = $block["element"]["element"] ?? [];
+        $code = $block['element']['element'] ?? [];
 
-        if (isset($code["attributes"]["class"]) && Service::hasRunTimeFlag(RuntimeStatus::USING_HIGHLIGHTER))
+        if (isset($code['attributes']['class']) && Service::hasRunTimeFlag(RuntimeStatus::USING_HIGHLIGHTER))
         {
-            $block["element"] = [
-                "rawHtml" => $this->highlightCode($code["attributes"]["class"], $code["text"]),
-                "allowRawHtmlInSafeMode" => true,
+            $block['element'] = [
+                'rawHtml' => $this->highlightCode($code['attributes']['class'], $code['text']),
+                'allowRawHtmlInSafeMode' => true,
             ];
 
             return $block;
@@ -77,8 +83,8 @@ class MarkdownParser extends \ParsedownExtra
         return $imageBlock;
     }
 
-    private function slugifyHeader($Block): string
+    private function slugifyHeader(array $Block): string
     {
-        return __::slug($Block["element"]["handler"]["argument"]);
+        return __::slug($Block['element']['handler']['argument']);
     }
 }

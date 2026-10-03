@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -20,15 +20,8 @@ class CompilerTemplateCreation extends Event
 {
     public const NAME = 'compile.template_creation';
 
-    private BasePageView $pageView;
-    private TemplateInterface $template;
-    private string $theme;
-
-    public function __construct(BasePageView $pageView, TemplateInterface $template, string $theme)
+    public function __construct(private readonly BasePageView $pageView, private readonly TemplateInterface $template, private readonly string $theme)
     {
-        $this->pageView = $pageView;
-        $this->template = $template;
-        $this->theme = $theme;
     }
 
     public function getPageView(): BasePageView

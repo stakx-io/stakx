@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,10 +9,31 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\AnchorsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderAnchors(): array
+    /**
+     * @throws ReflectionException
+     */
+    #[DataProvider('provideAnchorsFilterCases')]
+    public function testAnchorsFilter(string $input, string $expected, array $options): void
+    {
+        $options['html'] = $input;
+
+        $actual = trim($this->invokeClassFunctionWithNamedParams(AnchorsFilter::class, 'filter', $options));
+        $expected = trim($expected);
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public static function provideAnchorsFilterCases(): iterable
     {
         return [
             [
@@ -147,23 +168,5 @@ class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
                 ],
             ],
         ];
-    }
-
-    /**
-     *
-     * @param $input
-     * @param $expected
-     * @param $options
-     * @throws \ReflectionException
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderAnchors')]
-    public function testAnchorsFilter(string $input, string $expected, array $options): void
-    {
-        $options['html'] = $input;
-
-        $actual = trim($this->invokeClassFunctionWithNamedParams(AnchorsFilter::class, 'filter', $options));
-        $expected = trim($expected);
-
-        $this->assertEquals($expected, $actual);
     }
 }

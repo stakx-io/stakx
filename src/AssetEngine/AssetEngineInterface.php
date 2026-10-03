@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -55,9 +55,6 @@ interface AssetEngineInterface
     public function getExtensions(): array;
 
     /**
-     * @param string $content
-     * @param array  $options
-     *
      * @since 0.2.0
      */
     public function parse(string $content, array $options = []): string;
@@ -68,8 +65,6 @@ interface AssetEngineInterface
      * These options are a union of the default configuration and any overrides
      * from the site configuration file.
      *
-     * @param array $options
-     *
      * @since 0.2.0
      */
     public function setOptions(array $options): void;
@@ -77,8 +72,6 @@ interface AssetEngineInterface
     /**
      * Set the PageManager for this AssetEngine so it can be available if it's
      * available.
-     *
-     * @param PageManager $pageManager
      *
      * @since 0.2.0
      */
@@ -93,8 +86,6 @@ interface AssetEngineInterface
      *
      * This function is only called when stakx is using the `--use-cache` flag.
      *
-     * @param WritableFolder $cacheDir
-     *
      * @since 0.2.0
      */
     public function loadCache(WritableFolder $cacheDir): void;
@@ -105,8 +96,6 @@ interface AssetEngineInterface
      *
      * Any cache-able information should be serialize()'d and written to a file
      * in the given Folder.
-     *
-     * @param WritableFolder $cacheDir
      *
      * @since 0.2.0
      */

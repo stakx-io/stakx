@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,14 +8,16 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Utilities\HtmlUtils;
+use DOMDocument;
+use DOMElement;
 use Twig\TwigFilter;
 
 class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
      * @param string      $html  The HTML we'll be parsing
-     * @param string|null $id    The ID to assign to the generated TOC
-     * @param string|null $class The class to assign to the generated TOC
+     * @param null|string $id    The ID to assign to the generated TOC
+     * @param null|string $class The class to assign to the generated TOC
      * @param int         $hMin  The heading minimum that'll be included
      * @param int         $hMax  The heading maximum that'll be included
      *
@@ -23,7 +25,7 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
      *
      * @return string
      */
-    public function __invoke($html, $id = null, $class = null, $hMin = 1, $hMax = 6)
+    public function __invoke($html, $id = null, $class = null, $hMin = 1, $hMax = 6): array|string
     {
         if (!function_exists('simplexml_load_string'))
         {
@@ -32,16 +34,13 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
             return '';
         }
 
-        $dom = new \DOMDocument();
+        $dom = new DOMDocument();
         $headings = HtmlUtils::htmlXPath($dom, $html, '//h1|//h2|//h3|//h4|//h5|//h6');
 
         $toc = '';
         $curr = $last = 0;
 
-        /**
-         * @var int
-         * @var \DOMElement $heading
-         */
+        /** @var DOMElement $heading */
         foreach ($headings as $index => $heading)
         {
             if ($heading->attributes->getNamedItem('id') === null)
@@ -59,23 +58,20 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
             $headingID = $heading->attributes->getNamedItem('id');
 
             if ($curr > $last) // If the current level is greater than the last level indent one level
-            {
-                $toc .= '<ul>';
+            {$toc .= '<ul>';
             }
             elseif ($curr < $last) // If the current level is less than the last level go up appropriate amount.
-            {
-                $toc .= str_repeat('</li></ul>', $last - $curr) . '</li>';
+            {$toc .= str_repeat('</li></ul>', $last - $curr) . '</li>';
             }
             else // If the current level is equal to the last.
-            {
-                $toc .= '</li>';
+            {$toc .= '</li>';
             }
 
             $toc .= '<li><a href="#' . $headingID->nodeValue . '">' . $heading->nodeValue . '</a>';
             $last = $curr;
         }
 
-        $toc .= str_repeat('</li></ul>', ($last - ($hMin - 1)));
+        $toc .= str_repeat('</li></ul>', $last - ($hMin - 1));
 
         if ($id !== null || $class !== null)
         {
@@ -97,10 +93,7 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
         return $toc;
     }
 
-    /**
-     * @return TwigFilter
-     */
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('toc', new self());
     }

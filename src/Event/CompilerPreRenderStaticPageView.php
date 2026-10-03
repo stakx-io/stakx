@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -21,11 +21,8 @@ class CompilerPreRenderStaticPageView extends Event
 
     public const NAME = 'compiler.prerender.static_pageview';
 
-    private StaticPageView $pageView;
-
-    public function __construct(StaticPageView $pageView)
+    public function __construct(private StaticPageView $pageView)
     {
-        $this->pageView = $pageView;
     }
 
     public function getPageView(): StaticPageView

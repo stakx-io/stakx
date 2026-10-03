@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -29,24 +29,29 @@ class RstSyntaxBlock extends Directive
 
     public function process(
         Parser $parser,
-        ?Node  $node,
+        ?Node $node,
         string $variable,
         string $data,
-        array  $options
+        array $options
     ): void {
-        if ($node === null) {
+        if ($node === null)
+        {
             return;
         }
 
-        if ($node instanceof CodeNode) {
+        if ($node instanceof CodeNode)
+        {
             $node->setLanguage(trim($data));
             $node->setOptions($options);
         }
 
-        if ($variable !== '') {
+        if ($variable !== '')
+        {
             $environment = $parser->getEnvironment();
             $environment->setVariable($variable, $node);
-        } else {
+        }
+        else
+        {
             $document = $parser->getDocument();
             $document->addNode($node);
         }

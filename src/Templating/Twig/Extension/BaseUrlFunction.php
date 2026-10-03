@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,8 +10,10 @@ namespace allejo\stakx\Templating\Twig\Extension;
 use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Service;
-use Twig\TwigFunction;
+use ArrayAccess;
+use SplFileInfo;
 use Twig\Environment;
+use Twig\TwigFunction;
 
 class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInterface
 {
@@ -34,14 +36,14 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         return $this->buildPermalink($url, $baseURL, $permalink);
     }
 
-    public static function get()
+    public static function get(): TwigFunction
     {
         return new TwigFunction('url', new self(), [
             'needs_environment' => true,
         ]);
     }
 
-    private function getUrl($absolute)
+    private function getUrl($absolute): string
     {
         $url = '/';
 
@@ -78,18 +80,17 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
     {
         if ($assetPath instanceof JailedDocument && $assetPath->_coreInstanceOf(RepeaterPageView::class))
         {
-            /** @var RepeaterPageView $assetPath */
             return ($link = $assetPath->_getPermalinkWhere($params)) ? $link : '/';
         }
-        elseif (is_array($assetPath) || ($assetPath instanceof \ArrayAccess))
+        if (is_array($assetPath) || ($assetPath instanceof ArrayAccess))
         {
-            return (isset($assetPath['permalink'])) ? $assetPath['permalink'] : '/';
+            return $assetPath['permalink'] ?? '/';
         }
-        elseif (is_null($assetPath))
+        if (is_null($assetPath))
         {
             return '/';
         }
-        elseif ($assetPath instanceof \SplFileInfo)
+        if ($assetPath instanceof SplFileInfo)
         {
             return str_replace(Service::getWorkingDirectory(), '', $assetPath);
         }
@@ -102,11 +103,11 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
      *
      * If the string contains an `://`, then it's guessed to be an external URL.
      *
-     * @param string|mixed $str
+     * @param mixed|string $str
      *
-     * @return bool True if the given string is guessed to be an external URL.
+     * @return bool true if the given string is guessed to be an external URL
      */
-    private function isExternalUrl($str)
+    private function isExternalUrl($str): bool
     {
         if (!is_string($str))
         {
@@ -118,10 +119,8 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
 
     /**
      * @see   https://stackoverflow.com/a/15575293
-     *
-     * @return string
      */
-    private function buildPermalink()
+    private function buildPermalink(): ?string
     {
         $paths = [];
 
@@ -133,6 +132,6 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
             }
         }
 
-        return preg_replace('#(?<!:)/+#', '/', join('/', $paths));
+        return preg_replace('#(?<!:)/+#', '/', implode('/', $paths));
     }
 }

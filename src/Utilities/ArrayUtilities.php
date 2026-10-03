@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,22 +9,9 @@ namespace allejo\stakx\Utilities;
 
 abstract class ArrayUtilities
 {
-    /**
-     * @param array $array
-     *
-     * @return bool
-     */
-    public static function is_multidimensional(array &$array)
+    public static function is_multidimensional(array &$array): bool
     {
-        foreach ($array as &$element)
-        {
-            if (is_array($element))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($array, fn ($element): bool => is_array($element));
     }
 
     /**
@@ -40,22 +27,11 @@ abstract class ArrayUtilities
      * )
      * ```
      *
-     * @param array  $arr
      * @param string $indexKey The key to consider the index
-     *
-     * @return bool
      */
-    public static function array_can_be_indexed(array &$arr, $indexKey)
+    public static function array_can_be_indexed(array &$arr, $indexKey): bool
     {
-        foreach ($arr as &$value)
-        {
-            if (isset($value[$indexKey]) && is_scalar($value[$indexKey]))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($arr, fn ($value): bool => isset($value[$indexKey]) && is_scalar($value[$indexKey]));
     }
 
     /**
@@ -71,14 +47,13 @@ abstract class ArrayUtilities
      * )
      * ```
      *
-     * @param array  $arr
      * @param string $indexKey
      *
      * @see    ArrayUtilities::array_can_be_indexed()
      *
      * @return array The original array but each element's key will be the value of the element's key value
      */
-    public static function array_index_by_key(array &$arr, $indexKey)
+    public static function array_index_by_key(array &$arr, $indexKey): array
     {
         $result = [];
 
@@ -101,10 +76,8 @@ abstract class ArrayUtilities
      * @param string $indexKey The key to respect when indexing
      *
      * @see    ArrayUtilities::array_index_by_key()
-     *
-     * @return array
      */
-    public static function array_merge_defaults(array &$arr1, array &$arr2, $indexKey)
+    public static function array_merge_defaults(array &$arr1, array &$arr2, $indexKey): array
     {
         $merged = $arr1;
 
@@ -142,7 +115,7 @@ abstract class ArrayUtilities
      *
      * @return array An array with two indices (0 & 1) containing the respective chunks of the array
      */
-    public static function associative_array_split($key, array &$array, $inclusive = true)
+    public static function associative_array_split($key, array &$array, $inclusive = true): array
     {
         $offset = array_search($key, array_keys($array)) + (int)$inclusive;
         $result = [];

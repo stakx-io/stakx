@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,6 +7,7 @@
 
 namespace allejo\stakx\DataTransformer;
 
+use Exception;
 use Symfony\Component\Yaml\Yaml;
 
 class YamlTransformer implements DataTransformerInterface
@@ -17,7 +18,7 @@ class YamlTransformer implements DataTransformerInterface
         {
             $data = Yaml::parse($content, Yaml::PARSE_DATETIME);
         }
-        catch (\Exception $e)
+        catch (Exception)
         {
             return [];
         }

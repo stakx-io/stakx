@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,6 +8,7 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Utilities\HtmlUtils;
+use DOMDocument;
 use Twig\TwigFilter;
 
 class SummaryFilter extends AbstractTwigExtension implements TwigFilterInterface
@@ -21,7 +22,7 @@ class SummaryFilter extends AbstractTwigExtension implements TwigFilterInterface
             return $value;
         }
 
-        $dom = new \DOMDocument();
+        $dom = new DOMDocument();
         $paragraphs = HtmlUtils::htmlXPath($dom, $value, sprintf('//body/p[position() <= %d]', $paragraphCount));
 
         $summary = '';
@@ -34,7 +35,7 @@ class SummaryFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $summary;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('summary', new self());
     }

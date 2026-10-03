@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,48 +12,34 @@ use allejo\stakx\Templating\TemplateBridgeInterface;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Error\Error;
+use Twig\Profiler\Profile;
 
 class TwigStakxBridge implements TemplateBridgeInterface
 {
-    private $twig;
-    private $logger;
+    private ?LoggerInterface $logger = null;
 
-    /** @var \Twig\Profiler\Profile */
-    private $profiler;
+    private ?Profile $profiler = null;
 
-    public function __construct(Environment $twig)
+    public function __construct(private readonly Environment $twig)
     {
-        $this->twig = $twig;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setLogger(LoggerInterface $logger)
+    public function setLogger(LoggerInterface $logger): void
     {
         $this->logger = $logger;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setGlobalVariable($key, $value)
+    public function setGlobalVariable($key, $value): void
     {
         $this->twig->addGlobal($key, $value);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function clearTemplateCache()
+    public function clearTemplateCache(): void
     {
         $this->twig->clearTemplateCache();
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createTemplate($templateContent)
+    public function createTemplate($templateContent): TwigTemplate
     {
         try
         {
@@ -67,15 +53,12 @@ class TwigStakxBridge implements TemplateBridgeInterface
         return new TwigTemplate($template);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getAssortmentDependencies($namespace, $bodyContent)
+    public function getAssortmentDependencies($namespace, $bodyContent): array
     {
         // To see what this regex should match and what shouldn't be see:
         //     tests/allejo/stakx/Test/FrontMatter/FrontMatterDocumentTest.php
 
-        $regex = "/{[{%].*?(?:$namespace)(?:\.|\[['\"])?([^_][^\W]+)?(?:\.|['\"]\])?[^_=]*?[%}]}/";
+        $regex = "/{[{%].*?(?:{$namespace})(?:\\.|\\[['\"])?([^_][^\\W]+)?(?:\\.|['\"]\\])?[^_=]*?[%}]}/";
         $results = [];
 
         preg_match_all($regex, $bodyContent, $results);
@@ -84,11 +67,13 @@ class TwigStakxBridge implements TemplateBridgeInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @param mixed $bodyContent
+     *
+     * @return string[]
      */
-    public function getTemplateImportDependencies($bodyContent)
+    public function getTemplateImportDependencies($bodyContent): array
     {
-        $regex = "/{%\s?(?:import|from|include)\s?['\"](.+)['\"].+/";
+        $regex = "/{%\\s?(?:import|from|include)\\s?['\"](.+)['\"].+/";
         $results = [];
 
         preg_match_all($regex, $bodyContent, $results);
@@ -101,26 +86,17 @@ class TwigStakxBridge implements TemplateBridgeInterface
         return array_unique($results[1]);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function hasProfiler()
+    public function hasProfiler(): bool
     {
         return $this->profiler !== null;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setProfiler($profiler)
+    public function setProfiler($profiler): void
     {
         $this->profiler = $profiler;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getProfilerOutput(Compiler $compiler)
+    public function getProfilerOutput(Compiler $compiler): string
     {
         $dumper = new TwigTextProfiler();
         $dumper->setTemplateMappings($compiler->getTemplateMappings());

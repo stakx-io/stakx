@@ -1,26 +1,35 @@
-<?php
+<?php declare(strict_types=1);
+
+/**
+ * @copyright 2018 Vladimir Jimenez
+ * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
+ */
 
 namespace allejo\stakx\Filesystem;
 
-use allejo\stakx\Service;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
+use allejo\stakx\Service;
+use SplFileInfo;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
-class BaseFilesystemItem extends \SplFileInfo
+class BaseFilesystemItem extends SplFileInfo
 {
     /** The path relative to the site's working directory. */
     protected string $relativePath;
 
+    private readonly string $rawPath;
+
     /**
-     * @param string $rawPath an absolute file path or a path relative to the current working directory
+     * @param string|FilesystemPath $rawPath an absolute file path or a path relative to the current working directory
      *
      * @since 0.2.0
      *
      * @throws FileNotFoundException
      */
-    public function __construct(private readonly string $rawPath)
+    public function __construct(string|FilesystemPath $rawPath)
     {
-        $realPath = fs::realpath($rawPath);
+        $this->rawPath = (string)$rawPath;
+        $realPath = fs::realpath($this->rawPath);
 
         if ($realPath === false)
         {

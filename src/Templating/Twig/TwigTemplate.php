@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,25 +12,16 @@ use Twig\TemplateWrapper;
 
 class TwigTemplate implements TemplateInterface
 {
-    private $template;
-
-    public function __construct(TemplateWrapper $template)
+    public function __construct(private readonly TemplateWrapper $template)
     {
-        $this->template = $template;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getTemplateName()
+    public function getTemplateName(): string
     {
         return $this->template->getTemplateName();
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getParentTemplate()
+    public function getParentTemplate(): false|TwigTemplate
     {
         $parent = $this->template->getParent([]);
 
@@ -42,10 +33,7 @@ class TwigTemplate implements TemplateInterface
         return new TwigTemplate($parent);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function render(array $context = [])
+    public function render(array $context = []): string
     {
         return $this->template->render($context);
     }

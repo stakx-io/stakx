@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,7 +12,13 @@ use Twig\TwigFilter;
 
 class GroupByFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($array, $sortKey)
+    /**
+     * @param mixed $array
+     * @param mixed $sortKey
+     *
+     * @return array<int|string, non-empty-array>
+     */
+    public function __invoke($array, $sortKey): array
     {
         $arr = [];
 
@@ -27,11 +33,12 @@ class GroupByFilter extends AbstractTwigExtension implements TwigFilterInterface
 
             if (is_bool($groupBy))
             {
-                $groupBy = ($groupBy) ? 'true' : 'false';
+                $groupBy = $groupBy ? 'true' : 'false';
             }
             elseif (!is_scalar($groupBy))
             {
                 trigger_error('You cannot group by a non-scalar value', E_USER_WARNING);
+
                 continue;
             }
 
@@ -41,7 +48,7 @@ class GroupByFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $arr;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('group', new self());
     }

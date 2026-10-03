@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -17,13 +17,12 @@ use allejo\stakx\FrontMatter\FrontMatterParser;
 class RouteMapper
 {
     /** @var string[] */
-    private $redirects;
+    private array $redirects = [];
 
-    /** @var string */
-    private $baseUrl;
+    private string $baseUrl;
 
     /** @var BasePageView[] */
-    private $mapping;
+    private array $mapping = [];
 
     public function __construct()
     {
@@ -37,7 +36,7 @@ class RouteMapper
         return $this->baseUrl;
     }
 
-    public function setBaseUrl($baseUrl)
+    public function setBaseUrl($baseUrl): void
     {
         $this->baseUrl = $baseUrl;
     }
@@ -45,7 +44,7 @@ class RouteMapper
     /**
      * Register a PageView to this router.
      */
-    public function registerPageView(BasePageView $pageView)
+    public function registerPageView(BasePageView $pageView): void
     {
         switch ($pageView->getType())
         {
@@ -67,6 +66,7 @@ class RouteMapper
                 $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink);
 
                 $this->mapping[$permalink] = $pageView;
+
                 break;
 
             case BasePageView::REPEATER_TYPE:
@@ -81,6 +81,7 @@ class RouteMapper
                 $permalink = preg_replace('/\./', '_', $permalink);
 
                 $this->mapping[$permalink] = $pageView;
+
                 break;
         }
     }
@@ -89,10 +90,8 @@ class RouteMapper
      * Get the PageView used for a specified route.
      *
      * @param string $route
-     *
-     * @return StaticPageView|DynamicPageView|RepeaterPageView|null
      */
-    public function getRoute($route)
+    public function getRoute($route): DynamicPageView|RepeaterPageView|StaticPageView|null
     {
         return __::get($this->mapping, $route);
     }
@@ -102,7 +101,7 @@ class RouteMapper
      *
      * @return string[]
      */
-    public function getRoutes()
+    public function getRoutes(): array
     {
         return array_keys($this->mapping);
     }

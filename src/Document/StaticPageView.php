@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,14 +11,13 @@ use allejo\stakx\Filesystem\File;
 
 class StaticPageView extends BasePageView implements TemplateReadyDocument
 {
-    /** @var JailedDocument */
-    private $jailInstance;
+    private ?JailedDocument $jailInstance = null;
 
     /** @var JailedDocument[] */
-    private $jailedChildPageViews;
+    private ?array $jailedChildPageViews = null;
 
-    /** @var StaticPageView[] */
-    private $childPageViews = [];
+    /** @var self[] */
+    private array $childPageViews = [];
 
     /**
      * StaticPageView constructor.
@@ -30,15 +29,11 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
         parent::__construct($file);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createJail()
+    public function createJail(): JailedDocument
     {
         if ($this->jailInstance === null)
         {
-            $whiteListedFunctions = array_merge(self::$whiteListedFunctions, [
-            ]);
+            $whiteListedFunctions = array_merge(self::$whiteListedFunctions, []);
 
             $jailedFunctions = [
                 'getChildren' => 'getJailedChildren',
@@ -56,9 +51,9 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
      * A child is defined as a static PageView whose URL has a parent. For example, a PageView with a URL of
      * `/gallery/france/` would have the PageView whose URL is `/gallery` as a parent.
      *
-     * @return StaticPageView[]
+     * @return self[]
      */
-    public function &getChildren()
+    public function &getChildren(): array
     {
         return $this->childPageViews;
     }
@@ -68,7 +63,7 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
      *
      * @return JailedDocument[]
      */
-    public function getJailedChildren()
+    public function getJailedChildren(): array
     {
         if ($this->jailedChildPageViews === null)
         {
@@ -83,9 +78,6 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
         return $this->jailedChildPageViews;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function jsonSerialize(): mixed
     {
         return array_merge($this->getFrontMatter(), [

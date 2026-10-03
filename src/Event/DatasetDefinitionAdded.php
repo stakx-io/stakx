@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -19,13 +19,8 @@ class DatasetDefinitionAdded extends Event
 {
     public const NAME = 'dataset.definition.added';
 
-    private string $datasetName;
-    private Folder $datasetFolder;
-
-    public function __construct($datasetName, Folder $datasetFolder)
+    public function __construct(private readonly string $datasetName, private readonly Folder $datasetFolder)
     {
-        $this->datasetName = $datasetName;
-        $this->datasetFolder = $datasetFolder;
     }
 
     public function getDatasetName(): string

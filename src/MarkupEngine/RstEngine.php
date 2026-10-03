@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -16,8 +16,9 @@ use Doctrine\RST\Parser;
 
 class RstEngine implements MarkupEngineInterface
 {
-    private Parser $parser;
-    private RstImageDirective $imageDirective;
+    private readonly Parser $parser;
+
+    private readonly RstImageDirective $imageDirective;
 
     public function __construct(AssetManager $assetManager)
     {

@@ -4,4 +4,4 @@ parameters:
         - src
         - tests
     excludePaths:
-        - src/Console/Container.php
+        - src/Console/Container.php (?)

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,6 +8,8 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Utilities\HtmlUtils;
+use DOMDocument;
+use DOMElement;
 use Twig\TwigFilter;
 
 class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
@@ -27,10 +29,8 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
      *                              will be ignored
      * @param int    $hMax          The maximum header level to build an anchor for; any header greater than this value
      *                              will be ignored
-     *
-     * @return string
      */
-    public static function filter($html, $beforeHeading = false, $anchorAttrs = [], $anchorBody = '', $anchorClass = '', $anchorTitle = '', $hMin = 1, $hMax = 6)
+    public static function filter($html, $beforeHeading = false, array $anchorAttrs = [], $anchorBody = '', $anchorClass = '', $anchorTitle = '', $hMin = 1, $hMax = 6): string
     {
         if (!function_exists('simplexml_load_string'))
         {
@@ -44,11 +44,11 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
             $anchorAttrs['class'] = $anchorClass;
         }
 
-        $dom = new \DOMDocument();
+        $dom = new DOMDocument();
         $currLvl = 0;
         $headings = HtmlUtils::htmlXPath($dom, $html, '//h1|//h2|//h3|//h4|//h5|//h6');
 
-        /** @var \DOMElement $heading */
+        /** @var DOMElement $heading */
         foreach ($headings as $heading)
         {
             $headingID = $heading->attributes->getNamedItem('id');
@@ -72,14 +72,14 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
                 '{heading}' => $heading->textContent,
             ]);
 
-            if (substr($body, 0, 1) === '<')
+            if (str_starts_with($body, '<'))
             {
-                $domAnchorBody = new \DOMDocument();
+                $domAnchorBody = new DOMDocument();
                 $loaded = @$domAnchorBody->loadHTML($body, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
 
                 if ($loaded)
                 {
-                    /** @var \DOMElement $childNode */
+                    /** @var DOMElement $childNode */
                     foreach ($domAnchorBody->childNodes as $childNode)
                     {
                         $node = $anchor->ownerDocument->importNode($childNode->cloneNode(true), true);
@@ -116,14 +116,11 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
             }
         }
 
-        return preg_replace('/<\\/?body>/', '', $dom->saveHTML());
+        return preg_replace('/<\/?body>/', '', $dom->saveHTML());
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public static function get()
+    public static function get(): TwigFilter
     {
-        return new TwigFilter('anchors', __CLASS__ . '::filter');
+        return new TwigFilter('anchors', self::class . '::filter');
     }
 }

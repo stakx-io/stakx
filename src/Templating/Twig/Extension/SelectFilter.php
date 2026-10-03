@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -39,7 +39,7 @@ class SelectFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $results;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('select', new self());
     }

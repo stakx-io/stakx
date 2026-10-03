@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -21,38 +21,26 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
     /**
      * Build an absolute file or directory path separated by the OS specific directory separator.
      *
-     * @param string ...$pathFragments
-     *
-     * @return string
      */
-    public function absolutePath($pathFragments)
+    public function absolutePath(string|FilesystemPath ...$pathFragments): string
     {
-        if ($pathFragments instanceof FilesystemPath)
+        $first = (string)$pathFragments[0];
+
+        if ($this->isAbsolutePath($first))
         {
-            $pathFragments = (string)$pathFragments;
+            return $first;
         }
 
-        if ($this->isAbsolutePath($pathFragments))
-        {
-            return $pathFragments;
-        }
-
-        $args = func_get_args();
-        array_unshift($args, Service::getWorkingDirectory());
-
-        return implode(DIRECTORY_SEPARATOR, $args);
+        return implode(DIRECTORY_SEPARATOR, [Service::getWorkingDirectory(), ...$pathFragments]);
     }
 
     /**
      * Build a file or directory path separated by the OS specific directory separator.
      *
-     * @param string ...$pathFragments
-     *
-     * @return string
      */
-    public function appendPath($pathFragments)
+    public function appendPath(string|FilesystemPath ...$pathFragments): string
     {
-        return implode(DIRECTORY_SEPARATOR, func_get_args());
+        return implode(DIRECTORY_SEPARATOR, $pathFragments);
     }
 
     /**
@@ -65,13 +53,13 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      * @throws FileNotFoundException When originFile doesn't exist
      * @throws IOException           When copy fails
      */
-    public function copy($originFile, $targetFile, $overwriteNewerFiles = false)
+    public function copy(string $originFile, string $targetFile, bool $overwriteNewerFiles = false): void
     {
         if ($this->isDir($originFile))
         {
             if (!$this->isDir($targetFile))
             {
-                mkdir($targetFile, 0755, true);
+                mkdir($targetFile, 0o755, true);
             }
 
             $dir = dir($originFile);
@@ -84,7 +72,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
                     continue;
                 }
 
-                $this->copy("$originFile/$entry", "$targetFile/$entry", true);
+                $this->copy("{$originFile}/{$entry}", "{$targetFile}/{$entry}", true);
             }
 
             $dir->close();
@@ -99,10 +87,8 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      * Create an instance of stakx's File object with relative path information.
      *
      * @param string $filePath
-     *
-     * @return File
      */
-    public function createFileObject($filePath)
+    public function createFileObject(string|FilesystemPath $filePath): File
     {
         return new File($this->absolutePath($filePath));
     }
@@ -111,48 +97,40 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      * Strip the current working directory from an absolute path.
      *
      * @param string $path An absolute path
-     *
-     * @return string
      */
-    public function getRelativePath($path)
+    public function getRelativePath(string|FilesystemPath $path): string
     {
-        return str_replace(Service::getWorkingDirectory() . DIRECTORY_SEPARATOR, '', $path);
+        return str_replace(Service::getWorkingDirectory() . DIRECTORY_SEPARATOR, '', (string)$path);
     }
 
     /**
      * Get the name of a given file without the extension.
      *
      * @param string $filePath A file path
-     *
-     * @return string
      */
-    public function getBaseName($filePath)
+    public function getBaseName(string|FilesystemPath $filePath): string
     {
-        return pathinfo($filePath, PATHINFO_FILENAME);
+        return pathinfo((string)$filePath, PATHINFO_FILENAME);
     }
 
     /**
      * Get the name of a given file.
      *
      * @param string $filePath A file path
-     *
-     * @return string
      */
-    public function getFileName($filePath)
+    public function getFileName(string|FilesystemPath $filePath): string
     {
-        return pathinfo($filePath, PATHINFO_BASENAME);
+        return pathinfo((string)$filePath, PATHINFO_BASENAME);
     }
 
     /**
      * Get the parent directory of a given file.
      *
      * @param string $filePath A file path
-     *
-     * @return string
      */
-    public function getFolderPath($filePath)
+    public function getFolderPath(string|FilesystemPath $filePath): string
     {
-        return pathinfo($filePath, PATHINFO_DIRNAME);
+        return pathinfo((string)$filePath, PATHINFO_DIRNAME);
     }
 
     /**
@@ -162,9 +140,9 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @return string The extension of the file
      */
-    public function getExtension($filename)
+    public function getExtension(string|FilesystemPath $filename): string
     {
-        return pathinfo($filename, PATHINFO_EXTENSION);
+        return pathinfo((string)$filename, PATHINFO_EXTENSION);
     }
 
     /**
@@ -174,10 +152,10 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      *
      * @return string
      */
-    public function getMimeType($filePath)
+    public function getMimeType(string|FilesystemPath $filePath): false|string
     {
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mimeType = finfo_file($finfo, $filePath);
+        $mimeType = finfo_file($finfo, (string)$filePath);
         finfo_close($finfo);
 
         return $mimeType;
@@ -187,46 +165,38 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      * Check whether or not if a given path is a directory.
      *
      * @param string $folderPath
-     *
-     * @return bool
      */
-    public function isDir($folderPath)
+    public function isDir(string|FilesystemPath $folderPath): bool
     {
-        return is_dir($folderPath);
+        return is_dir((string)$folderPath);
     }
 
     /**
      * Check whether or not a given path is a file.
      *
      * @param string $filePath
-     *
-     * @return bool
      */
-    public function isFile($filePath)
+    public function isFile(string|FilesystemPath $filePath): bool
     {
-        return is_file($filePath);
+        return is_file((string)$filePath);
     }
 
     /**
      * Check whether a given file path is a symlink.
      *
      * @param string $filePath
-     *
-     * @return bool
      */
-    public function isSymlink($filePath)
+    public function isSymlink(string|FilesystemPath $filePath): bool
     {
-        return is_link($filePath);
+        return is_link((string)$filePath);
     }
 
     /**
      * Get the full path to the file without the extension.
      *
      * @param string $filename A file path
-     *
-     * @return string
      */
-    public function removeExtension($filename)
+    public function removeExtension(string|FilesystemPath $filename): string
     {
         return $this->appendPath(
             $this->getFolderPath($filename),
@@ -234,39 +204,35 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
         );
     }
 
-    public function path($path)
+    public function path(string|FilesystemPath $path): FilesystemPath
     {
         return new FilesystemPath($path);
     }
 
-    public function getInternalResource($name)
+    public function getInternalResource(string $name): false|string
     {
         $path = new FilesystemPath(__DIR__ . '/../Resources/' . $name);
 
-        return file_get_contents($path);
+        return file_get_contents((string)$path);
     }
 
     /**
      * A vfsStream friendly way of getting the realpath() of something.
      *
      * @param string $path
-     *
-     * @return string
      */
-    public function realpath($path)
+    public function realpath(string|FilesystemPath $path): false|string
     {
-        return $this->isVFS($path) ? $path : realpath($path);
+        return $this->isVFS($path) ? (string)$path : realpath((string)$path);
     }
 
     /**
      * Check whether a given path is on the virtual filesystem.
      *
      * @param string $path
-     *
-     * @return bool
      */
-    public function isVFS($path)
+    public function isVFS(string|FilesystemPath $path): bool
     {
-        return substr($path, 0, 6) == 'vfs://';
+        return str_starts_with((string)$path, 'vfs://');
     }
 }

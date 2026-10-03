@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,10 +10,45 @@ namespace allejo\stakx\test\Templating\Twig\Extension;
 use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\Templating\Twig\Extension\TableOfContentsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderTOC(): array
+    /**
+     * @param mixed $markdown
+     * @param mixed $expectedHTML
+     * @param mixed $id
+     * @param mixed $class
+     * @param mixed $hMin
+     * @param mixed $hMax
+     */
+    #[DataProvider('provideTableOfContentsFilterCases')]
+    public function testTableOfContentsFilter(string $markdown, string $expectedHTML, ?string $id, ?string $class, int $hMin, int $hMax): void
+    {
+        $md = new MarkdownEngine($this->getMockAssetManager());
+        $html = $md->parse($markdown);
+
+        $filter = new TableOfContentsFilter();
+        $toc = $filter($html, $id, $class, $hMin, $hMax);
+
+        $rDOM = new DOMDocument();
+        $rDOM->loadHTML($toc);
+        $result = $this->standardizeHTML($rDOM->saveHTML());
+
+        $eDOM = new DOMDocument();
+        $eDOM->loadHTML($expectedHTML);
+        $expected = $this->standardizeHTML($eDOM->saveHTML());
+
+        $this->assertEquals($result, $expected);
+    }
+
+    public static function provideTableOfContentsFilterCases(): iterable
     {
         return [
             ['
@@ -151,42 +186,11 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
     }
 
     /**
-     *
-     * @param mixed $markdown
-     * @param mixed $expectedHTML
-     * @param mixed $id
-     * @param mixed $class
-     * @param mixed $hMin
-     * @param mixed $hMax
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderTOC')]
-    public function testTableOfContentsFilter(string $markdown, string $expectedHTML, ?string $id, ?string $class, int $hMin, int $hMax): void
-    {
-        $md = new MarkdownEngine($this->getMockAssetManager());
-        $html = $md->parse($markdown);
-
-        $filter = new TableOfContentsFilter();
-        $toc = $filter($html, $id, $class, $hMin, $hMax);
-
-        $rDOM = new \DOMDocument();
-        $rDOM->loadHTML($toc);
-        $result = $this->standardizeHTML($rDOM->saveHTML());
-
-        $eDOM = new \DOMDocument();
-        $eDOM->loadHTML($expectedHTML);
-        $expected = $this->standardizeHTML($eDOM->saveHTML());
-
-        $this->assertEquals($result, $expected);
-    }
-
-    /**
      * Remove indentation and new lines from HTML.
      *
      * @param string $html
-     *
-     * @return string
      */
-    private function standardizeHTML(string|bool $html): string
+    private function standardizeHTML(bool|string $html): string
     {
         return trim(preg_replace('/(\R\s+|\R)/', '', $html));
     }

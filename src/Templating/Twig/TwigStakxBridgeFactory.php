@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -24,7 +24,7 @@ class TwigStakxBridgeFactory
         Configuration $configuration,
         TwigExtension $twigExtension,
         LoggerInterface $logger
-    ) {
+    ): TwigStakxBridge {
         $loader = new TwigFileLoader([
             Service::getWorkingDirectory(),
         ]);

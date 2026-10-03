@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,11 +7,12 @@
 
 namespace allejo\stakx\Exception;
 
+use RuntimeException;
 use Throwable;
 
-class UnsupportedDataTypeException extends \RuntimeException
+class UnsupportedDataTypeException extends RuntimeException
 {
-    public function __construct(private readonly string $dataType, string $message = '', int $code = 0, Throwable $previous = null)
+    public function __construct(private readonly string $dataType, string $message = '', int $code = 0, ?Throwable $previous = null)
     {
         parent::__construct($message, $code, $previous);
     }

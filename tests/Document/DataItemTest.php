@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -17,30 +17,38 @@ use allejo\stakx\Document\DataItem;
 use allejo\stakx\Exception\UnsupportedDataTypeException;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DateTime;
+use DateTimeZone;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class DataItemTest extends PHPUnit_Stakx_TestCase
 {
     public function testJsonAsDataItem(): void
     {
-        $jsonFile = <<<LINE
-{
-  "array": [
-    1,
-    2,
-    3
-  ],
-  "boolean": true,
-  "null": null,
-  "number": 123,
-  "object": {
-    "a": "b",
-    "c": "d",
-    "e": "f"
-  },
-  "string": "Hello World"
-}
-LINE;
+        $jsonFile = <<<'LINE'
+            {
+              "array": [
+                1,
+                2,
+                3
+              ],
+              "boolean": true,
+              "null": null,
+              "number": 123,
+              "object": {
+                "a": "b",
+                "c": "d",
+                "e": "f"
+              },
+              "string": "Hello World"
+            }
+            LINE;
+
         /** @var DataItem $dataItem */
         $dataItem = $this->createDocumentOfType(DataItem::class, 'my-sample-JSON.json', $jsonFile);
         $dataItem->setDataTransformer($this->getDataTransformerManager());
@@ -74,11 +82,12 @@ LINE;
 
     public function testCsvAsDataItem(): void
     {
-        $csvFile = <<<LINE
-id,name,gender
-1,John Doe,M
-2,Jane Doe,F
-LINE;
+        $csvFile = <<<'LINE'
+            id,name,gender
+            1,John Doe,M
+            2,Jane Doe,F
+            LINE;
+
         /** @var DataItem $dataItem */
         $dataItem = $this->createDocumentOfType(DataItem::class, 'my-file.csv', $csvFile);
         $dataItem->setDataTransformer($this->getDataTransformerManager());
@@ -106,14 +115,15 @@ LINE;
 
     public function testYamlAsDataItem(): void
     {
-        $yamlFile = <<<LINE
-month: January
-events:
-  - 2017-01-01
-  - 2017-01-18
-  - 2017-01-19
-  - 2017-01-30
-LINE;
+        $yamlFile = <<<'LINE'
+            month: January
+            events:
+              - 2017-01-01
+              - 2017-01-18
+              - 2017-01-19
+              - 2017-01-30
+            LINE;
+
         /** @var DataItem $dataItem */
         $dataItem = $this->createDocumentOfType(DataItem::class, 'my-yaml.yml', $yamlFile);
         $yamlExtension = $this->createDocumentOfType(DataItem::class, 'my-file.yaml', $yamlFile);
@@ -123,29 +133,30 @@ LINE;
 
         $this->assertEquals($dataItem->getContent(), $yamlExtension->getContent());
 
-        $tz = new \DateTimeZone('UTC');
+        $tz = new DateTimeZone('UTC');
 
         $this->assertEquals([
             'month' => 'January',
             'events' => [
-                new \DateTime('2017-01-01', $tz),
-                new \DateTime('2017-01-18', $tz),
-                new \DateTime('2017-01-19', $tz),
-                new \DateTime('2017-01-30', $tz),
+                new DateTime('2017-01-01', $tz),
+                new DateTime('2017-01-18', $tz),
+                new DateTime('2017-01-19', $tz),
+                new DateTime('2017-01-30', $tz),
             ],
         ], $dataItem->getContent());
     }
 
     public function testXmlAsDataItem(): void
     {
-        $xmlFile = <<<LINE
-<note>
-    <to attribute="attr value">Tove</to>
-    <from>Jani</from>
-    <heading>Reminder</heading>
-    <body>Don't forget me this weekend!</body>
-</note>
-LINE;
+        $xmlFile = <<<'LINE'
+            <note>
+                <to attribute="attr value">Tove</to>
+                <from>Jani</from>
+                <heading>Reminder</heading>
+                <body>Don't forget me this weekend!</body>
+            </note>
+            LINE;
+
         /** @var DataItem $dataItem */
         $dataItem = $this->createDocumentOfType(DataItem::class, 'my-data.xml', $xmlFile);
         $dataItem->setDataTransformer($this->getDataTransformerManager());
@@ -176,10 +187,7 @@ LINE;
         $dataItem->setDataTransformer($this->getDataTransformerManager());
     }
 
-    /**
-     * @return DataTransformerManager
-     */
-    private function getDataTransformerManager(): \allejo\stakx\DataTransformer\DataTransformerManager
+    private function getDataTransformerManager(): DataTransformerManager
     {
         $manager = new DataTransformerManager();
         $manager->addDataTransformer(new CsvTransformer());

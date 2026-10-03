@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,23 +13,20 @@ use allejo\stakx\Manager\MenuManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class MenuManagerTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\Manager\MenuManager $mm = null;
+    private ?MenuManager $mm = null;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->mm = new MenuManager($this->createStub(PageManager::class), $this->getMockEventDistpatcher(), $this->getMockLogger());
-    }
-
-    private function menuFrontMatterEvaluator(array &$pageViews): void
-    {
-        foreach ($pageViews as $pageView)
-        {
-            $pageView->evaluateFrontMatter();
-        }
+        $this->mm = new MenuManager($this->createStub(PageManager::class));
     }
 
     /**
@@ -194,5 +191,13 @@ class MenuManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertArrayHasKey('authors', $menu);
         $this->assertInstanceOf(JailedDocument::class, $menu['authors']);
         $this->assertCount(2, $menu['authors']->getChildren());
+    }
+
+    private function menuFrontMatterEvaluator(array &$pageViews): void
+    {
+        foreach ($pageViews as $pageView)
+        {
+            $pageView->evaluateFrontMatter();
+        }
     }
 }

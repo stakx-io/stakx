@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -20,11 +20,8 @@ class DataItemAdded extends Event
 {
     public const NAME = 'dataitem.item.added';
 
-    private DataItem $dataItem;
-
-    public function __construct(DataItem $dataItem)
+    public function __construct(private readonly DataItem $dataItem)
     {
-        $this->dataItem = $dataItem;
     }
 
     public function getDataItem(): DataItem

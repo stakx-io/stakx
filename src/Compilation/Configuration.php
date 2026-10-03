@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -15,27 +15,34 @@ use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\ArrayUtilities;
 use Psr\Log\LoggerInterface;
-use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class Configuration
 {
     public const DEFAULT_NAME = '_config.yml';
-    public const IMPORT_KEYWORD = 'import';
-    public const CACHE_FOLDER = '.stakx-cache';
 
-    private static array $configImports = [];
+    public const IMPORT_KEYWORD = 'import';
+
+    public const CACHE_FOLDER = '.stakx-cache';
 
     /**
      * A list of regular expressions or files directly related to stakx websites that should not be copied over to the
      * compiled website as an asset.
+     *
+     * @var string[]
      */
     public static array $stakxSourceFiles = ['/^_(?!themes)/', '/.twig$/'];
 
+    /** @var string[] */
+    private static array $configImports = [];
+
     /**
      * An array representation of the main Yaml configuration.
+     *
+     * @var array<string, mixed>
      */
     private array $configuration = [];
 
@@ -84,11 +91,11 @@ class Configuration
 
     public function hasCollections(): bool
     {
-        return $this->getCollectionsFolders() !== null;
+        return !empty($this->getCollectionsFolders());
     }
 
     /**
-     * @return string[]
+     * @return string[]|null
      */
     public function getDataFolders(): ?array
     {
@@ -96,7 +103,7 @@ class Configuration
     }
 
     /**
-     * @return string[]
+     * @return array<array{name: string, folder: string}>|null
      */
     public function getDataSets(): ?array
     {
@@ -142,6 +149,9 @@ class Configuration
         return __::get($this->configuration, 'theme');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getConfiguration(): array
     {
         return $this->configuration;
@@ -158,13 +168,13 @@ class Configuration
     public function getTargetFolder(): string
     {
         $target = __::get($this->configuration, 'target');
-        $target = preg_replace('#[/\\\\]+$#', '', $target);
+        $target = preg_replace('#[/\\\]+$#', '', $target);
 
         return $target . '/';
     }
 
     /**
-     * @return string[][]
+     * @return array<array{name: string, folder: string}>
      */
     public function getCollectionsFolders(): array
     {
@@ -210,8 +220,10 @@ class Configuration
      * This function will automatically take care of imports in each file, whether it be a child or grandchild config
      * file. `$configFile` should be called with 'null' when "configuration-less" mode is used.
      *
-     * @param File|null $configFile The path to the configuration file. If null, the default configuration will be
+     * @param null|File $configFile The path to the configuration file. If null, the default configuration will be
      *                              used
+     *
+     * @return array<string, mixed>
      */
     private function parseConfig(?File $configFile = null): array
     {
@@ -228,10 +240,7 @@ class Configuration
 
             $parsedConfig = Yaml::parse($configFile->getContents());
 
-            if ($parsedConfig === null)
-            {
-                $parsedConfig = [];
-            }
+            $parsedConfig ??= [];
 
             $this->handleImports($parsedConfig);
 
@@ -306,6 +315,8 @@ class Configuration
      * Recursively resolve imports for a given array.
      *
      * This modifies the array in place.
+     *
+     * @param array<string, mixed> $configuration
      */
     private function handleImports(array &$configuration): void
     {
@@ -334,9 +345,9 @@ class Configuration
     /**
      * Resolve a single import definition.
      *
-     * @param mixed  $importDef     The path for a given import; this will be treated as a relative path to the parent
-     *                              configuration
-     * @param array  $configuration The array representation of the current configuration; this will be modified in place
+     * @param mixed $importDef     The path for a given import; this will be treated as a relative path to the parent
+     *                             configuration
+     * @param array $configuration The array representation of the current configuration; this will be modified in place
      */
     private function handleImport(mixed $importDef, array &$configuration): void
     {
@@ -367,7 +378,7 @@ class Configuration
             $importedConfig = $this->parseConfig($import);
             $configuration = $this->mergeImports($importedConfig, $configuration);
         }
-        catch (FileNotFoundException $e)
+        catch (FileNotFoundException)
         {
             $this->logger->warning('{file}: could not find file to import: {import}', [
                 'file' => $this->configFile->getRelativeFilePath(),
@@ -420,7 +431,8 @@ class Configuration
         if (in_array($filePath->getRelativeFilePath(), self::$configImports, true))
         {
             throw new RecursiveConfigurationException($filePath, sprintf(
-                'The %s file has already been imported', $filePath->getRelativeFilePath()
+                'The %s file has already been imported',
+                $filePath->getRelativeFilePath()
             ));
         }
 
@@ -429,6 +441,11 @@ class Configuration
 
     /**
      * Merge the given array with existing configuration.
+     *
+     * @param array<string, mixed> $importedConfig
+     * @param array<string, mixed> $existingConfig
+     *
+     * @return array<string, mixed>
      */
     private function mergeImports(array $importedConfig, array $existingConfig): array
     {

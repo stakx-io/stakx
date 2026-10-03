@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,8 +12,14 @@ use allejo\stakx\FrontMatter\Exception\YamlVariableUndefinedException;
 use allejo\stakx\FrontMatter\ExpandedValue;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DateTime;
 use Symfony\Component\Yaml\Yaml;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
 {
     public function testPrimitiveVariableUndefinedThrowsException(): void
@@ -304,7 +310,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
     public function testSpecialFieldsDataAsDateTime(): void
     {
         $frontMatter = [
-            'date' => new \DateTime('2016-05-31'),
+            'date' => new DateTime('2016-05-31'),
         ];
 
         new FrontMatterParser($frontMatter)->parse();
@@ -432,8 +438,8 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected4, FrontMatterParser::transformVariableSyntax($input4));
 
         // Test escaped variables should not be transformed
-        $input5 = 'Escaped \\%variable and \\%{site.value}';
-        $expected5 = 'Escaped \\%variable and \\%{site.value}';
+        $input5 = 'Escaped \%variable and \%{site.value}';
+        $expected5 = 'Escaped \%variable and \%{site.value}';
         $this->assertEquals($expected5, FrontMatterParser::transformVariableSyntax($input5));
     }
 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -15,12 +15,18 @@ use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\Twig\Extension\BaseUrlFunction;
 use allejo\stakx\Templating\Twig\TwigExtension;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit\Framework\Stub\Stub;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var \Twig\Environment */
-    private \Twig\Environment $twig_env;
+    private Environment $twig_env;
 
     protected function setUp(): void
     {
@@ -29,12 +35,30 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $extension = new TwigExtension($this->createStub(MarkupEngineManager::class));
         $extension->addFilters([new BaseUrlFunction()]);
 
-        $loader = new \Twig\Loader\FilesystemLoader();
-        $this->twig_env = new \Twig\Environment($loader);
+        $loader = new FilesystemLoader();
+        $this->twig_env = new Environment($loader);
         $this->twig_env->addExtension($extension);
     }
 
-    public static function dataProvider(): array
+    #[DataProvider('provideBaseUrlFunctionCases')]
+    public function testBaseUrlFunction(string $expected, string $base, array|StaticPageView|string|null $assetPath): void
+    {
+        if ($assetPath instanceof FrontMatterDocument)
+        {
+            $assetPath->evaluateFrontMatter();
+        }
+
+        $this->twig_env->addGlobal('site', [
+            'baseurl' => $base,
+        ]);
+
+        $filter = new BaseUrlFunction();
+        $url = $filter($this->twig_env, $assetPath);
+
+        $this->assertEquals($expected, $url);
+    }
+
+    public static function provideBaseUrlFunctionCases(): iterable
     {
         return [
             ['/toast/link.html', '/toast/', 'link.html'],
@@ -55,36 +79,12 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
             ['/toast/', 'toast', [
                 'some-key' => 'bacon/',
             ]],
-            ['/toast/static/', 'toast', (
+            ['/toast/static/', 'toast',
                 new StaticPageView(new File(
                     fs::appendPath(self::getTestRoot(), 'assets', 'PageViews', 'static.html.twig')
-                ))
-            )],
+                )),
+            ],
         ];
-    }
-
-    /**
-     *
-     * @param $expected
-     * @param $base
-     * @param $assetPath
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProvider')]
-    public function testBaseUrlFunction(string $expected, string $base, string|\allejo\stakx\Document\StaticPageView|array|null $assetPath): void
-    {
-        if ($assetPath instanceof FrontMatterDocument)
-        {
-            $assetPath->evaluateFrontMatter();
-        }
-
-        $this->twig_env->addGlobal('site', [
-            'baseurl' => $base,
-        ]);
-
-        $filter = new BaseUrlFunction();
-        $url = $filter($this->twig_env, $assetPath);
-
-        $this->assertEquals($expected, $url);
     }
 
     public function testUrlFilterAsAbsolute(): void
@@ -147,7 +147,16 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/hello/', $url);
     }
 
-    public static function dataProviderExternalURLs(): array
+    #[DataProvider('provideUrlFilterWithExternalUrlCases')]
+    public function testUrlFilterWithExternalUrl(string $url): void
+    {
+        $filter = new BaseUrlFunction();
+        $result = $filter($this->twig_env, $url);
+
+        $this->assertEquals($result, $url);
+    }
+
+    public static function provideUrlFilterWithExternalUrlCases(): iterable
     {
         return [
             ['https://google.com'],
@@ -155,14 +164,5 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
             ['ftp://192.180.0.1'],
             ['irc://freenode.net#stakx'],
         ];
-    }
-
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderExternalURLs')]
-    public function testUrlFilterWithExternalUrl(string $url): void
-    {
-        $filter = new BaseUrlFunction();
-        $result = $filter($this->twig_env, $url);
-
-        $this->assertEquals($result, $url);
     }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,11 +11,18 @@ use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Service;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ *
+ * @coversNothing
+ */
 class ConfigurationTest extends PHPUnit_Stakx_TestCase
 {
-    private ?\allejo\stakx\Compilation\Configuration $sampleConfig = null;
-    private ?\allejo\stakx\Compilation\Configuration $defaultConfig = null;
+    private ?Configuration $sampleConfig = null;
+
+    private ?Configuration $defaultConfig = null;
 
     public function setup(): void
     {
@@ -144,7 +151,31 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         $this->assertStringContains('parsing failed...', StreamInterceptor::$output);
     }
 
-    public static function dataProviderImportTests(): array
+    #[DataProvider('provideConfigurationImportsCases')]
+    public function testConfigurationImports(array $rules): void
+    {
+        $files = [];
+
+        foreach ($rules['files'] as $fileName => $fileContent)
+        {
+            $files[] = $this->createVirtualFile($fileName, $fileContent);
+        }
+
+        $masterConfig = $files[0];
+
+        $config = new Configuration($this->getMockEventDistpatcher(), $this->getMockLogger());
+        $config->parse(new File($masterConfig));
+        $result = $config->getConfiguration();
+
+        $this->assertArrayNotHasKey('import', $result);
+
+        foreach ($rules['keys'] as $key => $expectedValue)
+        {
+            $this->assertEquals($expectedValue, $result[$key]);
+        }
+    }
+
+    public static function provideConfigurationImportsCases(): iterable
     {
         return [
             [
@@ -256,33 +287,6 @@ value_one: 1
         ];
     }
 
-    /**
-     * @param array $rules
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderImportTests')]
-    public function testConfigurationImports(array $rules): void
-    {
-        $files = [];
-
-        foreach ($rules['files'] as $fileName => $fileContent)
-        {
-            $files[] = $this->createVirtualFile($fileName, $fileContent);
-        }
-
-        $masterConfig = $files[0];
-
-        $config = new Configuration($this->getMockEventDistpatcher(), $this->getMockLogger());
-        $config->parse(new File($masterConfig));
-        $result = $config->getConfiguration();
-
-        $this->assertArrayNotHasKey('import', $result);
-
-        foreach ($rules['keys'] as $key => $expectedValue)
-        {
-            $this->assertEquals($expectedValue, $result[$key]);
-        }
-    }
-
     public function testConfigurationImportDirectoryFails(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - hello/");
@@ -372,19 +376,7 @@ value_one: 1
         $this->assertStringContainsString("can't recursively import a file", StreamInterceptor::$output);
     }
 
-    public static function dataProviderInvalidImportArrays(): array
-    {
-        return [
-            ["import:\n- 1"],
-            ["import:\n- true"],
-            ["import:\n- 2017-01-01"],
-        ];
-    }
-
-    /**
-     * @param string $invalidImportArray
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderInvalidImportArrays')]
+    #[DataProvider('provideConfigurationInvalidImportArrayFailsCases')]
     public function testConfigurationInvalidImportArrayFails(string $invalidImportArray): void
     {
         $configPath = $this->createVirtualFile('config.yml', $invalidImportArray);
@@ -395,19 +387,16 @@ value_one: 1
         $this->assertStringContainsString('invalid import:', StreamInterceptor::$output);
     }
 
-    public static function dataProviderInvalidImports(): array
+    public static function provideConfigurationInvalidImportArrayFailsCases(): iterable
     {
         return [
-            ['import: true'],
-            ['import: 1234'],
-            ['import: butter & toast'],
+            ["import:\n- 1"],
+            ["import:\n- true"],
+            ["import:\n- 2017-01-01"],
         ];
     }
 
-    /**
-     * @param string $invalidImport
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderInvalidImports')]
+    #[DataProvider('provideConfigurationImportNotAnArrayCases')]
     public function testConfigurationImportNotAnArray(string $invalidImport): void
     {
         $configPath = $this->createVirtualFile('config.yml', $invalidImport);
@@ -416,5 +405,14 @@ value_one: 1
         $config->parse(new File($configPath));
 
         $this->assertStringContainsString('the reserved "import" keyword can only be an array', StreamInterceptor::$output);
+    }
+
+    public static function provideConfigurationImportNotAnArrayCases(): iterable
+    {
+        return [
+            ['import: true'],
+            ['import: 1234'],
+            ['import: butter & toast'],
+        ];
     }
 }

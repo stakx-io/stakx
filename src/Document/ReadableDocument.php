@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,6 +9,7 @@ namespace allejo\stakx\Document;
 
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Utilities\NullableArray;
+use RuntimeException;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 abstract class ReadableDocument
@@ -24,8 +25,6 @@ abstract class ReadableDocument
 
     protected NullableArray $metadata;
 
-    protected File $file;
-
     private bool $compiled = false;
 
     /**
@@ -33,10 +32,9 @@ abstract class ReadableDocument
      *
      * @throws FileNotFoundException when the file given in the constructor does not exist or may not be accessible
      */
-    public function __construct(File $file)
+    public function __construct(protected File $file)
     {
         $this->metadata = new NullableArray();
-        $this->file = $file;
 
         if (!$this->noReadOnConstructor)
         {
@@ -46,8 +44,10 @@ abstract class ReadableDocument
 
     /**
      * Get the contents of this document.
+     *
+     * @return array<mixed>|string
      */
-    public function getContent(): string|array
+    public function getContent(): array|string
     {
         return $this->bodyContent;
     }
@@ -78,14 +78,6 @@ abstract class ReadableDocument
         $this->beforeCompile();
 
         $this->compiled = true;
-    }
-
-    /**
-     * Determine whether this document has been compiled.
-     */
-    final protected function isCompiled(): bool
-    {
-        return $this->compiled;
     }
 
     /**
@@ -173,6 +165,14 @@ abstract class ReadableDocument
     }
 
     /**
+     * Determine whether this document has been compiled.
+     */
+    final protected function isCompiled(): bool
+    {
+        return $this->compiled;
+    }
+
+    /**
      * Prepare the Document, so it can handle the data that's about to be read in.
      *
      * @return mixed any information that will be passed to the readContents() method
@@ -190,9 +190,7 @@ abstract class ReadableDocument
      *
      * @param mixed $mixed any information returned from the beforeReadContents() method
      *
-     * @throws \RuntimeException when the file cannot be read
-     *
-     * @return mixed
+     * @throws RuntimeException when the file cannot be read
      */
     abstract protected function readContents($mixed): mixed;
 

@@ -27,15 +27,7 @@ class Logger extends AbstractLogger
     const INFO = 'info';
     const ERROR = 'error';
 
-    /**
-     * @var OutputInterface
-     */
-    private $output;
-
-    /**
-     * @var array
-     */
-    private $verbosityLevelMap = array(
+    private array $verbosityLevelMap = [
         LogLevel::EMERGENCY => OutputInterface::VERBOSITY_NORMAL,
         LogLevel::ALERT     => OutputInterface::VERBOSITY_NORMAL,
         LogLevel::CRITICAL  => OutputInterface::VERBOSITY_NORMAL,
@@ -44,12 +36,9 @@ class Logger extends AbstractLogger
         LogLevel::NOTICE    => OutputInterface::VERBOSITY_VERBOSE,
         LogLevel::INFO      => OutputInterface::VERBOSITY_VERY_VERBOSE,
         LogLevel::DEBUG     => OutputInterface::VERBOSITY_DEBUG,
-    );
+    ];
 
-    /**
-     * @var array
-     */
-    private $formatLevelMap = array(
+    private array $formatLevelMap = [
         LogLevel::EMERGENCY => self::ERROR,
         LogLevel::ALERT     => self::ERROR,
         LogLevel::CRITICAL  => self::ERROR,
@@ -58,16 +47,15 @@ class Logger extends AbstractLogger
         LogLevel::NOTICE    => self::INFO,
         LogLevel::INFO      => self::INFO,
         LogLevel::DEBUG     => self::INFO,
-    );
+    ];
 
     /**
      * ConsoleInterface constructor.
      *
      * @param OutputInterface $output
      */
-    public function __construct(OutputInterface $output)
+    public function __construct(private readonly OutputInterface $output)
     {
-        $this->output = $output;
     }
 
     /**
@@ -87,7 +75,7 @@ class Logger extends AbstractLogger
      * @param string $message
      * @param array  $context
      */
-    public function log($level, $message, array $context = array())
+    public function log($level, $message, array $context = []): void
     {
         if (!isset($this->verbosityLevelMap[$level]))
         {
@@ -123,7 +111,7 @@ class Logger extends AbstractLogger
      * @param int          $options  A bitmask of options (one of the OUTPUT or VERBOSITY constants), 0 is considered
      *                               the same as self::OUTPUT_NORMAL | self::VERBOSITY_NORMAL
      */
-    public function writeln($messages, $options = 0)
+    public function writeln(string|iterable $messages, int $options = 0): void
     {
         $this->output->writeln($messages, $options);
     }
@@ -138,10 +126,10 @@ class Logger extends AbstractLogger
      *
      * @return string
      */
-    private function interpolate($message, array $context)
+    private function interpolate($message, array $context): string
     {
         // build a replacement array with braces around the context keys
-        $replace = array();
+        $replace = [];
         foreach ($context as $key => $val)
         {
             if (!is_array($val) && (!is_object($val) || method_exists($val, '__toString')))

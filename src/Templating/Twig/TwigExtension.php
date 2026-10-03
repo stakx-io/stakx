@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -14,27 +14,27 @@ use allejo\stakx\Templating\Twig\Extension\AbstractTwigExtension;
 use allejo\stakx\Templating\Twig\Extension\TwigFilterInterface;
 use allejo\stakx\Templating\Twig\Extension\TwigFunctionInterface;
 use allejo\stakx\Templating\Twig\MarkupBlock\TokenParser;
+use BadMethodCallException;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
 class TwigExtension extends AbstractExtension
 {
-    private $filters = [];
-    private $functions = [];
-    private $markupManager;
+    private array $filters = [];
 
-    public function __construct(MarkupEngineManager $manager)
+    private array $functions = [];
+
+    public function __construct(private readonly MarkupEngineManager $markupManager)
     {
-        $this->markupManager = $manager;
     }
 
-    public function __call($name, $arguments)
+    public function __call(string $name, array $arguments)
     {
         $tag = lcfirst(str_replace('parseMarkup', '', $name));
 
         if (!$tag)
         {
-            throw new \BadMethodCallException("No method $name found in this class.");
+            throw new BadMethodCallException("No method {$name} found in this class.");
         }
 
         return $this->parseMarkup($arguments[0], $tag);
@@ -45,7 +45,7 @@ class TwigExtension extends AbstractExtension
         return $this->markupManager->getEngineByTag($tag)->parse($content);
     }
 
-    public function addFilters(/*iterable*/ $filters)
+    public function addFilters(/* iterable */ $filters): void
     {
         /** @var AbstractTwigExtension|TwigFilterInterface $filter */
         foreach ($filters as $filter)
@@ -59,7 +59,7 @@ class TwigExtension extends AbstractExtension
         }
     }
 
-    public function addFunctions(/*iterable*/ $functions)
+    public function addFunctions(/* iterable */ $functions): void
     {
         /** @var AbstractTwigExtension|TwigFunctionInterface $fxn */
         foreach ($functions as $fxn)
@@ -73,7 +73,7 @@ class TwigExtension extends AbstractExtension
         }
     }
 
-    public function getFilters()
+    public function getFilters(): array
     {
         $filters = $this->filters;
 
@@ -91,7 +91,7 @@ class TwigExtension extends AbstractExtension
         return $filters;
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return $this->functions;
     }
@@ -108,7 +108,7 @@ class TwigExtension extends AbstractExtension
         return $tokenParsers;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'stakx_twig_base_extension';
     }

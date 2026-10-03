@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,10 +12,11 @@ use allejo\stakx\Exception\UnsupportedMarkupException;
 
 class MarkupEngineManager
 {
-    private $enginesByTags = [];
-    private $enginesByExtension = [];
+    private array $enginesByTags = [];
 
-    public function addMarkupEngines(/*iterable*/ $markupEngines)
+    private array $enginesByExtension = [];
+
+    public function addMarkupEngines(/* iterable */ $markupEngines): void
     {
         foreach ($markupEngines as $markupEngine)
         {
@@ -23,7 +24,7 @@ class MarkupEngineManager
         }
     }
 
-    public function addMarkupEngine(MarkupEngineInterface $markupEngine)
+    public function addMarkupEngine(MarkupEngineInterface $markupEngine): void
     {
         $extensions = $markupEngine->getExtensions();
         $primaryExt = __::first($extensions);
@@ -63,12 +64,12 @@ class MarkupEngineManager
         throw new UnsupportedMarkupException($extension, 'There is no support to handle this markup format.');
     }
 
-    public function getTemplateTags()
+    public function getTemplateTags(): array
     {
         return array_filter(array_keys($this->enginesByTags));
     }
 
-    public function getSupportedExtensions()
+    public function getSupportedExtensions(): array
     {
         return array_keys($this->enginesByExtension);
     }

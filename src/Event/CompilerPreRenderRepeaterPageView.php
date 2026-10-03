@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -22,13 +22,8 @@ class CompilerPreRenderRepeaterPageView extends Event
 
     public const NAME = 'compiler.prerender.repeater_pageview';
 
-    private RepeaterPageView $pageView;
-    private ExpandedValue $expandedValue;
-
-    public function __construct(RepeaterPageView $pageView, ExpandedValue $expandedValue)
+    public function __construct(private RepeaterPageView $pageView, private ExpandedValue $expandedValue)
     {
-        $this->pageView = $pageView;
-        $this->expandedValue = $expandedValue;
     }
 
     public function getPageView(): RepeaterPageView

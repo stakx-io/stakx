@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,12 +7,11 @@
 
 namespace allejo\stakx\Compilation;
 
-use allejo\stakx\Compilation\Compiler;
-use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Event\BuildProcessComplete;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Manager\AssetManager;
+use allejo\stakx\Logger;
 use allejo\stakx\Manager\ThemeManager;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
@@ -23,34 +22,20 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class Website
 {
-    private $eventDispatcher;
-    private $templateBridge;
-    private $configuration;
-    private $assetManager;
-    private $compiler;
-    private $logger;
-
     public function __construct(
-        Compiler $compiler,
-        Configuration $configuration,
-        AssetManager $assetManager,
-        TemplateBridgeInterface $templateBridge,
-        EventDispatcherInterface $eventDispatcher,
-        LoggerInterface $logger
+        private readonly Compiler $compiler,
+        private readonly Configuration $configuration,
+        private readonly AssetManager $assetManager,
+        private readonly TemplateBridgeInterface $templateBridge,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly LoggerInterface $logger
     ) {
-        $this->eventDispatcher = $eventDispatcher;
-        $this->templateBridge = $templateBridge;
-        $this->configuration = $configuration;
-        $this->assetManager = $assetManager;
-        $this->compiler = $compiler;
-        $this->logger = $logger;
-
         Service::setOption('theme', $this->getConfiguration()->getTheme());
 
         $this->configureHighlighter();
     }
 
-    public function getCompiler()
+    public function getCompiler(): Compiler
     {
         return $this->compiler;
     }
@@ -58,9 +43,9 @@ class Website
     /**
      * Compile the website.
      *
-     * @return true if the website built successfully
+     * @return bool true if the website built successfully
      */
-    public function build()
+    public function build(): bool
     {
         if (empty($this->getConfiguration()->getPageViewFolders()))
         {
@@ -87,12 +72,12 @@ class Website
         {
             if (!$this->templateBridge->hasProfiler())
             {
-                $this->logger->writeln('This template engine currently does not support a profiler.');
+                $this->writeln('This template engine currently does not support a profiler.');
             }
             else
             {
                 $profilerText = $this->templateBridge->getProfilerOutput($this->compiler);
-                $this->logger->writeln($profilerText);
+                $this->writeln($profilerText);
             }
         }
 
@@ -124,20 +109,34 @@ class Website
         $this->assetManager->copyFiles();
 
         $this->eventDispatcher->dispatch(new BuildProcessComplete());
+
+        return true;
     }
 
-    /**
-     * @return Configuration
-     */
-    public function getConfiguration()
+    public function getConfiguration(): Configuration
     {
         return $this->configuration;
     }
 
     /**
+     * Write a message directly to the console, regardless of verbosity, when possible.
+     */
+    private function writeln(string $message): void
+    {
+        if ($this->logger instanceof Logger)
+        {
+            $this->logger->writeln($message);
+
+            return;
+        }
+
+        $this->logger->notice($message);
+    }
+
+    /**
      * Prepare the Stakx environment by creating necessary cache folders.
      */
-    private function createFolderStructure()
+    private function createFolderStructure(): void
     {
         $targetDir = fs::absolutePath($this->getConfiguration()->getTargetFolder());
 
@@ -158,7 +157,7 @@ class Website
     /**
      * Configure the Highlighter object for highlighting code blocks.
      */
-    private function configureHighlighter()
+    private function configureHighlighter(): void
     {
         $enabled = $this->getConfiguration()->isHighlighterEnabled();
 
@@ -169,7 +168,8 @@ class Website
 
         Service::setRuntimeFlag(RuntimeStatus::USING_HIGHLIGHTER);
 
-        if ($this->getConfiguration()->isHighlighterUsingLineNumbers()) {
+        if ($this->getConfiguration()->isHighlighterUsingLineNumbers())
+        {
             Service::setRuntimeFlag(RuntimeStatus::USING_LINE_NUMBERS);
         }
 
@@ -182,6 +182,7 @@ class Website
                 $this->logger->warning('The following language definition could not be found: {lang}', [
                     'lang' => $path,
                 ]);
+
                 continue;
             }
 

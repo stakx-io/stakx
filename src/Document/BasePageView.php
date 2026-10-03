@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,6 +9,7 @@ namespace allejo\stakx\Document;
 
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
+use Exception;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamWrapper;
 use Symfony\Component\Yaml\Yaml;
@@ -17,18 +18,18 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
 {
     use TemplateEngineDependent;
 
-    const REPEATER_TYPE = 'repeater';
-    const DYNAMIC_TYPE = 'dynamic';
-    const STATIC_TYPE = 'static';
+    public const REPEATER_TYPE = 'repeater';
 
-    protected $type;
+    public const DYNAMIC_TYPE = 'dynamic';
+
+    public const STATIC_TYPE = 'static';
+
+    protected string $type;
 
     /**
      * Returns the type of PageView.
-     *
-     * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return $this->type;
     }
@@ -39,15 +40,16 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
 
     /**
      * Create the appropriate object type when parsing a PageView.
-     *
-     * @return DynamicPageView|StaticPageView|RepeaterPageView
      */
-    public static function create(File $filePath, array $complexVariables = [])
+    /**
+     * @param array<string, mixed> $complexVariables
+     */
+    public static function create(File $filePath, array $complexVariables = []): DynamicPageView|RepeaterPageView|StaticPageView
     {
         $instance = new StaticPageView($filePath);
 
-        if (isset($instance->getRawFrontMatter()['collection']) ||
-            isset($instance->getRawFrontMatter()['dataset'])
+        if (isset($instance->getRawFrontMatter()['collection'])
+            || isset($instance->getRawFrontMatter()['dataset'])
         ) {
             return new DynamicPageView($filePath);
         }
@@ -69,12 +71,10 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
     /**
      * Create a virtual PageView.
      *
-     * @param array  $frontMatter The Front Matter that this virtual PageView will have
-     * @param string $body        The body of the virtual PageView
-     *
-     * @return StaticPageView
+     * @param array<string, mixed> $frontMatter The Front Matter that this virtual PageView will have
+     * @param string               $body        The body of the virtual PageView
      */
-    public static function createVirtual($frontMatter, $body)
+    public static function createVirtual(array $frontMatter, string $body): StaticPageView
     {
         if (vfsStreamWrapper::getRoot() == null)
         {
@@ -97,11 +97,11 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
      *
      * @param string      $redirectFrom     The URL that will be redirecting to the target location
      * @param string      $redirectTo       The URL of the destination
-     * @param string|bool $redirectTemplate The path to the template
+     * @param bool|string $redirectTemplate The path to the template
      *
      * @return StaticPageView A virtual PageView with the redirection template
      */
-    public static function createRedirect($redirectFrom, $redirectTo, $redirectTemplate = false)
+    public static function createRedirect($redirectFrom, $redirectTo, $redirectTemplate = false): StaticPageView
     {
         $frontMatter = [
             'permalink' => $redirectFrom,
@@ -119,7 +119,7 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
                 $contentItemBody = $redirectView->getContents();
             }
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
             trigger_error($e->getMessage(), E_USER_WARNING);
         }
