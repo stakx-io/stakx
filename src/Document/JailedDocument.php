@@ -21,6 +21,8 @@ use Stringable;
  *
  * @implements ArrayAccess<string, mixed>
  * @implements IteratorAggregate<string, mixed>
+ *
+ * @method string|null _getPermalinkWhere(array<string, mixed> $where) Available when jailing a RepeaterPageView
  */
 class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable, Stringable
 {

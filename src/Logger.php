@@ -24,9 +24,10 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class Logger extends AbstractLogger
 {
-    const INFO = 'info';
-    const ERROR = 'error';
+    public const string INFO = 'info';
+    public const string ERROR = 'error';
 
+    /** @var array<string, int> */
     private array $verbosityLevelMap = [
         LogLevel::EMERGENCY => OutputInterface::VERBOSITY_NORMAL,
         LogLevel::ALERT     => OutputInterface::VERBOSITY_NORMAL,
@@ -38,6 +39,7 @@ class Logger extends AbstractLogger
         LogLevel::DEBUG     => OutputInterface::VERBOSITY_DEBUG,
     ];
 
+    /** @var array<string, string> */
     private array $formatLevelMap = [
         LogLevel::EMERGENCY => self::ERROR,
         LogLevel::ALERT     => self::ERROR,
@@ -49,21 +51,14 @@ class Logger extends AbstractLogger
         LogLevel::DEBUG     => self::INFO,
     ];
 
-    /**
-     * ConsoleInterface constructor.
-     *
-     * @param OutputInterface $output
-     */
     public function __construct(private readonly OutputInterface $output)
     {
     }
 
     /**
      * Return the OutputInterface object.
-     *
-     * @return OutputInterface
      */
-    public function getOutputInterface()
+    public function getOutputInterface(): OutputInterface
     {
         return $this->output;
     }
@@ -71,11 +66,11 @@ class Logger extends AbstractLogger
     /**
      * Logs with an arbitrary level.
      *
-     * @param mixed  $level
-     * @param string $message
-     * @param array  $context
+     * @param string               $level
+     * @param string|\Stringable     $message
+     * @param array<string, mixed> $context
      */
-    public function log($level, $message, array $context = []): void
+    public function log(mixed $level, mixed $message, array $context = []): void
     {
         if (!isset($this->verbosityLevelMap[$level]))
         {
@@ -107,7 +102,7 @@ class Logger extends AbstractLogger
     /**
      * Writes a message to the output and adds a newline at the end.
      *
-     * @param string|array $messages The message as an array of lines of a single string
+     * @param string|iterable<string> $messages The message as an array of lines of a single string
      * @param int          $options  A bitmask of options (one of the OUTPUT or VERBOSITY constants), 0 is considered
      *                               the same as self::OUTPUT_NORMAL | self::VERBOSITY_NORMAL
      */
@@ -121,12 +116,9 @@ class Logger extends AbstractLogger
      *
      * @author PHP Framework Interoperability Group
      *
-     * @param string $message
-     * @param array  $context
-     *
-     * @return string
+     * @param array<string, mixed> $context
      */
-    private function interpolate($message, array $context): string
+    private function interpolate(string|\Stringable $message, array $context): string
     {
         // build a replacement array with braces around the context keys
         $replace = [];
@@ -134,11 +126,11 @@ class Logger extends AbstractLogger
         {
             if (!is_array($val) && (!is_object($val) || method_exists($val, '__toString')))
             {
-                $replace[sprintf('{%s}', $key)] = $val;
+                $replace[sprintf('{%s}', $key)] = (string)$val;
             }
         }
 
         // interpolate replacement values into the message and return
-        return strtr($message, $replace);
+        return strtr((string)$message, $replace);
     }
 }

@@ -18,6 +18,8 @@ interface DataTransformerInterface
      * Transform content to an associative array.
      *
      * @param string $content the content to be converted in an array
+     *
+     * @return array<mixed>
      */
     public static function transformData(string $content): array;
 

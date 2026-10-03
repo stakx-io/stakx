@@ -345,9 +345,9 @@ class Configuration
     /**
      * Resolve a single import definition.
      *
-     * @param mixed $importDef     The path for a given import; this will be treated as a relative path to the parent
-     *                             configuration
-     * @param array $configuration The array representation of the current configuration; this will be modified in place
+     * @param mixed                $importDef     The path for a given import; this will be treated as a relative path to the parent
+     *                                            configuration
+     * @param array<string, mixed> $configuration The array representation of the current configuration; this will be modified in place
      */
     private function handleImport(mixed $importDef, array &$configuration): void
     {

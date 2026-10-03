@@ -34,16 +34,14 @@ class RstSyntaxBlock extends Directive
         string $data,
         array $options
     ): void {
-        if ($node === null)
+        // wantCode() guarantees code blocks are given to us as CodeNodes
+        if (!$node instanceof CodeNode)
         {
             return;
         }
 
-        if ($node instanceof CodeNode)
-        {
-            $node->setLanguage(trim($data));
-            $node->setOptions($options);
-        }
+        $node->setLanguage(trim($data));
+        $node->setOptions($options);
 
         if ($variable !== '')
         {
@@ -56,7 +54,7 @@ class RstSyntaxBlock extends Directive
             $document->addNode($node);
         }
 
-        $nodeOutput = $this->highlightCode($node->getLanguage(), $node->getValue());
+        $nodeOutput = $this->highlightCode((string)$node->getLanguage(), $node->getValue());
 
         $node->setRaw(true);
         $node->setValue($nodeOutput);

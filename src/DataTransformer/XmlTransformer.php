@@ -11,6 +11,9 @@ use allejo\stakx\Exception\DependencyMissingException;
 
 class XmlTransformer implements DataTransformerInterface
 {
+    /**
+     * @return array<mixed>
+     */
     public static function transformData(string $content): array
     {
         if (!function_exists('simplexml_load_string'))

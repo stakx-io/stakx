@@ -8,10 +8,8 @@
 namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
-use Iterator;
 use RecursiveDirectoryIterator;
 use RecursiveFilterIterator;
-use RecursiveIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 use Stringable;
@@ -25,9 +23,9 @@ use Stringable;
  *
  * @internal
  *
- * @extends RecursiveFilterIterator<string, File|Folder, RecursiveIterator<string, SplFileInfo>>
+ * @extends RecursiveFilterIterator<string, File|Folder, RecursiveDirectoryIterator>
  */
-class FileExplorer extends RecursiveFilterIterator implements Stringable
+final class FileExplorer extends RecursiveFilterIterator implements Stringable
 {
     /**
      * A bitwise flag to have FileExplorer ignore all files unless its been explicitly included; all other files will be
@@ -81,10 +79,8 @@ class FileExplorer extends RecursiveFilterIterator implements Stringable
      * @param string[] $includes a list of phrases to explicitly include in the search
      * @param string[] $excludes
      * @param null|int $flags    the bitwise sum of the flags applied to this FileExplorer instance
-     *
-     * @param RecursiveIterator<string, SplFileInfo> $iterator
      */
-    public function __construct(RecursiveIterator $iterator, private readonly array $includes = [], array $excludes = [], private readonly ?int $flags = null)
+    public function __construct(RecursiveDirectoryIterator $iterator, private readonly array $includes = [], array $excludes = [], private readonly ?int $flags = null)
     {
         parent::__construct($iterator);
 
@@ -134,12 +130,12 @@ class FileExplorer extends RecursiveFilterIterator implements Stringable
         return new File($path);
     }
 
-    public function getChildren(): static
+    public function getChildren(): self
     {
-        /** @var RecursiveIterator<string, SplFileInfo> $inner */
+        /** @var RecursiveDirectoryIterator $inner */
         $inner = $this->getInnerIterator();
 
-        $explorer = new static(
+        $explorer = new self(
             $inner->getChildren(),
             $this->includes,
             $this->excludes,
@@ -157,7 +153,7 @@ class FileExplorer extends RecursiveFilterIterator implements Stringable
     /**
      * Get an Iterator with all the files (and *only* files) that have met the search requirements.
      *
-     * @return RecursiveIteratorIterator<FileExplorer>
+     * @return RecursiveIteratorIterator<$this>
      */
     public function getFileIterator(): RecursiveIteratorIterator
     {

@@ -14,11 +14,11 @@ use Twig\Source;
 
 class TwigError extends Exception implements TemplateErrorInterface
 {
-    private $content;
+    private string $content = '';
 
-    private $relativeFilePath;
+    private string $relativeFilePath = '';
 
-    private $name;
+    private string $name = '';
 
     public function __construct(private readonly Error $error)
     {
@@ -30,43 +30,43 @@ class TwigError extends Exception implements TemplateErrorInterface
         return $this->error->getTemplateLine();
     }
 
-    public function setTemplateLine($lineNumber): static
+    public function setTemplateLine(int $lineNumber): static
     {
         $this->error->setTemplateLine($lineNumber);
 
         return $this;
     }
 
-    public function getContent()
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    public function setContent($content): static
+    public function setContent(string $content): static
     {
         $this->content = $content;
 
         return $this;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function setName($name): static
+    public function setName(string $name): static
     {
         $this->name = $name;
 
         return $this;
     }
 
-    public function getRelativeFilePath()
+    public function getRelativeFilePath(): string
     {
         return $this->relativeFilePath;
     }
 
-    public function setRelativeFilePath($filePath): static
+    public function setRelativeFilePath(string $filePath): static
     {
         $this->relativeFilePath = $filePath;
 

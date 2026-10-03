@@ -17,9 +17,13 @@ use Twig\TwigFunction;
 
 class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInterface
 {
-    private $site;
+    /** @var array<string, mixed> */
+    private array $site = [];
 
-    public function __invoke(Environment $env, $assetPath, $absolute = false, $params = [])
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function __invoke(Environment $env, mixed $assetPath, bool $absolute = false, array $params = []): string
     {
         if ($this->isExternalUrl($assetPath))
         {
@@ -27,7 +31,7 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         }
 
         $globals = $env->getGlobals();
-        $this->site = $globals['site'];
+        $this->site = $globals['site'] ?? [];
 
         $url = $this->getUrl($absolute);
         $baseURL = $this->getBaseUrl();
@@ -43,7 +47,7 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         ]);
     }
 
-    private function getUrl($absolute): string
+    private function getUrl(bool $absolute): string
     {
         $url = '/';
 
@@ -60,7 +64,7 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         return ltrim($url, '/');
     }
 
-    private function getBaseUrl()
+    private function getBaseUrl(): string
     {
         $base = '';
 
@@ -76,7 +80,10 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         return $base;
     }
 
-    private function guessAssetPath($assetPath, $params)
+    /**
+     * @param array<string, mixed> $params
+     */
+    private function guessAssetPath(mixed $assetPath, array $params): string
     {
         if ($assetPath instanceof JailedDocument && $assetPath->_coreInstanceOf(RepeaterPageView::class))
         {
@@ -92,10 +99,10 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
         }
         if ($assetPath instanceof SplFileInfo)
         {
-            return str_replace(Service::getWorkingDirectory(), '', $assetPath);
+            return str_replace(Service::getWorkingDirectory(), '', $assetPath->getPathname());
         }
 
-        return $assetPath;
+        return (string)$assetPath;
     }
 
     /**
@@ -103,11 +110,9 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
      *
      * If the string contains an `://`, then it's guessed to be an external URL.
      *
-     * @param mixed|string $str
-     *
      * @return bool true if the given string is guessed to be an external URL
      */
-    private function isExternalUrl($str): bool
+    private function isExternalUrl(mixed $str): bool
     {
         if (!is_string($str))
         {
@@ -120,18 +125,10 @@ class BaseUrlFunction extends AbstractTwigExtension implements TwigFunctionInter
     /**
      * @see   https://stackoverflow.com/a/15575293
      */
-    private function buildPermalink(): ?string
+    private function buildPermalink(string ...$paths): string
     {
-        $paths = [];
+        $paths = array_filter($paths, static fn (string $path): bool => $path !== '');
 
-        foreach (func_get_args() as $arg)
-        {
-            if ($arg !== '')
-            {
-                $paths[] = $arg;
-            }
-        }
-
-        return preg_replace('#(?<!:)/+#', '/', implode('/', $paths));
+        return (string)preg_replace('#(?<!:)/+#', '/', implode('/', $paths));
     }
 }

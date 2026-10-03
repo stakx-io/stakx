@@ -8,12 +8,18 @@
 namespace allejo\stakx\Utilities;
 
 use DOMDocument;
+use DOMNode;
+use DOMNodeList;
 use DOMXPath;
+use InvalidArgumentException;
 use LibXMLError;
 
 abstract class HtmlUtils
 {
-    public static function htmlXPath(DOMDocument $DOMDocument, $html, $xpathQuery)
+    /**
+     * @return DOMNodeList<DOMNode>
+     */
+    public static function htmlXPath(DOMDocument $DOMDocument, string $html, string $xpathQuery): DOMNodeList
     {
         $html = self::normalizeHTML($html);
 
@@ -41,12 +47,17 @@ abstract class HtmlUtils
 
         libxml_clear_errors();
 
-        $xpath = new DOMXPath($DOMDocument);
+        $result = (new DOMXPath($DOMDocument))->query($xpathQuery);
 
-        return $xpath->query($xpathQuery);
+        if ($result === false)
+        {
+            throw new InvalidArgumentException(sprintf('Invalid XPath query: %s', $xpathQuery));
+        }
+
+        return $result;
     }
 
-    private static function normalizeHTML($html)
+    private static function normalizeHTML(string $html): string
     {
         if (!str_contains($html, '<body>') || !str_contains($html, '</body>'))
         {

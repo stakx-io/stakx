@@ -7,16 +7,20 @@
 
 namespace allejo\stakx\MarkupEngine;
 
-use __;
 use allejo\stakx\Exception\UnsupportedMarkupException;
 
 class MarkupEngineManager
 {
+    /** @var array<string, MarkupEngineInterface> */
     private array $enginesByTags = [];
 
+    /** @var array<string, MarkupEngineInterface> */
     private array $enginesByExtension = [];
 
-    public function addMarkupEngines(/* iterable */ $markupEngines): void
+    /**
+     * @param iterable<MarkupEngineInterface> $markupEngines
+     */
+    public function addMarkupEngines(iterable $markupEngines): void
     {
         foreach ($markupEngines as $markupEngine)
         {
@@ -26,25 +30,15 @@ class MarkupEngineManager
 
     public function addMarkupEngine(MarkupEngineInterface $markupEngine): void
     {
-        $extensions = $markupEngine->getExtensions();
-        $primaryExt = __::first($extensions);
-
-        foreach ($extensions as $k => $extension)
+        foreach ($markupEngine->getExtensions() as $extension)
         {
-            if ($k === 0)
-            {
-                $this->enginesByExtension[$extension] = $markupEngine;
-            }
-            else
-            {
-                $this->enginesByExtension[$extension] = &$this->enginesByExtension[$primaryExt];
-            }
+            $this->enginesByExtension[$extension] = $markupEngine;
         }
 
-        $this->enginesByTags[$markupEngine->getTemplateTag()] = &$this->enginesByExtension[$primaryExt];
+        $this->enginesByTags[(string)$markupEngine->getTemplateTag()] = $markupEngine;
     }
 
-    public function getEngineByTag($tag)
+    public function getEngineByTag(string $tag): MarkupEngineInterface
     {
         if (isset($this->enginesByTags[$tag]))
         {
@@ -54,7 +48,7 @@ class MarkupEngineManager
         throw new UnsupportedMarkupException($tag, 'There is no support to handle this markup format.');
     }
 
-    public function getEngineByExtension($extension)
+    public function getEngineByExtension(string $extension): MarkupEngineInterface
     {
         if (isset($this->enginesByExtension[$extension]))
         {
@@ -64,11 +58,17 @@ class MarkupEngineManager
         throw new UnsupportedMarkupException($extension, 'There is no support to handle this markup format.');
     }
 
+    /**
+     * @return string[]
+     */
     public function getTemplateTags(): array
     {
         return array_filter(array_keys($this->enginesByTags));
     }
 
+    /**
+     * @return string[]
+     */
     public function getSupportedExtensions(): array
     {
         return array_keys($this->enginesByExtension);

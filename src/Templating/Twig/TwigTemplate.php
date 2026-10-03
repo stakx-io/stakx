@@ -21,18 +21,9 @@ class TwigTemplate implements TemplateInterface
         return $this->template->getTemplateName();
     }
 
-    public function getParentTemplate(): false|TwigTemplate
-    {
-        $parent = $this->template->getParent([]);
-
-        if ($parent === false)
-        {
-            return false;
-        }
-
-        return new TwigTemplate($parent);
-    }
-
+    /**
+     * @param array<string, mixed> $context
+     */
     public function render(array $context = []): string
     {
         return $this->template->render($context);

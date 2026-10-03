@@ -16,6 +16,7 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
+use LogicException;
 use ScssPhp\ScssPhp\Compiler;
 use ScssPhp\ScssPhp\Exception\SassException;
 use ScssPhp\ScssPhp\OutputStyle;
@@ -67,7 +68,7 @@ class SassEngine implements AssetEngineInterface
     }
 
     /**
-     * @param array{pageview: StaticPageView} $options
+     * @param array{pageview?: StaticPageView} $options
      *
      * @throws SassException
      */
@@ -89,11 +90,11 @@ class SassEngine implements AssetEngineInterface
             return $this->compiler->compileString($content)->getCss();
         }
 
-        $pageView = $options['pageview'];
+        $pageView = $options['pageview'] ?? throw new LogicException('A PageView is required to write a source map file.');
 
         // Always put our source map next to the respective CSS file
         $sourceMapTargetPath = $this->getSourceMapTargetFile($pageView);
-        $sourceMapFilename = fs::getFilename($sourceMapTargetPath);
+        $sourceMapFilename = fs::getFileName($sourceMapTargetPath);
 
         $sourceMapOptions = array_merge($sourceMapOptions, [
             'sourceMapFilename' => $sourceMapFilename,
@@ -201,7 +202,7 @@ class SassEngine implements AssetEngineInterface
         if ($themeName = $this->configuration->getTheme())
         {
             $themePath = "../_themes/{$themeName}/_sass";
-            $content = preg_replace("/(@import ['\"])(@theme)(.+)/", "$1{$themePath}$3", $content);
+            $content = preg_replace("/(@import ['\"])(@theme)(.+)/", "$1{$themePath}$3", $content) ?? $content;
         }
     }
 }

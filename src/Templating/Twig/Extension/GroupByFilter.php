@@ -13,12 +13,11 @@ use Twig\TwigFilter;
 class GroupByFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
-     * @param mixed $array
-     * @param mixed $sortKey
+     * @param iterable<mixed> $array
      *
-     * @return array<int|string, non-empty-array>
+     * @return array<int|string, non-empty-array<mixed>>
      */
-    public function __invoke($array, $sortKey): array
+    public function __invoke(iterable $array, string $sortKey): array
     {
         $arr = [];
 

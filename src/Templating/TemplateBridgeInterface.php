@@ -23,9 +23,7 @@ interface TemplateBridgeInterface extends LoggerAwareInterface
     /**
      * Set a profiler for this bridge.
      *
-     * @param null|object $profiler
-     */
-    public function setProfiler($profiler): void;
+    public function setProfiler(?object $profiler): void;
 
     /**
      * Get the output of this profiler that'll be written to the console.
@@ -37,34 +35,34 @@ interface TemplateBridgeInterface extends LoggerAwareInterface
      *
      * @param string $namespace   'collections' or 'data'
      * @param string $bodyContent The body we're looking through to find references
+     *
+     * @return string[]
      */
-    public function getAssortmentDependencies($namespace, $bodyContent): array;
+    public function getAssortmentDependencies(string $namespace, string $bodyContent): array;
 
     /**
      * Get all of the "import", "from", and "include" dependencies from a template body.
      *
      * @param string $bodyContent The body we're looking through to find references
+     *
+     * @return string[]
      */
-    public function getTemplateImportDependencies($bodyContent): array;
+    public function getTemplateImportDependencies(string $bodyContent): array;
 
     /**
      * Set or update a global variable within the template engine.
      *
      * These will be values that are **always** available to all templates that are compiled by stakx.
      *
-     * @param string $key
-     * @param mixed  $value
      */
-    public function setGlobalVariable($key, $value): void;
+    public function setGlobalVariable(string $key, mixed $value): void;
 
     /**
      * Return a template that'll be used to compile templates with data.
      *
-     * @param string $templateContent
-     *
      * @throws TemplateErrorInterface when an error occurs while preparing/compiling a template for use
      */
-    public function createTemplate($templateContent): TemplateInterface;
+    public function createTemplate(string $templateContent): TemplateInterface;
 
     /**
      * Clear the internal cache for template engine.

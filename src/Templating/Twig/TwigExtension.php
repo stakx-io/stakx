@@ -17,18 +17,24 @@ use allejo\stakx\Templating\Twig\MarkupBlock\TokenParser;
 use BadMethodCallException;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 class TwigExtension extends AbstractExtension
 {
+    /** @var TwigFilter[] */
     private array $filters = [];
 
+    /** @var TwigFunction[] */
     private array $functions = [];
 
     public function __construct(private readonly MarkupEngineManager $markupManager)
     {
     }
 
-    public function __call(string $name, array $arguments)
+    /**
+     * @param array<int, mixed> $arguments
+     */
+    public function __call(string $name, array $arguments): string
     {
         $tag = lcfirst(str_replace('parseMarkup', '', $name));
 
@@ -40,14 +46,16 @@ class TwigExtension extends AbstractExtension
         return $this->parseMarkup($arguments[0], $tag);
     }
 
-    public function parseMarkup($content, $tag)
+    public function parseMarkup(string $content, string $tag): string
     {
         return $this->markupManager->getEngineByTag($tag)->parse($content);
     }
 
-    public function addFilters(/* iterable */ $filters): void
+    /**
+     * @param iterable<AbstractTwigExtension&TwigFilterInterface> $filters
+     */
+    public function addFilters(iterable $filters): void
     {
-        /** @var AbstractTwigExtension|TwigFilterInterface $filter */
         foreach ($filters as $filter)
         {
             if (Service::hasRunTimeFlag(RuntimeStatus::IN_SAFE_MODE) && $filter::disableInSafeMode())
@@ -59,9 +67,11 @@ class TwigExtension extends AbstractExtension
         }
     }
 
-    public function addFunctions(/* iterable */ $functions): void
+    /**
+     * @param iterable<AbstractTwigExtension&TwigFunctionInterface> $functions
+     */
+    public function addFunctions(iterable $functions): void
     {
-        /** @var AbstractTwigExtension|TwigFunctionInterface $fxn */
         foreach ($functions as $fxn)
         {
             if (Service::hasRunTimeFlag(RuntimeStatus::IN_SAFE_MODE) && $fxn::disableInSafeMode())
@@ -96,7 +106,7 @@ class TwigExtension extends AbstractExtension
         return $this->functions;
     }
 
-    public function getTokenParsers()
+    public function getTokenParsers(): array
     {
         $tokenParsers = [];
 

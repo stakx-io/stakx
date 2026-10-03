@@ -7,9 +7,8 @@
 
 namespace allejo\stakx\Event;
 
-use allejo\stakx\Document\DynamicPageView;
-use allejo\stakx\Document\RepeaterPageView;
-use allejo\stakx\Document\StaticPageView;
+use allejo\stakx\Document\BasePageView;
+
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -22,11 +21,11 @@ class PageViewAdded extends Event
 {
     public const NAME = 'pageview.item.added';
 
-    public function __construct(private readonly DynamicPageView|RepeaterPageView|StaticPageView $pageView)
+    public function __construct(private readonly BasePageView $pageView)
     {
     }
 
-    public function getPageView(): DynamicPageView|RepeaterPageView|StaticPageView
+    public function getPageView(): BasePageView
     {
         return $this->pageView;
     }

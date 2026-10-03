@@ -17,7 +17,7 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
     /**
      * @param string $html          The HTML we'll be processing
      * @param bool   $beforeHeading Set to true if the anchor should be placed before the heading's content
-     * @param array  $anchorAttrs   Any custom HTML attributes that will be added to the `<a>` tag; you may NOT use
+     * @param array<string, string> $anchorAttrs   Any custom HTML attributes that will be added to the `<a>` tag; you may NOT use
      *                              `href`, `class`, or `title`
      * @param string $anchorBody    The content that will be placed inside the anchor; the `{heading}` placeholder is
      *                              available
@@ -30,8 +30,10 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
      * @param int    $hMax          The maximum header level to build an anchor for; any header greater than this value
      *                              will be ignored
      */
-    public static function filter($html, $beforeHeading = false, array $anchorAttrs = [], $anchorBody = '', $anchorClass = '', $anchorTitle = '', $hMin = 1, $hMax = 6): string
+    public static function filter(?string $html, bool $beforeHeading = false, array $anchorAttrs = [], string $anchorBody = '', string $anchorClass = '', string $anchorTitle = '', int $hMin = 1, int $hMax = 6): string
     {
+        $html ??= '';
+
         if (!function_exists('simplexml_load_string'))
         {
             trigger_error('XML support is not available with the current PHP installation.', E_USER_WARNING);

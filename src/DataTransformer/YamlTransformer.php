@@ -12,6 +12,9 @@ use Symfony\Component\Yaml\Yaml;
 
 class YamlTransformer implements DataTransformerInterface
 {
+    /**
+     * @return array<mixed>
+     */
     public static function transformData(string $content): array
     {
         try

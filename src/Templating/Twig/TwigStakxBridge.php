@@ -9,14 +9,14 @@ namespace allejo\stakx\Templating\Twig;
 
 use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Templating\TemplateBridgeInterface;
-use Psr\Log\LoggerInterface;
+use Psr\Log\LoggerAwareTrait;
 use Twig\Environment;
 use Twig\Error\Error;
 use Twig\Profiler\Profile;
 
 class TwigStakxBridge implements TemplateBridgeInterface
 {
-    private ?LoggerInterface $logger = null;
+    use LoggerAwareTrait;
 
     private ?Profile $profiler = null;
 
@@ -24,22 +24,18 @@ class TwigStakxBridge implements TemplateBridgeInterface
     {
     }
 
-    public function setLogger(LoggerInterface $logger): void
-    {
-        $this->logger = $logger;
-    }
-
-    public function setGlobalVariable($key, $value): void
+    public function setGlobalVariable(string $key, mixed $value): void
     {
         $this->twig->addGlobal($key, $value);
     }
 
     public function clearTemplateCache(): void
     {
-        $this->twig->clearTemplateCache();
+        // Twig 3 has no API to flush its in-memory template cache. In serve mode, TwigFileLoader includes a file's
+        // modification time in its cache key, so modified templates are recompiled without needing this.
     }
 
-    public function createTemplate($templateContent): TwigTemplate
+    public function createTemplate(string $templateContent): TwigTemplate
     {
         try
         {
@@ -53,10 +49,13 @@ class TwigStakxBridge implements TemplateBridgeInterface
         return new TwigTemplate($template);
     }
 
-    public function getAssortmentDependencies($namespace, $bodyContent): array
+    /**
+     * @return string[]
+     */
+    public function getAssortmentDependencies(string $namespace, string $bodyContent): array
     {
         // To see what this regex should match and what shouldn't be see:
-        //     tests/allejo/stakx/Test/FrontMatter/FrontMatterDocumentTest.php
+        //     tests/FrontMatter/FrontMatterDocumentTest.php
 
         $regex = "/{[{%].*?(?:{$namespace})(?:\\.|\\[['\"])?([^_][^\\W]+)?(?:\\.|['\"]\\])?[^_=]*?[%}]}/";
         $results = [];
@@ -67,11 +66,9 @@ class TwigStakxBridge implements TemplateBridgeInterface
     }
 
     /**
-     * @param mixed $bodyContent
-     *
      * @return string[]
      */
-    public function getTemplateImportDependencies($bodyContent): array
+    public function getTemplateImportDependencies(string $bodyContent): array
     {
         $regex = "/{%\\s?(?:import|from|include)\\s?['\"](.+)['\"].+/";
         $results = [];
@@ -91,7 +88,7 @@ class TwigStakxBridge implements TemplateBridgeInterface
         return $this->profiler !== null;
     }
 
-    public function setProfiler($profiler): void
+    public function setProfiler(?object $profiler): void
     {
         $this->profiler = $profiler;
     }
@@ -99,7 +96,7 @@ class TwigStakxBridge implements TemplateBridgeInterface
     public function getProfilerOutput(Compiler $compiler): string
     {
         $dumper = new TwigTextProfiler();
-        $dumper->setTemplateMappings($compiler->getTemplateMappings());
+        $dumper->setTemplateMappings($compiler->getTemplateMappings() ?? []);
 
         return $dumper->dump($this->profiler);
     }

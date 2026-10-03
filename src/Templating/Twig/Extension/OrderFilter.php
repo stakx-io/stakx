@@ -12,7 +12,7 @@ use Twig\TwigFilter;
 
 class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($array, $key, $order = 'ASC', $case_insensitive = false)
+    public function __invoke(mixed $array, string $key, string $order = 'ASC', bool $case_insensitive = false): mixed
     {
         if (!is_array($array))
         {
@@ -25,8 +25,8 @@ class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
 
             if ($case_insensitive)
             {
-                $aValue = strtolower($aValue);
-                $bValue = strtolower($bValue);
+                $aValue = strtolower((string)$aValue);
+                $bValue = strtolower((string)$bValue);
             }
 
             if ($aValue == $bValue)

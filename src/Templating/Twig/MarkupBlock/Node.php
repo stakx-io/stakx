@@ -7,7 +7,10 @@
 
 namespace allejo\stakx\Templating\Twig\MarkupBlock;
 
+use allejo\stakx\Templating\Twig\TwigExtension;
+use Twig\Attribute\YieldReady;
 use Twig\Compiler;
+use Twig\Node\CaptureNode;
 
 /**
  * @author Gunnar Lium <gunnar@aptoma.com>
@@ -15,30 +18,34 @@ use Twig\Compiler;
  *
  * @see https://github.com/aptoma/twig-markdown/blob/master/src/Aptoma/Twig/Node/MarkdownNode.php
  */
+#[YieldReady]
 class Node extends \Twig\Node\Node
 {
-    public function __construct(\Twig\Node\Node $body, int $lineno, $tag)
+    public function __construct(\Twig\Node\Node $body, int $lineno)
     {
-        parent::__construct(['body' => $body], [], $lineno, $tag);
+        $capture = new CaptureNode($body, $lineno);
+        $capture->setAttribute('raw', true);
+
+        parent::__construct(['body' => $capture], [], $lineno);
     }
 
-    /**
-     * Compiles the node to PHP.
-     *
-     * @param Compiler A Twig Compiler instance
-     */
     public function compile(Compiler $compiler): void
     {
         $compiler
             ->addDebugInfo($this)
-            ->write('ob_start();' . PHP_EOL)
+            ->write('$content = ')
             ->subcompile($this->getNode('body'))
-            ->write('$content = ob_get_clean();' . PHP_EOL)
+            ->raw(PHP_EOL)
             ->write('preg_match("/^\s*/", $content, $matches);' . PHP_EOL)
             ->write('$lines = explode("\n", $content);' . PHP_EOL)
             ->write('$content = preg_replace(\'/^\' . $matches[0]. \'/\', "", $lines);' . PHP_EOL)
             ->write('$content = join("\n", $content);' . PHP_EOL)
-            ->write('echo $this->env->getExtension(\'allejo\stakx\Templating\Twig\TwigExtension\')->parseMarkup($content, "' . $this->tag . '");' . PHP_EOL)
+            ->write($compiler->getEnvironment()->useYield() ? 'yield ' : 'echo ')
+            ->raw(sprintf(
+                '$this->env->getExtension(%s)->parseMarkup($content, %s);' . PHP_EOL,
+                var_export(TwigExtension::class, true),
+                var_export((string)$this->getNodeTag(), true)
+            ))
         ;
     }
 }

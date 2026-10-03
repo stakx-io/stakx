@@ -9,25 +9,26 @@ namespace allejo\stakx\Server;
 
 use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\CollectableItem;
+use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
 use allejo\stakx\Document\ReadableDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
-use allejo\stakx\Document\TemplateReadyDocument;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\FrontMatter\ExpandedValue;
 use allejo\stakx\Service;
 use Closure;
 use Psr\Http\Message\ServerRequestInterface;
-use React\Http\Response;
+use React\Http\Message\Response;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 class Controller
 {
-    private static $baseUrl = '';
+    private static string $baseUrl = '';
 
+    /** @var array<string, int> */
     private array $lastModified = [];
 
     /**
@@ -100,11 +101,8 @@ class Controller
      * A normalized URL is one with `baseurl` stripped away from it. This is necessary because all permalinks in stakx
      * are handled without the base so it's necessary to be able to reference correct correct permalinks.
      *
-     * @param string $url
-     *
-     * @return mixed
      */
-    public static function normalizeUrl($url): string
+    public static function normalizeUrl(string $url): string
     {
         return str_replace(self::$baseUrl, '/', $url);
     }
@@ -139,7 +137,7 @@ class Controller
      */
     private function dynamicPageViewAction(DynamicPageView $pageView, Compiler $compiler): Closure
     {
-        return function (ServerRequestInterface $request) use ($pageView, $compiler) {
+        return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
             Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
 
             $compiler->getTemplateBridge()->clearTemplateCache();
@@ -170,7 +168,7 @@ class Controller
      */
     private function repeaterPageViewAction(RepeaterPageView $pageView, Compiler $compiler): Closure
     {
-        return function (ServerRequestInterface $request) use ($pageView, $compiler) {
+        return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
             Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
 
             $compiler->getTemplateBridge()->clearTemplateCache();
@@ -193,17 +191,15 @@ class Controller
 
     /**
      * Return the appropriate action based on a PageView's type.
-     *
-     * @param BasePageView|DynamicPageView|RepeaterPageView|StaticPageView $pageView
      */
     private function createAction(BasePageView $pageView, Compiler $compiler): Closure
     {
-        return match ($pageView->getType())
+        return match (true)
         {
-            BasePageView::STATIC_TYPE => $this->staticPageViewAction($pageView, $compiler),
-            BasePageView::DYNAMIC_TYPE => $this->dynamicPageViewAction($pageView, $compiler),
-            BasePageView::REPEATER_TYPE => $this->repeaterPageViewAction($pageView, $compiler),
-            default => function (): Response {
+            $pageView instanceof StaticPageView => $this->staticPageViewAction($pageView, $compiler),
+            $pageView instanceof DynamicPageView => $this->dynamicPageViewAction($pageView, $compiler),
+            $pageView instanceof RepeaterPageView => $this->repeaterPageViewAction($pageView, $compiler),
+            default => static function (): Response {
                 $errMsg = 'This URL type has not yet been implemented.';
 
                 return new Response(501, ['Content-Type' => 'text/plain'], $errMsg);
@@ -216,9 +212,9 @@ class Controller
      *
      * @param string $to The destination URL
      */
-    private function createRedirectAction($to): Closure
+    private function createRedirectAction(string $to): Closure
     {
-        return fn () => new Response(302, [
+        return static fn (): Response => new Response(302, [
             'Location' => $to,
         ]);
     }
@@ -244,10 +240,8 @@ class Controller
 
     /**
      * Find a ContentItem from a Dynamic PageView or null if it doesn't exist.
-     *
-     * @param mixed $permalink
      */
-    private static function getContentItem(DynamicPageView $pageView, $permalink): CollectableItem|ReadableDocument|TemplateReadyDocument|null
+    private static function getContentItem(DynamicPageView $pageView, string $permalink): ContentItem|DataItem|null
     {
         $permalink = self::normalizeUrl($permalink);
 
@@ -264,10 +258,8 @@ class Controller
 
     /**
      * Find the ExpandedValue from a Repeater PageView or null if it doesn't exist.
-     *
-     * @param mixed $permalink
      */
-    private static function getExpandedValue(RepeaterPageView $pageView, $permalink): ?ExpandedValue
+    private static function getExpandedValue(RepeaterPageView $pageView, string $permalink): ?ExpandedValue
     {
         $url = self::normalizeUrl($permalink);
         $repeaterPermalinks = $pageView->getRepeaterPermalinks();

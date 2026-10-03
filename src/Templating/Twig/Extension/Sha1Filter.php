@@ -11,9 +11,9 @@ use Twig\TwigFilter;
 
 class Sha1Filter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($str): string
+    public function __invoke(?string $str): string
     {
-        return sha1($str);
+        return sha1($str ?? '');
     }
 
     public static function get(): TwigFilter

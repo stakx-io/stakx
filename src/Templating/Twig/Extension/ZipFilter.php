@@ -12,12 +12,12 @@ use Twig\TwigFilter;
 class ZipFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
-     * @param mixed $glue
-     * @param mixed $strict
+     * @param array<int, mixed> $array1
+     * @param array<int, mixed> $array2
      *
-     * @return mixed[]
+     * @return array<int, mixed>
      */
-    public function __invoke(array $array1, array $array2, $glue = '', $strict = false): array
+    public function __invoke(array $array1, array $array2, string $glue = '', bool $strict = false): array
     {
         $result = [];
         $arr1_length = count($array1);
@@ -69,7 +69,10 @@ class ZipFilter extends AbstractTwigExtension implements TwigFilterInterface
         return new TwigFilter('zip', new self());
     }
 
-    private static function safe_get(array &$array, int $key, $default = '')
+    /**
+     * @param array<int, mixed> $array
+     */
+    private static function safe_get(array &$array, int $key, string $default = ''): string
     {
         return isset($array[$key]) ? (string)$array[$key] : $default;
     }

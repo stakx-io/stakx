@@ -9,6 +9,9 @@ namespace allejo\stakx\DataTransformer;
 
 class JsonTransformer implements DataTransformerInterface
 {
+    /**
+     * @return array<mixed>
+     */
     public static function transformData(string $content): array
     {
         $data = json_decode($content, true);

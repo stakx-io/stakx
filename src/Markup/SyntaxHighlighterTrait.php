@@ -27,11 +27,8 @@ trait SyntaxHighlighterTrait
 
     /**
      * @since 0.2.1
-     *
-     * @param string $infoString
-     * @param string $rawCode
      */
-    protected function highlightCode($infoString, $rawCode): string
+    protected function highlightCode(string $infoString, string $rawCode): string
     {
         $langDef = $this->parseInfoString($infoString);
 
@@ -76,9 +73,9 @@ trait SyntaxHighlighterTrait
     /**
      * @since 0.2.1
      *
-     * @param string $infoString
+     * @return array{language: string, selectedLines: array<int, true>}
      */
-    private function parseInfoString($infoString): array
+    private function parseInfoString(string $infoString): array
     {
         $infoString = str_replace('language-', '', $infoString);
         $definition = [

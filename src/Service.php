@@ -9,33 +9,34 @@ namespace allejo\stakx;
 
 abstract class Service
 {
-    protected static $workingDirectory;
+    protected static ?string $workingDirectory = null;
 
-    protected static $runTimeStatus;
+    protected static int $runTimeStatus = 0;
 
-    protected static $options;
+    /** @var array<string, mixed> */
+    protected static array $options = [];
 
-    public static function setOption($key, $value): void
+    public static function setOption(string $key, mixed $value): void
     {
         self::$options[$key] = $value;
     }
 
-    public static function getOption($key)
+    public static function getOption(string $key): mixed
     {
         return self::$options[$key] ?? null;
     }
 
-    public static function hasRunTimeFlag($status)
+    public static function hasRunTimeFlag(int $status): bool
     {
-        return self::$runTimeStatus & $status;
+        return (self::$runTimeStatus & $status) !== 0;
     }
 
-    public static function setRuntimeFlag($status): void
+    public static function setRuntimeFlag(int $status): void
     {
         self::$runTimeStatus |= $status;
     }
 
-    public static function removeRuntimeFlag($status): void
+    public static function removeRuntimeFlag(int $status): void
     {
         self::$runTimeStatus &= ~$status;
     }
@@ -45,17 +46,17 @@ abstract class Service
         self::$runTimeStatus = 0;
     }
 
-    public static function getWorkingDirectory()
+    public static function getWorkingDirectory(): string
     {
         if (!self::$workingDirectory)
         {
-            return getcwd();
+            return (string)getcwd();
         }
 
         return self::$workingDirectory;
     }
 
-    public static function setWorkingDirectory($directory): void
+    public static function setWorkingDirectory(?string $directory): void
     {
         self::$workingDirectory = $directory;
     }

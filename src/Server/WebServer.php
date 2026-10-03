@@ -13,8 +13,8 @@ use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\Service;
 use Exception;
 use Psr\Http\Message\ServerRequestInterface;
-use React\Http\Response;
-use React\Http\Server;
+use React\Http\HttpServer;
+use React\Http\Message\Response;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
@@ -27,10 +27,8 @@ class WebServer
      *
      * This is just a utility function available.
      *
-     * @param string $content
-     * @param mixed  $mimeType
      */
-    public static function return200($content, $mimeType = 'text/html'): Response
+    public static function return200(string $content, string $mimeType = 'text/html'): Response
     {
         return new Response(200, ['Content-Type' => $mimeType], $content);
     }
@@ -48,11 +46,11 @@ class WebServer
     /**
      * Factory method for creating a React Server instance.
      */
-    public static function create(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager): Server
+    public static function create(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager): HttpServer
     {
         $routes = Controller::create($routeMapper, $compiler);
 
-        return new Server(function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager) {
+        return new HttpServer(function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager): Response {
             $httpMethod = $request->getMethod();
             $urlPath = Controller::normalizeUrl($request->getUri()->getPath());
 
@@ -107,10 +105,8 @@ class WebServer
 
     /**
      * Search for a static asset for our DevServer to load.
-     *
-     * @param string $url
      */
-    private static function searchAsset($url, bool $continueNesting = true): ?Response
+    private static function searchAsset(string $url, bool $continueNesting = true): ?Response
     {
         try
         {
@@ -136,10 +132,8 @@ class WebServer
 
     /**
      * Given a URL, normalize it to how we maintain permalinks internally (without the preceding slash).
-     *
-     * @param string $url
      */
-    private static function normalizePath($url): string
+    private static function normalizePath(string $url): string
     {
         return str_starts_with($url, '/') ? substr($url, 1) : $url;
     }

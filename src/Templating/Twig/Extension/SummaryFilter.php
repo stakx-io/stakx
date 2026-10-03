@@ -13,8 +13,10 @@ use Twig\TwigFilter;
 
 class SummaryFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($value, $paragraphCount = 1)
+    public function __invoke(?string $value, int $paragraphCount = 1): string
     {
+        $value ??= '';
+
         if (!extension_loaded('dom'))
         {
             @trigger_error('The DOM Extension is not loaded and is necessary for the "summary" Twig filter.', E_USER_WARNING);

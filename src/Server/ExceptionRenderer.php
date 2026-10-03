@@ -10,13 +10,15 @@ namespace allejo\stakx\Server;
 use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Templating\TemplateErrorInterface;
-use Exception;
+use Throwable;
 
 class ExceptionRenderer
 {
-    public static function render(Exception $exception, Compiler $compiler)
+    public static function render(Throwable $exception, Compiler $compiler): string
     {
-        $source = fs::getInternalResource('error.html.twig');
+        $message = [];
+
+        $source = (string)fs::getInternalResource('error.html.twig');
         $template = $compiler->getTemplateBridge()->createTemplate($source);
 
         if ($exception instanceof TemplateErrorInterface)

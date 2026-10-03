@@ -34,14 +34,16 @@ use Twig\TwigFilter;
 class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
     /**
-     * @param array|ArrayAccess[] $array      The elements to filter through
+     * @param iterable<mixed>     $array      The elements to filter through
      * @param string              $key        The key value in an associative array or FrontMatter
      * @param string              $comparison The actual comparison symbols being used
      * @param mixed               $value      The value we're searching for
      *
+     * @return array<mixed>
+     *
      * @throws SyntaxError
      */
-    public function __invoke($array, $key, $comparison, $value): array
+    public function __invoke(iterable $array, string $key, string $comparison, mixed $value): array
     {
         $results = [];
 
@@ -67,11 +69,11 @@ class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
      * @param ArrayAccess|mixed $item       The elements to filter through
      * @param string            $key        The key value in an associative array or FrontMatter
      * @param string            $comparison The actual comparison symbol being used
-     * @param string            $value      The value we're searching for
+     * @param mixed             $value      The value we're searching for
      *
      * @throws SyntaxError
      */
-    private function compare($item, $key, $comparison, $value): bool
+    private function compare(mixed $item, string $key, string $comparison, mixed $value): bool
     {
         if ($this->compareNullValues($item, $key, $comparison, $value))
         {
@@ -96,7 +98,7 @@ class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
      * @param string            $operator The actual comparison symbol being used
      * @param mixed             $value    The value we're searching for
      */
-    private function compareNullValues($item, $key, $operator, $value): bool
+    private function compareNullValues(mixed $item, string $key, string $operator, mixed $value): bool
     {
         if ($operator != '==' && $operator != '!=')
         {
@@ -119,13 +121,9 @@ class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
     }
 
     /**
-     * @param mixed  $lhs
-     * @param string $comparison
-     * @param mixed  $rhs
-     *
      * @throws SyntaxError
      */
-    private function comparisonSymbol($lhs, $comparison, $rhs): bool
+    private function comparisonSymbol(mixed $lhs, string $comparison, mixed $rhs): bool
     {
         return match ($comparison)
         {
@@ -142,27 +140,29 @@ class WhereFilter extends AbstractTwigExtension implements TwigFilterInterface
         };
     }
 
-    private function contains($haystack, $needle): bool
+    private function contains(mixed $haystack, mixed $needle): bool
     {
         return
             (is_array($haystack) && in_array($needle, $haystack))
-            || (is_string($haystack) && str_contains($haystack, $needle));
+            || (is_string($haystack) && str_contains($haystack, (string)$needle));
     }
 
-    private function containsCaseInsensitive($haystack, $needle): bool
+    private function containsCaseInsensitive(mixed $haystack, mixed $needle): bool
     {
+        $needle = strtolower((string)$needle);
+
         if (is_array($haystack))
         {
-            $downCase = array_combine(array_map(strtolower(...), $haystack), $haystack);
+            $downCase = array_map(static fn (mixed $value): string => strtolower((string)$value), $haystack);
 
-            return isset($downCase[strtolower($needle)]);
+            return in_array($needle, $downCase, true);
         }
 
-        return is_string($haystack) && str_contains(strtolower($haystack), strtolower($needle));
+        return is_string($haystack) && str_contains(strtolower($haystack), $needle);
     }
 
-    private function regexMatches($haystack, $regex): bool
+    private function regexMatches(mixed $haystack, mixed $regex): bool
     {
-        return preg_match($regex, $haystack) === 1;
+        return preg_match((string)$regex, (string)$haystack) === 1;
     }
 }

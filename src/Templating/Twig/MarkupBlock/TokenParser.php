@@ -18,11 +18,11 @@ use Twig\TokenParser\AbstractTokenParser;
  */
 class TokenParser extends AbstractTokenParser
 {
-    public function __construct(private $tagName)
+    public function __construct(private readonly string $tagName)
     {
     }
 
-    public function parse(Token $token)
+    public function parse(Token $token): Node
     {
         $lineNumber = $token->getLine();
 
@@ -30,7 +30,7 @@ class TokenParser extends AbstractTokenParser
         $body = $this->parser->subparse($this->decideEndTag(...), true);
         $this->parser->getStream()->expect(Token::BLOCK_END_TYPE);
 
-        return new Node($body, $lineNumber, $this->getTag());
+        return new Node($body, $lineNumber);
     }
 
     /**
@@ -41,7 +41,7 @@ class TokenParser extends AbstractTokenParser
         return $token->test('end' . $this->getTag());
     }
 
-    public function getTag()
+    public function getTag(): string
     {
         return $this->tagName;
     }

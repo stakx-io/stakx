@@ -16,8 +16,8 @@ use allejo\stakx\Server\WebServer;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\StrUtils;
 use Exception;
-use React\EventLoop\Factory;
-use React\Socket\Server;
+use React\EventLoop\Loop;
+use React\Socket\SocketServer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -58,18 +58,14 @@ class ServeCommand extends BuildCommand
             $router = $this->getContainer()->get(RouteMapper::class);
             $router->setBaseUrl($website->getConfiguration()->getBaseUrl());
 
-            $loop = Factory::create();
-            $socket = new Server(
-                $input->getOption('bind') . ':' . $input->getOption('port'),
-                $loop
-            );
+            $socket = new SocketServer($input->getOption('bind') . ':' . $input->getOption('port'));
 
             $server = WebServer::create($router, $website->getCompiler(), $assetManager);
             $server->listen($socket);
 
             $output->writeln('Listening on ' . str_replace('tcp:', 'http:', $socket->getAddress()));
 
-            $loop->run();
+            Loop::run();
         }
         catch (FileAwareException $e)
         {

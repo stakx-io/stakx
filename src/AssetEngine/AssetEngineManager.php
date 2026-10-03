@@ -20,6 +20,9 @@ class AssetEngineManager
     /** @var AssetEngineInterface[] All registered engines */
     private array $engines = [];
 
+    /**
+     * @param iterable<AssetEngineInterface> $assetEngines
+     */
     public function addAssetEngines(iterable $assetEngines): void
     {
         foreach ($assetEngines as $assetEngine)
@@ -50,7 +53,7 @@ class AssetEngineManager
         return $this->engines;
     }
 
-    public function getEngineByExtension($extension)
+    public function getEngineByExtension(string $extension): AssetEngineInterface
     {
         if (isset($this->enginesByExtension[$extension]))
         {
@@ -61,7 +64,7 @@ class AssetEngineManager
     }
 
     /**
-     * @return AssetEngineInterface[]
+     * @return array<string, AssetEngineInterface>
      */
     public function getFoldersToWatch(): array
     {

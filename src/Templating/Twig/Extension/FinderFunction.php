@@ -15,7 +15,7 @@ class FinderFunction extends AbstractFilesystemTwigExtension implements TwigFunc
 {
     public function __invoke(string $folderLocation): Finder
     {
-        parent::__invoke($folderLocation);
+        $this->resolvePath($folderLocation);
 
         $finder = new Finder();
         $finder->in(fs::absolutePath($folderLocation));

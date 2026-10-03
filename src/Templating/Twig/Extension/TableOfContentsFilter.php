@@ -22,10 +22,8 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
      * @param int         $hMax  The heading maximum that'll be included
      *
      * @see https://git.io/vdnEM Modified from @mattfarina's implementation
-     *
-     * @return string
      */
-    public function __invoke($html, $id = null, $class = null, $hMin = 1, $hMax = 6): array|string
+    public function __invoke(?string $html, ?string $id = null, ?string $class = null, int $hMin = 1, int $hMax = 6): string
     {
         if (!function_exists('simplexml_load_string'))
         {
@@ -34,6 +32,7 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
             return '';
         }
 
+        $html ??= '';
         $dom = new DOMDocument();
         $headings = HtmlUtils::htmlXPath($dom, $html, '//h1|//h2|//h3|//h4|//h5|//h6');
 

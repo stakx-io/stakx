@@ -10,6 +10,7 @@ namespace allejo\stakx\Console;
 use allejo\stakx\Console\Command\BuildCommand;
 use allejo\stakx\Console\Command\ServeCommand;
 use Exception;
+use LogicException;
 use ProjectServiceContainer;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -119,6 +120,8 @@ class Application extends BaseApplication
     /**
      * Load the cached application container or build a new one.
      *
+     * @param array{parameters: array<string, mixed>} $containerOptions
+     *
      * @throws Exception
      */
     private function loadContainer(array $containerOptions): void
@@ -127,8 +130,15 @@ class Application extends BaseApplication
 
         require $builder->build();
 
-        // The `ProjectServiceContainer` class is generated at compile time by
-        // Symfony's Dependency Injection component.
-        $this->container = new ProjectServiceContainer();
+        // This class is generated at compile time by Symfony's Dependency Injection component.
+        $containerClass = $builder->getContainerClass();
+        $container = new $containerClass();
+
+        if (!$container instanceof Container)
+        {
+            throw new LogicException(sprintf('The compiled container "%s" is not a valid container.', $containerClass));
+        }
+
+        $this->container = $container;
     }
 }

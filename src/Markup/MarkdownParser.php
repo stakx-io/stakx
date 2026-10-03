@@ -27,7 +27,12 @@ class MarkdownParser extends ParsedownExtra
         $this->highlighter = new Highlighter();
     }
 
-    protected function blockHeader($Line)
+    /**
+     * @param array<string, mixed> $Line
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function blockHeader(mixed $Line): ?array
     {
         $Block = parent::blockHeader($Line);
 
@@ -39,7 +44,13 @@ class MarkdownParser extends ParsedownExtra
         return $Block;
     }
 
-    protected function blockSetextHeader($Line, ?array $Block = null)
+    /**
+     * @param array<string, mixed>      $Line
+     * @param array<string, mixed>|null $Block
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function blockSetextHeader(mixed $Line, ?array $Block = null): ?array
     {
         $Block = parent::blockSetextHeader($Line, $Block);
 
@@ -51,7 +62,12 @@ class MarkdownParser extends ParsedownExtra
         return $Block;
     }
 
-    protected function blockFencedCodeComplete($block)
+    /**
+     * @param array<string, mixed> $block
+     *
+     * @return array<string, mixed>
+     */
+    protected function blockFencedCodeComplete(mixed $block): array
     {
         // The class has a `language-` prefix, remove this to get the language
         $code = $block['element']['element'] ?? [];
@@ -69,7 +85,12 @@ class MarkdownParser extends ParsedownExtra
         return parent::blockFencedCodeComplete($block);
     }
 
-    protected function inlineImage($Excerpt)
+    /**
+     * @param array<string, mixed> $Excerpt
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function inlineImage(mixed $Excerpt): ?array
     {
         $imageBlock = parent::inlineImage($Excerpt);
 
@@ -83,6 +104,9 @@ class MarkdownParser extends ParsedownExtra
         return $imageBlock;
     }
 
+    /**
+     * @param array<string, mixed> $Block
+     */
     private function slugifyHeader(array $Block): string
     {
         return __::slug($Block['element']['handler']['argument']);

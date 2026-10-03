@@ -9,6 +9,9 @@ namespace allejo\stakx\DataTransformer;
 
 class CsvTransformer implements DataTransformerInterface
 {
+    /**
+     * @return array<mixed>
+     */
     public static function transformData(string $content): array
     {
         $rows = array_map(static fn (string $row): array => str_getcsv($row, escape: '\\'), explode("\n", trim($content)));

@@ -12,7 +12,12 @@ use Twig\TwigFilter;
 
 class SelectFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($array, $key, $flatten = true, $distinct = true, $ignore_null = true)
+    /**
+     * @param iterable<mixed> $array
+     *
+     * @return array<mixed>
+     */
+    public function __invoke(iterable $array, string $key, bool $flatten = true, bool $distinct = true, bool $ignore_null = true): array
     {
         $results = [];
 

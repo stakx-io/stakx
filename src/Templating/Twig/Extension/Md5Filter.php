@@ -11,9 +11,9 @@ use Twig\TwigFilter;
 
 class Md5Filter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($str): string
+    public function __invoke(?string $str): string
     {
-        return md5($str);
+        return md5($str ?? '');
     }
 
     public static function get(): TwigFilter

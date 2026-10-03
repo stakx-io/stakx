@@ -20,8 +20,10 @@ use Twig\TwigFilter;
  */
 class WordWrapFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(Environment $env, $value, $length = 80, $separator = "\n", $preserve = false): string
+    public function __invoke(Environment $env, ?string $value, int $length = 80, string $separator = "\n", bool $preserve = false): string
     {
+        $value ??= '';
+
         $sentences = [];
 
         $previous = mb_regex_encoding();

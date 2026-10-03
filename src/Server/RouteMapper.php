@@ -7,38 +7,27 @@
 
 namespace allejo\stakx\Server;
 
-use __\__;
 use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\DynamicPageView;
-use allejo\stakx\Document\RepeaterPageView;
-use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 
 class RouteMapper
 {
-    /** @var string[] */
+    /** @var array<string, string> */
     private array $redirects = [];
 
-    private string $baseUrl;
+    private string $baseUrl = '';
 
-    /** @var BasePageView[] */
+    /** @var array<string, BasePageView> */
     private array $mapping = [];
 
-    public function __construct()
-    {
-        $this->redirects = [];
-        $this->mapping = [];
-        $this->baseUrl = '';
-    }
-
-    public function getBaseUrl()
+    public function getBaseUrl(): string
     {
         return $this->baseUrl;
     }
 
-    public function setBaseUrl($baseUrl): void
+    public function setBaseUrl(?string $baseUrl): void
     {
-        $this->baseUrl = $baseUrl;
+        $this->baseUrl = $baseUrl ?? '';
     }
 
     /**
@@ -60,7 +49,7 @@ class RouteMapper
 
             case BasePageView::DYNAMIC_TYPE:
                 $rawFM = $pageView->getRawFrontMatter();
-                $permalinkFM = \__::get($rawFM, 'permalink');
+                $permalinkFM = $rawFM['permalink'] ?? null;
 
                 $permalink = is_array($permalinkFM) ? $permalinkFM[0] : $permalinkFM;
                 $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink);
@@ -71,7 +60,7 @@ class RouteMapper
 
             case BasePageView::REPEATER_TYPE:
                 $rawFM = $pageView->getRawFrontMatter();
-                $permalinkFM = \__::get($rawFM, 'permalink');
+                $permalinkFM = $rawFM['permalink'] ?? null;
 
                 $permalink = is_array($permalinkFM) ? $permalinkFM[0] : $permalinkFM;
                 $permalink = preg_replace(FrontMatterParser::VARIABLE_DEF, '{$1}', $permalink);
@@ -88,12 +77,10 @@ class RouteMapper
 
     /**
      * Get the PageView used for a specified route.
-     *
-     * @param string $route
      */
-    public function getRoute($route): DynamicPageView|RepeaterPageView|StaticPageView|null
+    public function getRoute(string $route): ?BasePageView
     {
-        return __::get($this->mapping, $route);
+        return $this->mapping[$route] ?? null;
     }
 
     /**
@@ -106,21 +93,30 @@ class RouteMapper
         return array_keys($this->mapping);
     }
 
-    public function &getRouteMapping()
+    /**
+     * @return array<string, BasePageView>
+     */
+    public function &getRouteMapping(): array
     {
         ksort($this->mapping);
 
         return $this->mapping;
     }
 
-    public function &getRedirectMapping()
+    /**
+     * @return array<string, string>
+     */
+    public function &getRedirectMapping(): array
     {
         ksort($this->redirects);
 
         return $this->redirects;
     }
 
-    public static function extractUrlParameters($permalink)
+    /**
+     * @return string[]
+     */
+    public static function extractUrlParameters(string $permalink): array
     {
         $matches = [];
 

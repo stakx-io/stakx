@@ -33,6 +33,8 @@ interface AssetEngineInterface
 
     /**
      * The default configuration for this engine.
+     *
+     * @return array<string, mixed>
      */
     public function getDefaultConfiguration(): array;
 
@@ -56,6 +58,8 @@ interface AssetEngineInterface
 
     /**
      * @since 0.2.0
+     *
+     * @param array<string, mixed> $options
      */
     public function parse(string $content, array $options = []): string;
 
@@ -66,6 +70,8 @@ interface AssetEngineInterface
      * from the site configuration file.
      *
      * @since 0.2.0
+     *
+     * @param array<string, mixed> $options
      */
     public function setOptions(array $options): void;
 

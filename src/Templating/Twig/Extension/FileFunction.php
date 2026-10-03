@@ -13,9 +13,7 @@ class FileFunction extends AbstractFilesystemTwigExtension implements TwigFuncti
 {
     public function __invoke(string $filePath): false|string
     {
-        parent::__invoke($filePath);
-
-        return file_get_contents($this->path);
+        return file_get_contents($this->resolvePath($filePath));
     }
 
     public static function get(): TwigFunction

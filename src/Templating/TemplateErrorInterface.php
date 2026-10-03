@@ -16,31 +16,19 @@ interface TemplateErrorInterface extends Throwable
 {
     public function getTemplateLine(): int;
 
-    /**
-     * @param int $lineNumber
-     */
-    public function setTemplateLine($lineNumber): self;
+    public function setTemplateLine(int $lineNumber): static;
 
     public function getContent(): string;
 
-    /**
-     * @param string $content
-     */
-    public function setContent($content): self;
+    public function setContent(string $content): static;
 
     public function getName(): string;
 
-    /**
-     * @param string $name
-     */
-    public function setName($name): self;
+    public function setName(string $name): static;
 
     public function getRelativeFilePath(): string;
 
-    /**
-     * @param string $filePath
-     */
-    public function setRelativeFilePath($filePath): self;
+    public function setRelativeFilePath(string $filePath): static;
 
     public function buildException(): void;
 }

@@ -18,14 +18,9 @@ interface TemplateInterface
     public function getTemplateName(): string;
 
     /**
-     * Get the parent template this template is extending.
-     *
-     * @return false|self returns false when template is not extending anything
-     */
-    public function getParentTemplate(): bool|TemplateInterface;
-
-    /**
      * Render the template with the given context.
+     *
+     * @param array<string, mixed> $context
      */
     public function render(array $context = []): string;
 }

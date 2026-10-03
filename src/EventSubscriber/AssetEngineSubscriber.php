@@ -27,6 +27,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class AssetEngineSubscriber implements EventSubscriberInterface
 {
+    /** @var array<string, array{engine: AssetEngineInterface}> */
     private array $assetPageViews = [];
 
     public function __construct(

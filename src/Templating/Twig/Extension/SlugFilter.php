@@ -12,9 +12,9 @@ use Twig\TwigFilter;
 
 class SlugFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($str)
+    public function __invoke(?string $str): string
     {
-        return __::slug($str);
+        return __::slug($str ?? '');
     }
 
     public static function get(): TwigFilter
