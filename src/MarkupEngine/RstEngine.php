@@ -134,7 +134,7 @@ class RstEngine implements MarkupEngineInterface
             }
         }, PassConfig::TYPE_BEFORE_REMOVING);
 
-        $container->compile();
+        $container->compile(true);
 
         return self::$guides = $container;
     }
