@@ -7,6 +7,7 @@
 
 namespace allejo\stakx\Templating\Twig;
 
+use Override;
 use Twig\Profiler\Dumper\BaseDumper;
 use Twig\Profiler\Profile;
 
@@ -26,6 +27,7 @@ class TwigTextProfiler extends BaseDumper
     /**
      * @param string $prefix
      */
+    #[Override]
     protected function formatTemplate(Profile $profile, mixed $prefix): string
     {
         return sprintf('%s└ %s', $prefix, $this->getMappedTemplateName($profile));
@@ -34,6 +36,7 @@ class TwigTextProfiler extends BaseDumper
     /**
      * @param string $prefix
      */
+    #[Override]
     protected function formatNonTemplate(Profile $profile, mixed $prefix): string
     {
         return sprintf('%s└ %s::%s(%s)', $prefix, $this->getMappedTemplateName($profile), $profile->getType(), $profile->getName());
@@ -42,6 +45,7 @@ class TwigTextProfiler extends BaseDumper
     /**
      * @param float $percent
      */
+    #[Override]
     protected function formatTime(Profile $profile, mixed $percent): string
     {
         return sprintf('%.2fms/%.0f%%', $profile->getDuration() * 1000, $percent);

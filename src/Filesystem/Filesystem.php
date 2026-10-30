@@ -8,6 +8,7 @@
 namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Service;
+use Override;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Filesystem\Exception\IOException;
 
@@ -51,6 +52,7 @@ class Filesystem extends \Symfony\Component\Filesystem\Filesystem
      * @throws FileNotFoundException When originFile doesn't exist
      * @throws IOException           When copy fails
      */
+    #[Override]
     public function copy(string $originFile, string $targetFile, bool $overwriteNewerFiles = false): void
     {
         if ($this->isDir($originFile))

@@ -17,6 +17,7 @@ use allejo\stakx\Exception\CollectionNotFoundException;
 use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\Stub;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -216,6 +217,7 @@ class PageManagerTest extends PHPUnit_Stakx_TestCase
         $this->assertCount(0, $pageManager->getPageViewsFlattened());
     }
 
+    #[Override]
     protected function getMockConfiguration(): Configuration|Stub
     {
         $mock = parent::getMockConfiguration();

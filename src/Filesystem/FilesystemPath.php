@@ -9,6 +9,7 @@ namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use InvalidArgumentException;
+use Override;
 use Stringable;
 
 /**
@@ -39,6 +40,7 @@ final class FilesystemPath implements Stringable
         $this->absolutePath = (fs::isAbsolutePath($filePath)) ? $filePath : fs::absolutePath($filePath);
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->getAbsolutePath();

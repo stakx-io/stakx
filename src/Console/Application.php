@@ -11,6 +11,7 @@ use allejo\stakx\Console\Command\BuildCommand;
 use allejo\stakx\Console\Command\ServeCommand;
 use Exception;
 use LogicException;
+use Override;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -28,6 +29,7 @@ class Application extends BaseApplication
 
     private Container $container;
 
+    #[Override]
     public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
         $input ??= new ArgvInput();
@@ -97,6 +99,7 @@ class Application extends BaseApplication
         return $this->container;
     }
 
+    #[Override]
     protected function getDefaultCommands(): array
     {
         $commands = parent::getDefaultCommands();

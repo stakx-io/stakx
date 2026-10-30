@@ -14,6 +14,7 @@ use allejo\stakx\Filesystem\Folder;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Service;
 use Exception;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -106,6 +107,7 @@ class AssetManager extends TrackingManager
     /**
      * @param array<string, mixed> $options
      */
+    #[Override]
     protected function handleTrackableItem(File $file, array $options = []): ?File
     {
         if (!$file->exists())

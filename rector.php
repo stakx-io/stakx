@@ -1,6 +1,7 @@
 <?php
 
 use Rector\Config\RectorConfig;
+use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
 
 return RectorConfig::configure()
@@ -17,4 +18,7 @@ return RectorConfig::configure()
     ->withPreparedSets(typeDeclarations: true)
     ->withComposerBased(phpunit: true, symfony: true, twig: true)
     ->withAttributesSets(phpunit: true)
+    ->withConfiguredRule(AddOverrideAttributeToOverriddenMethodsRector::class, [
+        AddOverrideAttributeToOverriddenMethodsRector::ALLOW_OVERRIDE_EMPTY_METHOD => true,
+    ])
 ;

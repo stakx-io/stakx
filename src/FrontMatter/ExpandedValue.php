@@ -7,6 +7,7 @@
 
 namespace allejo\stakx\FrontMatter;
 
+use Override;
 use Stringable;
 
 /**
@@ -34,6 +35,7 @@ class ExpandedValue implements Stringable
     {
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->getEvaluated();

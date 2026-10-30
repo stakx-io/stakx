@@ -9,6 +9,7 @@ namespace allejo\stakx\Manager;
 
 use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\StaticPageView;
+use Override;
 
 class MenuManager extends BaseManager
 {
@@ -19,6 +20,7 @@ class MenuManager extends BaseManager
     {
     }
 
+    #[Override]
     public function compileManager(): void
     {
         $this->buildFromPageViews($this->pageManager->getStaticPageViews());

@@ -19,6 +19,7 @@ use DateTimeZone;
 use Exception;
 use IteratorAggregate;
 use LogicException;
+use Override;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
@@ -192,6 +193,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
     // FrontMatter functionality
     // /
 
+    #[Override]
     protected function beforeReadContents(): bool
     {
         if (!$this->file->exists())
@@ -210,6 +212,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return true;
     }
 
+    #[Override]
     protected function readContents(mixed $readNecessary): mixed
     {
         if (!$readNecessary)
@@ -234,6 +237,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return $fileStructure;
     }
 
+    #[Override]
     protected function afterReadContents(mixed $fileStructure): void
     {
         // The file wasn't modified since our last read, so we can exit out quickly

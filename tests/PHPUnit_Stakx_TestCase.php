@@ -32,6 +32,7 @@ use allejo\stakx\Templating\Twig\TwigStakxBridgeFactory;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\vfsStreamFile;
+use Override;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
 
     protected vfsStreamDirectory $rootDir;
 
+    #[Override]
     protected function setUp(): void
     {
         $this->dummyFile = vfsStream::newFile('stakx.html.twig');
@@ -63,6 +65,7 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         // vfsStream::inspect(new vfsStreamStructureVisitor())->getStructure();
     }
 
+    #[Override]
     protected function tearDown(): void
     {
         if ($this->assetFolder !== null)

@@ -12,6 +12,7 @@ use allejo\stakx\Manager\AssetManager;
 use Doctrine\RST\Directives\Directive;
 use Doctrine\RST\Nodes\Node;
 use Doctrine\RST\Parser;
+use Override;
 use RuntimeException;
 
 /**
@@ -24,6 +25,7 @@ class RstImageDirective extends Directive
 {
     use AssetHandlerTrait;
 
+    #[Override]
     public function getName(): string
     {
         return 'image';
@@ -39,6 +41,7 @@ class RstImageDirective extends Directive
         $this->contentItem = $contentItem;
     }
 
+    #[Override]
     public function processNode(
         Parser $parser,
         string $variable,

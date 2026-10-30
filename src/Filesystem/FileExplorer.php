@@ -8,6 +8,7 @@
 namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
+use Override;
 use RecursiveDirectoryIterator;
 use RecursiveFilterIterator;
 use RecursiveIteratorIterator;
@@ -87,6 +88,7 @@ final class FileExplorer extends RecursiveFilterIterator implements Stringable
         $this->excludes = array_merge(self::$vcsPatterns, $excludes);
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->current()->getFilename();

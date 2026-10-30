@@ -12,6 +12,7 @@ use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use Highlight\Highlighter;
+use Override;
 use ParsedownExtra;
 
 class MarkdownParser extends ParsedownExtra
@@ -32,6 +33,7 @@ class MarkdownParser extends ParsedownExtra
      *
      * @return null|array<string, mixed>
      */
+    #[Override]
     protected function blockHeader(mixed $Line): ?array
     {
         $Block = parent::blockHeader($Line);
@@ -50,6 +52,7 @@ class MarkdownParser extends ParsedownExtra
      *
      * @return null|array<string, mixed>
      */
+    #[Override]
     protected function blockSetextHeader(mixed $Line, ?array $Block = null): ?array
     {
         $Block = parent::blockSetextHeader($Line, $Block);
@@ -67,6 +70,7 @@ class MarkdownParser extends ParsedownExtra
      *
      * @return array<string, mixed>
      */
+    #[Override]
     protected function blockFencedCodeComplete(mixed $block): array
     {
         // The class has a `language-` prefix, remove this to get the language
@@ -90,6 +94,7 @@ class MarkdownParser extends ParsedownExtra
      *
      * @return null|array<string, mixed>
      */
+    #[Override]
     protected function inlineImage(mixed $Excerpt): ?array
     {
         $imageBlock = parent::inlineImage($Excerpt);

@@ -10,6 +10,7 @@ namespace allejo\stakx\Document;
 use allejo\stakx\MarkupEngine\MarkupEngineInterface;
 use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\TemplateErrorInterface;
+use Override;
 
 class ContentItem extends PermalinkFrontMatterDocument implements CollectableItem, TemplateReadyDocument
 {
@@ -27,6 +28,7 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
     // Permalink management
     // /
 
+    #[Override]
     public function handleSpecialRedirects(): void
     {
         $fm = $this->getFrontMatter();
@@ -51,6 +53,7 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
     /**
      * @throws TemplateErrorInterface
      */
+    #[Override]
     public function getContent(): string
     {
         if (!$this->bodyContentEvaluated)

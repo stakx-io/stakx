@@ -7,6 +7,8 @@
 
 namespace allejo\stakx\Document;
 
+use Override;
+
 class StaticPageView extends BasePageView implements TemplateReadyDocument
 {
     private ?JailedDocument $jailInstance = null;
@@ -75,11 +77,13 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
         ]);
     }
 
+    #[Override]
     public function getType(): PageViewType
     {
         return PageViewType::Static;
     }
 
+    #[Override]
     protected function beforeCompile(): void
     {
         $this->buildPermalink(true);

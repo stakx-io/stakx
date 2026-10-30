@@ -12,6 +12,7 @@ use Doctrine\RST\Nodes\CodeNode;
 use Doctrine\RST\Nodes\Node;
 use Doctrine\RST\Parser;
 use Highlight\Highlighter;
+use Override;
 
 class RstSyntaxBlock extends Directive
 {
@@ -22,11 +23,13 @@ class RstSyntaxBlock extends Directive
         $this->highlighter = new Highlighter();
     }
 
+    #[Override]
     public function getName(): string
     {
         return 'code-block';
     }
 
+    #[Override]
     public function process(
         Parser $parser,
         ?Node $node,
@@ -60,6 +63,7 @@ class RstSyntaxBlock extends Directive
         $node->setValue($nodeOutput);
     }
 
+    #[Override]
     public function wantCode(): bool
     {
         return true;

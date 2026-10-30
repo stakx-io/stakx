@@ -16,6 +16,7 @@ use allejo\stakx\Server\WebServer;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\StrUtils;
 use Exception;
+use Override;
 use React\EventLoop\Loop;
 use React\Socket\SocketServer;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -27,6 +28,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'serve', description: 'Start a web server serving the stakx website')]
 class ServeCommand extends BuildCommand
 {
+    #[Override]
     protected function configure(): void
     {
         parent::configure();
@@ -35,6 +37,7 @@ class ServeCommand extends BuildCommand
         $this->addOption('bind', null, InputOption::VALUE_REQUIRED, 'The IP the local development server will bind to', '0.0.0.0');
     }
 
+    #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->handleDeprecations($input, $output);

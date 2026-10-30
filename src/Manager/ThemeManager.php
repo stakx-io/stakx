@@ -10,6 +10,7 @@ namespace allejo\stakx\Manager;
 use allejo\stakx\Filesystem\FileExplorerDefinition;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\Folder;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Yaml\Yaml;
@@ -63,6 +64,7 @@ class ThemeManager extends AssetManager
         }
     }
 
+    #[Override]
     public function copyFiles(): void
     {
         $this->logger->notice('Copying theme files...');

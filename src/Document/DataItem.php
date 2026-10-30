@@ -13,6 +13,7 @@ use allejo\stakx\Filesystem\File;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 use ArrayIterator;
 use LogicException;
+use Override;
 
 class DataItem extends ReadableDocument implements CollectableItem, TemplateReadyDocument, PermalinkDocument
 {
@@ -85,6 +86,7 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
     {
     }
 
+    #[Override]
     public function readContents(mixed $mixed): mixed
     {
         $content = $this->file->getContents();
@@ -96,6 +98,7 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
     /**
      * @return array<string, mixed>
      */
+    #[Override]
     public function getContent(): array
     {
         return $this->data;

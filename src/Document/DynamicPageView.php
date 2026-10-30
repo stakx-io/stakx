@@ -8,12 +8,14 @@
 namespace allejo\stakx\Document;
 
 use allejo\stakx\Filesystem\File;
+use Override;
 
 class DynamicPageView extends BasePageView
 {
     /** @var array<string, ContentItem|DataItem> */
     private array $collectableItems = [];
 
+    #[Override]
     public function getIndexName(): string
     {
         return $this->getCollectableNamespace();
@@ -72,6 +74,7 @@ class DynamicPageView extends BasePageView
         return $fm['collection'] ?? $fm['dataset'];
     }
 
+    #[Override]
     public function getType(): PageViewType
     {
         return PageViewType::Dynamic;

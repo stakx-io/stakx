@@ -18,6 +18,7 @@ use allejo\stakx\Exception\UnsupportedDataTypeException;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Filesystem\FileExplorerDefinition;
 use allejo\stakx\Filesystem\Folder;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -33,6 +34,7 @@ class DataManager extends TrackingManager
     {
     }
 
+    #[Override]
     public function compileManager(): void
     {
         if (!$this->configuration->hasDataItems())
@@ -131,6 +133,7 @@ class DataManager extends TrackingManager
     /**
      * @param array<string, mixed> $options
      */
+    #[Override]
     protected function handleTrackableItem(File $filePath, array $options = []): string
     {
         try

@@ -8,6 +8,7 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
+use Override;
 use Symfony\Component\Finder\Finder;
 use Twig\TwigFunction;
 
@@ -28,6 +29,7 @@ class FinderFunction extends AbstractFilesystemTwigExtension implements TwigFunc
         return new TwigFunction('finder', new self());
     }
 
+    #[Override]
     public static function disableInSafeMode(): bool
     {
         return true;

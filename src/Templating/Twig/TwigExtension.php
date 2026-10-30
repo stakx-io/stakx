@@ -15,6 +15,7 @@ use allejo\stakx\Templating\Twig\Extension\TwigFilterInterface;
 use allejo\stakx\Templating\Twig\Extension\TwigFunctionInterface;
 use allejo\stakx\Templating\Twig\MarkupBlock\TokenParser;
 use BadMethodCallException;
+use Override;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -83,6 +84,7 @@ class TwigExtension extends AbstractExtension
         }
     }
 
+    #[Override]
     public function getFilters(): array
     {
         $filters = $this->filters;
@@ -101,11 +103,13 @@ class TwigExtension extends AbstractExtension
         return $filters;
     }
 
+    #[Override]
     public function getFunctions(): array
     {
         return $this->functions;
     }
 
+    #[Override]
     public function getTokenParsers(): array
     {
         $tokenParsers = [];

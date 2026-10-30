@@ -8,6 +8,7 @@
 namespace allejo\stakx\Document;
 
 use allejo\stakx\FrontMatter\ExpandedValue;
+use Override;
 
 class RepeaterPageView extends BasePageView implements TemplateReadyDocument
 {
@@ -68,6 +69,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
         $this->redirectLinks = $evaluated;
     }
 
+    #[Override]
     public function buildPermalink(bool $force = false): void
     {
     }
@@ -86,6 +88,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
         return [];
     }
 
+    #[Override]
     public function getType(): PageViewType
     {
         return PageViewType::Repeater;

@@ -29,6 +29,7 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\Folder;
 use Exception;
 use LogicException;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -66,6 +67,7 @@ class PageManager extends TrackingManager
         $this->repeaterPages = [];
     }
 
+    #[Override]
     public function compileManager(): void
     {
         $this->parsePageViews($this->configuration->getPageViewFolders());
@@ -222,6 +224,7 @@ class PageManager extends TrackingManager
     /**
      * @param array<string, mixed> $options
      */
+    #[Override]
     protected function &handleTrackableItem(File $filePath, array $options = []): BasePageView
     {
         $pageView = BasePageView::create($filePath, [

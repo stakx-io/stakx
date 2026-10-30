@@ -66,6 +66,7 @@ class Logger extends AbstractLogger
      * @param string               $level
      * @param array<string, mixed> $context
      */
+    #[\Override]
     public function log(mixed $level, string|\Stringable $message, array $context = []): void
     {
         if (!isset($this->verbosityLevelMap[$level]))

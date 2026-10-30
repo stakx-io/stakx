@@ -12,6 +12,7 @@ use BadMethodCallException;
 use IteratorAggregate;
 use JsonSerializable;
 use LogicException;
+use Override;
 use Stringable;
 use Traversable;
 
@@ -112,6 +113,7 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
         return $this->debugInfo;
     }
 
+    #[Override]
     public function __toString(): string
     {
         @trigger_error("You're casting a JailedDocument into a string, did you really mean to do this?", E_USER_WARNING);

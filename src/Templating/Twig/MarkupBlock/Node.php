@@ -8,6 +8,7 @@
 namespace allejo\stakx\Templating\Twig\MarkupBlock;
 
 use allejo\stakx\Templating\Twig\TwigExtension;
+use Override;
 use Twig\Attribute\YieldReady;
 use Twig\Compiler;
 use Twig\Node\CaptureNode;
@@ -29,6 +30,7 @@ class Node extends \Twig\Node\Node
         parent::__construct(['body' => $capture], [], $lineno);
     }
 
+    #[Override]
     public function compile(Compiler $compiler): void
     {
         $compiler

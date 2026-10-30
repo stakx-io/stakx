@@ -9,6 +9,7 @@ namespace allejo\stakx\Filesystem;
 
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use Exception;
+use Override;
 use Stringable;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
@@ -31,6 +32,7 @@ final class WritableFolder implements Stringable
         }
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->folder->getAbsolutePath();

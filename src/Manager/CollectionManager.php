@@ -19,6 +19,7 @@ use allejo\stakx\Filesystem\FileExplorerDefinition;
 use allejo\stakx\Filesystem\Folder;
 use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\TemplateBridgeInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -37,6 +38,7 @@ class CollectionManager extends TrackingManager
     {
     }
 
+    #[Override]
     public function compileManager(): void
     {
         if (!$this->configuration->hasCollections())
@@ -140,6 +142,7 @@ class CollectionManager extends TrackingManager
         }
     }
 
+    #[Override]
     public function createNewItem(File $filePath): ContentItem
     {
         $collection = $this->getCollectionNameFromPath($filePath);
@@ -149,6 +152,7 @@ class CollectionManager extends TrackingManager
         ]);
     }
 
+    #[Override]
     public function refreshItem(File $filePath): mixed
     {
         return null;
@@ -157,6 +161,7 @@ class CollectionManager extends TrackingManager
     /**
      * @param array<string, mixed> $options
      */
+    #[Override]
     protected function handleTrackableItem(File $filePath, array $options = []): ContentItem
     {
         $collectionName = $options['namespace'];

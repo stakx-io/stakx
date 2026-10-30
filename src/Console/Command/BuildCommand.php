@@ -16,6 +16,7 @@ use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\StrUtils;
 use Exception;
+use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -39,6 +40,7 @@ class BuildCommand extends ContainerAwareCommand
 
     public const string BUILD_PROFILE = 'profile';
 
+    #[Override]
     protected function configure(): void
     {
         $this->addOption(self::NO_CONF, 'l', InputOption::VALUE_NONE, 'Build a stakx website without a configuration file');
@@ -51,6 +53,7 @@ class BuildCommand extends ContainerAwareCommand
         $this->addOption(self::BUILD_PROFILE, null, InputOption::VALUE_NONE, 'Display a profile of Twig templates');
     }
 
+    #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->handleDeprecations($input, $output);
