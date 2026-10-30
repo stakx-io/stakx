@@ -129,9 +129,9 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
         return $this->object instanceof $class;
     }
 
-    // /
+    ///
     // ArrayAccess Implementation
-    // /
+    ///
 
     public function offsetExists(mixed $offset): bool
     {
@@ -153,18 +153,18 @@ class JailedDocument implements ArrayAccess, IteratorAggregate, JsonSerializable
         throw new LogicException('A jailed document is read-only.');
     }
 
-    // /
+    ///
     // IteratorAggregate implementation
-    // /
+    ///
 
     public function getIterator(): Traversable
     {
         return $this->object->getIterator();
     }
 
-    // /
+    ///
     // JsonSerializable implementation
-    // /
+    ///
 
     public function jsonSerialize(): mixed
     {

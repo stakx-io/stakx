@@ -51,9 +51,9 @@ class Application extends BaseApplication
         return parent::run($input, $output);
     }
 
-    // /
+    ///
     // Application Settings
-    // /
+    ///
 
     /**
      * Get whether the application is being run in safe mode.
@@ -87,9 +87,9 @@ class Application extends BaseApplication
         $this->useCache = $useCache;
     }
 
-    // /
+    ///
     // Container Settings
-    // /
+    ///
 
     /**
      * Get the Service container.

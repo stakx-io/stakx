@@ -23,9 +23,9 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
      */
     abstract public function getType(): PageViewType;
 
-    // /
+    ///
     // Static utilities
-    // /
+    ///
 
     /**
      * Create the appropriate object type when parsing a PageView.
@@ -53,9 +53,9 @@ abstract class BasePageView extends PermalinkFrontMatterDocument implements Perm
         return $instance;
     }
 
-    // /
+    ///
     // Virtual PageViews
-    // /
+    ///
 
     /**
      * Create a virtual PageView.

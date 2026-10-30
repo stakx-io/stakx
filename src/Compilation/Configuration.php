@@ -70,9 +70,9 @@ class Configuration
     ) {
     }
 
-    // /
+    ///
     // Getters
-    // /
+    ///
 
     public function isDebug(): bool
     {
@@ -191,9 +191,9 @@ class Configuration
         return __::get($this->configuration, 'templates.redirect');
     }
 
-    // /
+    ///
     // Parsing
-    // /
+    ///
 
     /**
      * Parse a configuration file.

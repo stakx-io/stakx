@@ -74,9 +74,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         }
     }
 
-    // /
+    ///
     // Assertion Functions
-    // /
+    ///
 
     protected function assertFileContains(string $fileContent, string $filePath, string $message = ''): void
     {
@@ -106,9 +106,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         $this->assertTrue($triggered, 'Expected an E_USER_WARNING to be triggered');
     }
 
-    // /
+    ///
     // Filesystem Functions
-    // /
+    ///
 
     /**
      * Create a temporary folder where temporary file writes will be made to.
@@ -245,9 +245,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         return new File($filePath);
     }
 
-    // /
+    ///
     // Mock Objects
-    // /
+    ///
 
     protected function getMockAssetEngineManager(): AssetEngineManager
     {
@@ -365,9 +365,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         return $stakxLogger;
     }
 
-    // /
+    ///
     // Utility Functions
-    // /
+    ///
 
     /**
      * Get the directory of the unit tests.
@@ -390,9 +390,9 @@ abstract class PHPUnit_Stakx_TestCase extends TestCase
         return sprintf(self::FM_OBJ_TEMPLATE, $fm, $body);
     }
 
-    // /
+    ///
     // Misc Functions
-    // /
+    ///
 
     /**
      * @return array<string, mixed>

@@ -133,9 +133,9 @@ abstract class TrackingManager extends BaseManager
         return $this->handleTrackableItem($filePath);
     }
 
-    // /
+    ///
     // Internal object handling
-    // /
+    ///
 
     /**
      * Initialize a namespace that will be tracked.
@@ -189,9 +189,9 @@ abstract class TrackingManager extends BaseManager
         unset($this->trackedItemsFlattened[$trackedItem->getIndexName()]);
     }
 
-    // /
+    ///
     // Extra options stored for future use
-    // /
+    ///
 
     /**
      * Save a folder that is tracked by this manager and its respective options.
@@ -224,9 +224,9 @@ abstract class TrackingManager extends BaseManager
         unset($this->trackedItemsOptions[$filePath]);
     }
 
-    // /
+    ///
     // Handling of trackable items
-    // /
+    ///
 
     /**
      * Parse the specified folder for items to track.
@@ -265,9 +265,9 @@ abstract class TrackingManager extends BaseManager
      */
     abstract protected function handleTrackableItem(File $filePath, array $options = []): mixed;
 
-    // /
+    ///
     // Utility functions
-    // /
+    ///
 
     /**
      * Return an array of JailedDocuments created from the tracked items.

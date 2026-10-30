@@ -103,9 +103,9 @@ class Compiler
         $this->theme = $themeName;
     }
 
-    // /
+    ///
     // Twig parent templates
-    // /
+    ///
 
     public function getTemplateBridge(): TemplateBridgeInterface
     {
@@ -120,9 +120,9 @@ class Compiler
         return $this->templateMapping;
     }
 
-    // /
+    ///
     // Rendering HTML Functionality
-    // /
+    ///
 
     /**
      * Get the HTML for a Static PageView.
@@ -168,9 +168,9 @@ class Compiler
         return $this->buildRepeaterPageViewHTML($template, $pageView, $expandedValue);
     }
 
-    // /
+    ///
     // IO Functionality
-    // /
+    ///
 
     /**
      * Compile all of the PageViews registered with the compiler.
@@ -316,9 +316,9 @@ class Compiler
         $this->folder->writeFile($targetFile, $output);
     }
 
-    // /
+    ///
     // Redirect handling
-    // /
+    ///
 
     /**
      * Write redirects for standard redirects.
@@ -391,9 +391,9 @@ class Compiler
         }
     }
 
-    // /
+    ///
     // Twig Functionality
-    // /
+    ///
 
     /**
      * Get the compiled HTML for a specific iteration of a repeater PageView.

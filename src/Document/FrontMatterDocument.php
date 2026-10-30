@@ -73,9 +73,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
     /** @var int The number of lines that Twig template errors should offset. */
     protected int $lineOffset = 0;
 
-    // /
+    ///
     // Getter functions
-    // /
+    ///
 
     /**
      * @return ArrayIterator<string, mixed>
@@ -146,9 +146,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return $this->frontMatterParser->hasExpansion();
     }
 
-    // /
+    ///
     // ArrayAccess Implementation
-    // /
+    ///
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -189,9 +189,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         return $this->frontMatter[$offset] ?? null;
     }
 
-    // /
+    ///
     // FrontMatter functionality
-    // /
+    ///
 
     #[Override]
     protected function beforeReadContents(): bool
@@ -344,9 +344,9 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
         }
     }
 
-    // /
+    ///
     // Utility functions
-    // /
+    ///
 
     private function castDateTimeTimezone(float|int|string $epochTime): DateTime|false
     {

@@ -30,6 +30,8 @@ $config
         ],
         'control_structure_continuation_position' => ['position' => 'next_line'],
         'single_line_empty_body' => false,
+        // Keeps the project's `///` section dividers intact
+        'single_line_comment_spacing' => false,
         'cast_spaces' => [
             'space' => 'none'
         ],
