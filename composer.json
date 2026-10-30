@@ -31,7 +31,7 @@
     "erusev/parsedown-extra": "^0.9",
     "maciejczyzewski/bottomline": "^0.2.3",
     "mikey179/vfsstream": "^1.6",
-    "psr/log": "^1.1.4",
+    "psr/log": "^3.0",
     "react/http": "^1.11",
     "scrivo/highlight.php": "^9.18",
     "scssphp/scssphp": "^2.1",

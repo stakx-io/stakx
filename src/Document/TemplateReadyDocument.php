@@ -19,7 +19,7 @@ use IteratorAggregate;
  * - A document which may be represented by a unique permalink; not an object that stores the pattern of a permalink for
  *   its children.
  */
-interface TemplateReadyDocument extends ArrayAccess, \IteratorAggregate, \JsonSerializable
+interface TemplateReadyDocument extends ArrayAccess, IteratorAggregate, \JsonSerializable
 {
     /**
      * Create a JailedDocument instance from the object implementing this interface.
