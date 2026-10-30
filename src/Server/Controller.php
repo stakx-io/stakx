@@ -43,7 +43,7 @@ class Controller
      */
     public static function create(RouteMapper $routeMapper, Compiler $compiler): RouteCollection
     {
-        self::$baseUrl = $routeMapper->getBaseUrl();
+        self::$baseUrl = $routeMapper->baseUrl;
 
         $dispatcher = new Controller();
         $router = new RouteCollection();
@@ -114,7 +114,7 @@ class Controller
         return function () use ($pageView, $compiler): Response {
             Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
 
-            $compiler->getTemplateBridge()->clearTemplateCache();
+            $compiler->templateBridge->clearTemplateCache();
 
             if ($this->hasBeenTouched($pageView))
             {
@@ -139,7 +139,7 @@ class Controller
         return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
             Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
 
-            $compiler->getTemplateBridge()->clearTemplateCache();
+            $compiler->templateBridge->clearTemplateCache();
 
             $contentItem = self::getContentItem($pageView, $request->getUri()->getPath());
 
@@ -170,7 +170,7 @@ class Controller
         return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
             Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
 
-            $compiler->getTemplateBridge()->clearTemplateCache();
+            $compiler->templateBridge->clearTemplateCache();
 
             $expandedValue = self::getExpandedValue($pageView, $request->getUri()->getPath());
 
@@ -265,7 +265,7 @@ class Controller
 
         foreach ($repeaterPermalinks as $expandedValue)
         {
-            if ($expandedValue->getEvaluated() === $url)
+            if ($expandedValue->evaluated === $url)
             {
                 return $expandedValue;
             }

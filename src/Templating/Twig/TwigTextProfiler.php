@@ -14,15 +14,7 @@ use Twig\Profiler\Profile;
 class TwigTextProfiler extends BaseDumper
 {
     /** @var array<string, string> */
-    private array $templateMappings = [];
-
-    /**
-     * @param array<string, string> $templateMappings
-     */
-    public function setTemplateMappings(array $templateMappings): void
-    {
-        $this->templateMappings = $templateMappings;
-    }
+    public array $templateMappings = [];
 
     /**
      * @param string $prefix

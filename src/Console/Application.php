@@ -23,17 +23,12 @@ use Symfony\Component\DependencyInjection\Container;
  */
 class Application extends BaseApplication
 {
-    private bool $safeMode = false;
-
-    private bool $useCache = false;
-
-    private Container $container;
+    public private(set) Container $container;
 
     #[Override]
     public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
         $input ??= new ArgvInput();
-        $this->handleApplicationFlags($input);
 
         $this->loadContainer([
             'parameters' => [
@@ -41,7 +36,7 @@ class Application extends BaseApplication
             ],
         ]);
 
-        $output ??= $this->getContainer()->get('output');
+        $output ??= $this->container->get('output');
 
         if (extension_loaded('xdebug') && !getenv('STAKX_DISABLE_XDEBUG_WARN'))
         {
@@ -49,54 +44,6 @@ class Application extends BaseApplication
         }
 
         return parent::run($input, $output);
-    }
-
-    ///
-    // Application Settings
-    ///
-
-    /**
-     * Get whether the application is being run in safe mode.
-     */
-    public function inSafeMode(): bool
-    {
-        return $this->safeMode;
-    }
-
-    /**
-     * Set safe mode for the application.
-     */
-    public function setSafeMode(bool $safeMode): void
-    {
-        $this->safeMode = $safeMode;
-    }
-
-    /**
-     * Get whether to look for and use the application cache.
-     */
-    public function useCache(): bool
-    {
-        return $this->useCache;
-    }
-
-    /**
-     * Set whether to use an existing cache.
-     */
-    public function setUseCache(bool $useCache): void
-    {
-        $this->useCache = $useCache;
-    }
-
-    ///
-    // Container Settings
-    ///
-
-    /**
-     * Get the Service container.
-     */
-    public function getContainer(): Container
-    {
-        return $this->container;
     }
 
     #[Override]
@@ -108,15 +55,6 @@ class Application extends BaseApplication
         $commands[] = new ServeCommand();
 
         return $commands;
-    }
-
-    /**
-     * Handle application wide flags.
-     */
-    private function handleApplicationFlags(InputInterface $input): void
-    {
-        $this->setUseCache($input->hasParameterOption('--use-cache'));
-        $this->setSafeMode($input->hasParameterOption('--safe'));
     }
 
     /**

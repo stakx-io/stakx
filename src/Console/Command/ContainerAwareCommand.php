@@ -30,7 +30,7 @@ abstract class ContainerAwareCommand extends Command
                 throw new LogicException('The container cannot be retrieved as the stakx application instance is not yet set.');
             }
 
-            $this->container = $application->getContainer();
+            $this->container = $application->container;
         }
 
         return $this->container;

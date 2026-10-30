@@ -11,14 +11,14 @@ use allejo\stakx\Exception\UnsupportedAssetEngineException;
 
 class AssetEngineManager
 {
-    /** @var array<string, AssetEngineInterface> Extensions are stored as keys and engines as corresponding values */
-    private array $enginesByExtension = [];
-
     /** @var array<string, AssetEngineInterface> Folder paths are stored as keys and engines as corresponding values */
-    private array $foldersToWatch = [];
+    public private(set) array $foldersToWatch = [];
 
     /** @var AssetEngineInterface[] All registered engines */
-    private array $engines = [];
+    public private(set) array $engines = [];
+
+    /** @var array<string, AssetEngineInterface> Extensions are stored as keys and engines as corresponding values */
+    private array $enginesByExtension = [];
 
     /**
      * @param iterable<AssetEngineInterface> $assetEngines
@@ -45,14 +45,6 @@ class AssetEngineManager
         $this->foldersToWatch[$assetEngine->getFolder()] = $e;
     }
 
-    /**
-     * @return AssetEngineInterface[]
-     */
-    public function getEngines(): array
-    {
-        return $this->engines;
-    }
-
     public function getEngineByExtension(string $extension): AssetEngineInterface
     {
         if (isset($this->enginesByExtension[$extension]))
@@ -61,13 +53,5 @@ class AssetEngineManager
         }
 
         throw new UnsupportedAssetEngineException($extension, "There is no support to handle the '{$extension}' asset type.");
-    }
-
-    /**
-     * @return array<string, AssetEngineInterface>
-     */
-    public function getFoldersToWatch(): array
-    {
-        return $this->foldersToWatch;
     }
 }

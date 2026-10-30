@@ -28,9 +28,9 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
     {
         foreach ($this->permalinks as $expandedValue)
         {
-            if ($expandedValue->getIterators() === $where)
+            if ($expandedValue->iterators === $where)
             {
-                return $expandedValue->getEvaluated();
+                return $expandedValue->evaluated;
             }
         }
 

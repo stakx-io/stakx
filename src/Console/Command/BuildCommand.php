@@ -68,7 +68,7 @@ class BuildCommand extends ContainerAwareCommand
 
             $output->writeln(sprintf(
                 'Your site built successfully! It can be found at: %s',
-                $website->getConfiguration()->getTargetFolder()
+                $website->configuration->getTargetFolder()
             ));
 
             return Command::SUCCESS;

@@ -59,11 +59,11 @@ class ServeCommand extends BuildCommand
 
             /** @var RouteMapper $router */
             $router = $this->getContainer()->get(RouteMapper::class);
-            $router->setBaseUrl($website->getConfiguration()->getBaseUrl());
+            $router->baseUrl = $website->configuration->getBaseUrl();
 
             $socket = new SocketServer($input->getOption('bind') . ':' . $input->getOption('port'));
 
-            $server = WebServer::create($router, $website->getCompiler(), $assetManager);
+            $server = WebServer::create($router, $website->compiler, $assetManager);
             $server->listen($socket);
 
             $output->writeln('Listening on ' . str_replace('tcp:', 'http:', $socket->getAddress()));

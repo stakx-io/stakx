@@ -23,7 +23,7 @@ class AssetManager extends TrackingManager
     /**
      * The location of where to write files to.
      */
-    protected WritableFolder $outputDirectory;
+    public WritableFolder $outputDirectory;
 
     /**
      * Files or patterns to exclude from copying.
@@ -64,14 +64,6 @@ class AssetManager extends TrackingManager
     {
         $this->excludes = $excludes;
         $this->includes = $includes;
-    }
-
-    /**
-     * Set the target directory of where files should be written to.
-     */
-    public function setFolder(WritableFolder $directory): void
-    {
-        $this->outputDirectory = $directory;
     }
 
     /**

@@ -70,7 +70,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
             $this->getMockEventDistpatcher(),
             $this->getMockLogger()
         );
-        $compiler->setTargetFolder($folder);
+        $compiler->targetFolder = $folder;
         $compiler->compileAll();
 
         foreach ($expectedFiles as $expectedFile)

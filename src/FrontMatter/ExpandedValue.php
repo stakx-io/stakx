@@ -26,51 +26,19 @@ class ExpandedValue implements Stringable
      *
      * @var array<string, null|bool|float|int|string>
      */
-    private array $iterators = [];
+    public private(set) array $iterators = [];
 
     /**
      * @param string $evaluated the original value with variables; it will be updated in-place as it's evaluated
      */
-    public function __construct(private string $evaluated)
+    public function __construct(public string $evaluated)
     {
     }
 
     #[Override]
     public function __toString(): string
     {
-        return $this->getEvaluated();
-    }
-
-    /**
-     * Get the current evaluated string.
-     *
-     * If the evaluation in FrontMatterParser hasn't been completed, this will return the partially evaluated string
-     * variables still in place.
-     */
-    public function getEvaluated(): string
-    {
         return $this->evaluated;
-    }
-
-    /**
-     * Update the currently evaluated string.
-     *
-     * As the string is being evaluated in the FrontMatterParser, this value will be updated as variables are iterated
-     * through.
-     */
-    public function setEvaluated(string $string): void
-    {
-        $this->evaluated = $string;
-    }
-
-    /**
-     * Get all of the variable replacements that were used in this evaluated string.
-     *
-     * @return array<string, null|bool|float|int|string>
-     */
-    public function getIterators(): array
-    {
-        return $this->iterators;
     }
 
     /**

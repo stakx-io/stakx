@@ -13,23 +13,16 @@ use allejo\stakx\FrontMatter\FrontMatterParser;
 
 class RouteMapper
 {
+    public string $baseUrl = ''
+        {
+        set(?string $value) => $value ?? '';
+    }
+
     /** @var array<string, string> */
     private array $redirects = [];
 
-    private string $baseUrl = '';
-
     /** @var array<string, BasePageView> */
     private array $mapping = [];
-
-    public function getBaseUrl(): string
-    {
-        return $this->baseUrl;
-    }
-
-    public function setBaseUrl(?string $baseUrl): void
-    {
-        $this->baseUrl = $baseUrl ?? '';
-    }
 
     /**
      * Register a PageView to this router.

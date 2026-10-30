@@ -23,7 +23,7 @@ abstract class PermalinkFrontMatterDocument extends FrontMatterDocument implemen
             return;
         }
 
-        if ($this->frontMatterParser !== null && $this->frontMatterParser->hasExpansion())
+        if ($this->frontMatterParser !== null && $this->frontMatterParser->hasExpansion)
         {
             throw new Exception('The permalink for this item has not been set');
         }

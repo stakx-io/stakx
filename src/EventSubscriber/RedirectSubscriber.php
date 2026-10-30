@@ -40,7 +40,7 @@ class RedirectSubscriber implements EventSubscriberInterface
             {
                 foreach ($repeaterRedirect as $index => $redirect)
                 {
-                    $this->urlMap[$redirect->getEvaluated()] = $permalinks[$index]->getEvaluated();
+                    $this->urlMap[$redirect->evaluated] = $permalinks[$index]->evaluated;
                 }
             }
         }

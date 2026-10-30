@@ -83,18 +83,18 @@ class FrontMatterParser
     public const string ARRAY_DEF = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
 
     /**
+     * Whether or not an field was expanded into several values.
+     *
+     * Only fields specified in $expandableFields will cause this value to be set to true
+     */
+    public private(set) bool $hasExpansion = false;
+
+    /**
      * A list of special fields in the Front Matter that will support expansion.
      *
      * @var string[]
      */
     private static array $expandableFields = ['permalink'];
-
-    /**
-     * Whether or not an field was expanded into several values.
-     *
-     * Only fields specified in $expandableFields will cause this value to be set to true
-     */
-    private bool $expansionUsed = false;
 
     /**
      * The current depth of the recursion for evaluating nested arrays in the Front Matter.
@@ -185,14 +185,6 @@ class FrontMatterParser
     {
         $this->handleSpecialFrontMatter();
         $this->evaluateBlock($this->frontMatter);
-    }
-
-    /**
-     * True if any fields were expanded in the FrontMatter block.
-     */
-    public function hasExpansion(): bool
-    {
-        return $this->expansionUsed;
     }
 
     //
@@ -330,7 +322,7 @@ class FrontMatterParser
             $expandableValue = [$expandableValue];
         }
 
-        $this->expansionUsed = true;
+        $this->hasExpansion = true;
 
         foreach ($arrayVariableNames as $variable)
         {
@@ -349,7 +341,7 @@ class FrontMatterParser
                 {
                     $evaluatedValue = ($statement instanceof ExpandedValue) ? clone $statement : new ExpandedValue($statement);
 
-                    $evaluatedValue->setEvaluated($this->replaceVariable($variable, $value, $evaluatedValue->getEvaluated()));
+                    $evaluatedValue->evaluated = $this->replaceVariable($variable, $value, $evaluatedValue->evaluated);
                     $evaluatedValue->setIterator($variable, $value);
 
                     $wip[] = $evaluatedValue;

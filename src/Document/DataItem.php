@@ -62,7 +62,7 @@ class DataItem extends ReadableDocument implements CollectableItem, TemplateRead
         $parser->addComplexVariables($complexVariables);
         $parser->parse();
 
-        if ($parser->hasExpansion())
+        if ($parser->hasExpansion)
         {
             throw new LogicException('The permalink for this item has not been set.');
         }

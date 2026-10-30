@@ -143,7 +143,7 @@ abstract class FrontMatterDocument extends ReadableDocument implements IteratorA
      */
     final public function hasExpandedFrontMatter(): bool
     {
-        return $this->frontMatterParser->hasExpansion();
+        return $this->frontMatterParser->hasExpansion;
     }
 
     ///

@@ -96,7 +96,7 @@ class TwigStakxBridge implements TemplateBridgeInterface
     public function getProfilerOutput(Compiler $compiler): string
     {
         $dumper = new TwigTextProfiler();
-        $dumper->setTemplateMappings($compiler->getTemplateMappings() ?? []);
+        $dumper->templateMappings = $compiler->templateMapping ?? [];
 
         return $dumper->dump($this->profiler);
     }

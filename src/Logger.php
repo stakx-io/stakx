@@ -53,14 +53,6 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * Return the OutputInterface object.
-     */
-    public function getOutputInterface(): OutputInterface
-    {
-        return $this->output;
-    }
-
-    /**
      * Logs with an arbitrary level.
      *
      * @param string               $level

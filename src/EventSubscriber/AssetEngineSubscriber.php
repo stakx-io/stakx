@@ -40,7 +40,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
     {
         $configuration = $event->getConfiguration()->getConfiguration();
 
-        foreach ($this->assetEngineManager->getEngines() as $engine)
+        foreach ($this->assetEngineManager->engines as $engine)
         {
             $defaults = __::get($configuration, $engine->getConfigurationNamespace(), []);
             $options = array_merge($engine->getDefaultConfiguration(), $defaults);
@@ -55,7 +55,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
          * @var string               $folder
          * @var AssetEngineInterface $engine
          */
-        foreach ($this->assetEngineManager->getFoldersToWatch() as $folder => $engine)
+        foreach ($this->assetEngineManager->foldersToWatch as $folder => $engine)
         {
             $assetFolder = fs::absolutePath($folder);
 

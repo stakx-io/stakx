@@ -19,7 +19,7 @@ class ExceptionRenderer
         $message = [];
 
         $source = (string)fs::getInternalResource('error.html.twig');
-        $template = $compiler->getTemplateBridge()->createTemplate($source);
+        $template = $compiler->templateBridge->createTemplate($source);
 
         if ($exception instanceof TemplateErrorInterface)
         {

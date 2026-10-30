@@ -18,7 +18,8 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
  */
 final class WritableFolder implements Stringable
 {
-    private bool $frozen = false;
+    /** Whether this Folder's path has been frozen and can no longer be modified. */
+    public private(set) bool $frozen = false;
 
     private readonly FilesystemPath $folder;
 
@@ -55,14 +56,6 @@ final class WritableFolder implements Stringable
     }
 
     /**
-     * Check whether or not this Folder's path has been frozen.
-     */
-    public function isFrozen(): bool
-    {
-        return $this->frozen;
-    }
-
-    /**
      * Set a base folder that will be prefixed before all file writes and copies.
      *
      * @since 0.2.0 An \Exception is thrown when a frozen Folder is attempted to
@@ -73,7 +66,7 @@ final class WritableFolder implements Stringable
      */
     public function setTargetDirectory(?string $folderName): void
     {
-        if ($this->isFrozen())
+        if ($this->frozen)
         {
             throw new Exception('A frozen folder object cannot be modified.');
         }

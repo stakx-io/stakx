@@ -47,6 +47,18 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class Compiler
 {
+    /** @var null|array<string, string> The relative file path of the PageView behind each compiled template name */
+    public private(set) ?array $templateMapping = null;
+
+    /** The folder compiled PageViews are written to. */
+    public ?WritableFolder $targetFolder = null;
+
+    /** The name of the theme in use, if any. */
+    public string $theme = ''
+        {
+        set(?string $value) => $value ?? '';
+    }
+
     /** @var false|string */
     private readonly bool|string $redirectTemplate;
 
@@ -61,15 +73,8 @@ class Compiler
      */
     private array $pageViewsFlattened = [];
 
-    /** @var null|array<string, string> */
-    private ?array $templateMapping = null;
-
-    private ?WritableFolder $folder = null;
-
-    private string $theme = '';
-
     public function __construct(
-        private readonly TemplateBridgeInterface $templateBridge,
+        public readonly TemplateBridgeInterface $templateBridge,
         private readonly Configuration $configuration,
         CollectionManager $collectionManager,
         DataManager $dataManager,
@@ -93,32 +98,9 @@ class Compiler
         $this->eventDispatcher->dispatch($event, $event::NAME);
     }
 
-    public function setTargetFolder(WritableFolder $folder): void
-    {
-        $this->folder = $folder;
-    }
-
-    public function setThemeName(string $themeName): void
-    {
-        $this->theme = $themeName;
-    }
-
     ///
     // Twig parent templates
     ///
-
-    public function getTemplateBridge(): TemplateBridgeInterface
-    {
-        return $this->templateBridge;
-    }
-
-    /**
-     * @return null|array<string, string>
-     */
-    public function getTemplateMappings(): ?array
-    {
-        return $this->templateMapping;
-    }
 
     ///
     // Rendering HTML Functionality
@@ -297,7 +279,7 @@ class Compiler
         foreach ($permalinks as $permalink)
         {
             $this->writeToFilesystem(
-                $pageView->getTargetFile($permalink->getEvaluated()),
+                $pageView->getTargetFile($permalink->evaluated),
                 $this->buildRepeaterPageViewHTML($template, $pageView, $permalink),
                 PageViewType::Repeater
             );
@@ -313,7 +295,7 @@ class Compiler
             'type' => $type->value,
             'file' => $targetFile,
         ]);
-        $this->folder->writeFile($targetFile, $output);
+        $this->targetFolder->writeFile($targetFile, $output);
     }
 
     ///
@@ -370,8 +352,8 @@ class Compiler
             foreach ($repeaterRedirect as $index => $redirect)
             {
                 $redirectPageView = BasePageView::createRedirect(
-                    $redirect->getEvaluated(),
-                    $permalinks[$index]->getEvaluated(),
+                    $redirect->evaluated,
+                    $permalinks[$index]->evaluated,
                     $this->redirectTemplate
                 );
                 $redirectPageView->evaluateFrontMatter([], [
@@ -379,8 +361,8 @@ class Compiler
                 ]);
 
                 $redirectEvent = new RedirectPreOutput(
-                    $redirect->getEvaluated(),
-                    $permalinks[$index]->getEvaluated(),
+                    $redirect->evaluated,
+                    $permalinks[$index]->evaluated,
                     $pageView,
                     $redirectPageView
                 );
@@ -407,8 +389,8 @@ class Compiler
         ];
 
         $pageView->evaluateFrontMatter([
-            'permalink' => $expandedValue->getEvaluated(),
-            'iterators' => $expandedValue->getIterators(),
+            'permalink' => $expandedValue->evaluated,
+            'iterators' => $expandedValue->iterators,
         ]);
 
         $preEvent = new CompilerPreRenderRepeaterPageView($pageView, $expandedValue);

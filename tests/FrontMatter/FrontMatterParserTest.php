@@ -56,7 +56,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         $fmp->parse();
 
         $this->assertEquals($eval . ' butter', $frontMatter['evaluated']);
-        $this->assertFalse($fmp->hasExpansion());
+        $this->assertFalse($fmp->hasExpansion);
     }
 
     public function testExternalVariableStringReplacement(): void
@@ -173,7 +173,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
     public function testVariableExpansionWithNonStringScalars(): void
@@ -186,7 +186,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         $fmp = new FrontMatterParser($frontMatter);
         $fmp->parse();
 
-        $permalinks = array_map(static fn (ExpandedValue $value): string => $value->getEvaluated(), $frontMatter['permalink'][0]);
+        $permalinks = array_map(static fn (ExpandedValue $value): string => $value->evaluated, $frontMatter['permalink'][0]);
 
         $this->assertEquals(['/docs/1.5/', '/docs/1/'], $permalinks);
     }
@@ -224,7 +224,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
     public function testVariableMultipleStringValueExpansion(): void
@@ -273,7 +273,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
     public function testVariableArrayValueExpansion(): void
@@ -319,7 +319,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
     public function testSpecialFieldsDataAsDateTime(): void
@@ -474,6 +474,6 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($eval . ' butter', $frontMatter['evaluated1']);
         $this->assertEquals($eval . ' butter', $frontMatter['evaluated2']);
         $this->assertEquals($eval . ' butter', $frontMatter['evaluated3']);
-        $this->assertFalse($fmp->hasExpansion());
+        $this->assertFalse($fmp->hasExpansion);
     }
 }
