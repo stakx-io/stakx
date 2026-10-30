@@ -123,8 +123,8 @@ class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
                     <h2 id="heading-2">Heading 2</h2>
                 ',
                 '
-                    <h1 id="heading-1">Heading 1 <a href="#heading-1">&raquo;</a></h1>
-                    <h2 id="heading-2">Heading 2 <a href="#heading-2">&raquo;</a></h2>
+                    <h1 id="heading-1">Heading 1 <a href="#heading-1">»</a></h1>
+                    <h2 id="heading-2">Heading 2 <a href="#heading-2">»</a></h2>
                 ',
                 [
                     'anchorBody' => '&raquo;',

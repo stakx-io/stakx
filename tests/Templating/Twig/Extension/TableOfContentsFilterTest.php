@@ -10,7 +10,7 @@ namespace allejo\stakx\test\Templating\Twig\Extension;
 use allejo\stakx\MarkupEngine\MarkdownEngine;
 use allejo\stakx\Templating\Twig\Extension\TableOfContentsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use DOMDocument;
+use allejo\stakx\Utilities\HtmlUtils;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -29,15 +29,10 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
         $filter = new TableOfContentsFilter();
         $toc = $filter($html, $id, $class, $hMin, $hMax);
 
-        $rDOM = new DOMDocument();
-        $rDOM->loadHTML($toc);
-        $result = $this->standardizeHTML($rDOM->saveHTML());
+        $result = $this->standardizeHTML(HtmlUtils::parseFragment($toc)->body->innerHTML);
+        $expected = $this->standardizeHTML(HtmlUtils::parseFragment($expectedHTML)->body->innerHTML);
 
-        $eDOM = new DOMDocument();
-        $eDOM->loadHTML($expectedHTML);
-        $expected = $this->standardizeHTML($eDOM->saveHTML());
-
-        $this->assertEquals($result, $expected);
+        $this->assertEquals($expected, $result);
     }
 
     /**
@@ -182,10 +177,8 @@ class TableOfContentsFilterTest extends PHPUnit_Stakx_TestCase
 
     /**
      * Remove indentation and new lines from HTML.
-     *
-     * @param string $html
      */
-    private function standardizeHTML(bool|string $html): string
+    private function standardizeHTML(string $html): string
     {
         return trim(preg_replace('/(\R\s+|\R)/', '', $html));
     }

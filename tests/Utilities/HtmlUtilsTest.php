@@ -8,7 +8,6 @@
 namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\HtmlUtils;
-use DOMDocument;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -28,15 +27,8 @@ class HtmlUtilsTest extends TestCase
             HTML;
         $utf8_rendered = html_entity_decode($content);
 
-        $dom = new DOMDocument();
-        $paragraphs = HtmlUtils::htmlXPath($dom, $utf8_rendered, '//body/p[position() <= 1]');
-        $output = '';
+        $dom = HtmlUtils::parseFragment($utf8_rendered);
 
-        foreach ($paragraphs as $paragraph)
-        {
-            $output .= $dom->saveHTML($paragraph);
-        }
-
-        $this->assertEquals($utf8_rendered, $output);
+        $this->assertEquals($utf8_rendered, $dom->saveHtml($dom->querySelector('p')));
     }
 }

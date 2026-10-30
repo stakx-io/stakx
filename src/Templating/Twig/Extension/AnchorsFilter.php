@@ -8,8 +8,6 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Utilities\HtmlUtils;
-use DOMDocument;
-use DOMElement;
 use Twig\TwigFilter;
 
 class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
@@ -34,33 +32,23 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
     {
         $html ??= '';
 
-        if (!function_exists('simplexml_load_string'))
-        {
-            trigger_error('XML support is not available with the current PHP installation.', E_USER_WARNING);
-
-            return $html;
-        }
-
         if ($anchorClass)
         {
             $anchorAttrs['class'] = $anchorClass;
         }
 
-        $dom = new DOMDocument();
-        $currLvl = 0;
-        $headings = HtmlUtils::htmlXPath($dom, $html, '//h1|//h2|//h3|//h4|//h5|//h6');
+        $dom = HtmlUtils::parseFragment($html);
 
-        /** @var DOMElement $heading */
-        foreach ($headings as $heading)
+        foreach ($dom->querySelectorAll('h1, h2, h3, h4, h5, h6') as $heading)
         {
-            $headingID = $heading->attributes->getNamedItem('id');
+            $headingID = $heading->getAttribute('id');
 
             if ($headingID === null)
             {
                 continue;
             }
 
-            sscanf($heading->tagName, 'h%u', $currLvl);
+            $currLvl = (int)substr($heading->localName, 1);
 
             if (!($hMin <= $currLvl && $currLvl <= $hMax))
             {
@@ -68,30 +56,20 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
             }
 
             $anchor = $dom->createElement('a');
-            $anchor->setAttribute('href', '#' . $headingID->nodeValue);
+            $anchor->setAttribute('href', '#' . $headingID);
 
-            $body = strtr($anchorBody, [
-                '{heading}' => $heading->textContent,
-            ]);
-
-            if (str_starts_with($body, '<'))
+            // A body starting with a tag is treated as HTML, anything else as text (with entities decoded)
+            if (str_starts_with($anchorBody, '<'))
             {
-                $domAnchorBody = new DOMDocument();
-                $loaded = @$domAnchorBody->loadHTML($body, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-
-                if ($loaded)
-                {
-                    /** @var DOMElement $childNode */
-                    foreach ($domAnchorBody->childNodes as $childNode)
-                    {
-                        $node = $anchor->ownerDocument->importNode($childNode->cloneNode(true), true);
-                        $anchor->appendChild($node);
-                    }
-                }
+                $anchor->innerHTML = strtr($anchorBody, [
+                    '{heading}' => htmlspecialchars($heading->textContent),
+                ]);
             }
             else
             {
-                $anchor->nodeValue = $body;
+                $anchor->textContent = strtr(html_entity_decode($anchorBody), [
+                    '{heading}' => $heading->textContent,
+                ]);
             }
 
             if ($anchorTitle)
@@ -108,17 +86,15 @@ class AnchorsFilter extends AbstractTwigExtension implements TwigFilterInterface
 
             if ($beforeHeading)
             {
-                $heading->insertBefore($dom->createTextNode(' '), $heading->childNodes[0]);
-                $heading->insertBefore($anchor, $heading->childNodes[0]);
+                $heading->prepend($anchor, ' ');
             }
             else
             {
-                $heading->appendChild($dom->createTextNode(' '));
-                $heading->appendChild($anchor);
+                $heading->append(' ', $anchor);
             }
         }
 
-        return preg_replace('/<\/?body>/', '', $dom->saveHTML());
+        return $dom->body->innerHTML;
     }
 
     public static function get(): TwigFilter

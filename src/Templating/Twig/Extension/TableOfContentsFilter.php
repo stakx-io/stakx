@@ -8,8 +8,6 @@
 namespace allejo\stakx\Templating\Twig\Extension;
 
 use allejo\stakx\Utilities\HtmlUtils;
-use DOMDocument;
-use DOMElement;
 use Twig\TwigFilter;
 
 class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterInterface
@@ -25,36 +23,26 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
      */
     public function __invoke(?string $html, ?string $id = null, ?string $class = null, int $hMin = 1, int $hMax = 6): string
     {
-        if (!function_exists('simplexml_load_string'))
-        {
-            trigger_error('XML support is not available with the current PHP installation.', E_USER_WARNING);
-
-            return '';
-        }
-
-        $html ??= '';
-        $dom = new DOMDocument();
-        $headings = HtmlUtils::htmlXPath($dom, $html, '//h1|//h2|//h3|//h4|//h5|//h6');
+        $headings = HtmlUtils::parseFragment($html ?? '')->querySelectorAll('h1, h2, h3, h4, h5, h6');
 
         $toc = '';
-        $curr = $last = 0;
+        $last = 0;
 
-        /** @var DOMElement $heading */
-        foreach ($headings as $index => $heading)
+        foreach ($headings as $heading)
         {
-            if ($heading->attributes->getNamedItem('id') === null)
+            $headingID = $heading->getAttribute('id');
+
+            if ($headingID === null)
             {
                 continue;
             }
 
-            sscanf($heading->tagName, 'h%u', $curr);
+            $curr = (int)substr($heading->localName, 1);
 
             if (!($hMin <= $curr && $curr <= $hMax))
             {
                 continue;
             }
-
-            $headingID = $heading->attributes->getNamedItem('id');
 
             if ($curr > $last) // If the current level is greater than the last level indent one level
             {
@@ -69,7 +57,7 @@ class TableOfContentsFilter extends AbstractTwigExtension implements TwigFilterI
                 $toc .= '</li>';
             }
 
-            $toc .= '<li><a href="#' . $headingID->nodeValue . '">' . $heading->nodeValue . '</a>';
+            $toc .= '<li><a href="#' . $headingID . '">' . $heading->textContent . '</a>';
             $last = $curr;
         }
 
