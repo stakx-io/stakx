@@ -6,6 +6,7 @@ $finder = PhpCsFixer\Finder::create()
     ->in('tests')
     ->notName('CodeNode.php')
     ->notName('Logger.php')
+    ->notPath('Console/Container.php')
 ;
 
 $config = new PhpCsFixer\Config();

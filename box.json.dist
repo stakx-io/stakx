@@ -4,7 +4,8 @@
     "directories": [
         "src",
         "vendor/scrivo/highlight.php/Highlight/languages",
-        "vendor/doctrine/rst-parser/lib/Templates",
+        "vendor/phpdocumentor/guides/resources",
+        "vendor/phpdocumentor/guides-restructured-text/resources",
         "vendor/symfony/console/Resources"
     ],
     "files": [
