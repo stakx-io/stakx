@@ -11,6 +11,7 @@ use allejo\stakx\Compilation\Website;
 use allejo\stakx\Exception\FileAwareException;
 use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\RuntimeStatus;
+use allejo\stakx\Server\LiveReload;
 use allejo\stakx\Server\RouteMapper;
 use allejo\stakx\Server\WebServer;
 use allejo\stakx\Service;
@@ -35,6 +36,7 @@ class ServeCommand extends BuildCommand
 
         $this->addOption('port', 'p', InputOption::VALUE_REQUIRED, 'The port the local development server will be listening on', 8000);
         $this->addOption('bind', null, InputOption::VALUE_REQUIRED, 'The IP the local development server will bind to', '0.0.0.0');
+        $this->addOption('no-livereload', null, InputOption::VALUE_NONE, 'Disable reloading the browser when a file changes');
     }
 
     #[Override]
@@ -63,7 +65,16 @@ class ServeCommand extends BuildCommand
 
             $socket = new SocketServer($input->getOption('bind') . ':' . $input->getOption('port'));
 
-            $server = WebServer::create($router, $website->compiler, $assetManager);
+            $liveReload = null;
+
+            if (!$input->getOption('no-livereload'))
+            {
+                $target = rtrim($website->configuration->getTargetFolder(), '/');
+                $liveReload = new LiveReload(Service::getWorkingDirectory(), [basename($target), 'vendor', 'node_modules']);
+                $liveReload->watch();
+            }
+
+            $server = WebServer::create($router, $website->compiler, $assetManager, $liveReload);
             $server->listen($socket);
 
             $output->writeln('Listening on ' . str_replace('tcp:', 'http:', $socket->getAddress()));
