@@ -45,11 +45,11 @@ class WebServer
     /**
      * Factory method for creating a React Server instance.
      */
-    public static function create(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager): HttpServer
+    public static function create(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager, ?LiveReload $liveReload = null): HttpServer
     {
         $routes = Controller::create($routeMapper, $compiler);
 
-        return new HttpServer(function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager): Response {
+        $handler = function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager): Response {
             $httpMethod = $request->getMethod();
             $urlPath = Controller::normalizeUrl($request->getUri()->getPath());
 
@@ -99,6 +99,20 @@ class WebServer
             }
 
             return WebServer::return404();
+        };
+
+        if ($liveReload === null)
+        {
+            return new HttpServer($handler);
+        }
+
+        return new HttpServer(static function (ServerRequestInterface $request) use ($handler, $liveReload): Response {
+            if ($request->getUri()->getPath() === LiveReload::ENDPOINT)
+            {
+                return $liveReload->connect();
+            }
+
+            return $liveReload->inject($handler($request));
         });
     }
 

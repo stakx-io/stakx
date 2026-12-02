@@ -47,6 +47,7 @@ services:
 
   allejo\stakx\Server\:
     resource: '../../Server/*'
+    exclude: '../../Server/LiveReload.php'
 
   allejo\stakx\Templating\Twig\Extension\:
     resource: '../../Templating/Twig/Extension/*'
