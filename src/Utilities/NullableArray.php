@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,40 +7,31 @@
 
 namespace allejo\stakx\Utilities;
 
-class NullableArray implements \ArrayAccess
-{
-    private $data;
+use ArrayAccess;
 
-    public function __construct(array $arr = [])
+/**
+ * @implements ArrayAccess<array-key, mixed>
+ */
+class NullableArray implements ArrayAccess
+{
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    public function __construct(private array $data = [])
     {
-        $this->data = $arr;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetExists($offset)
+    public function offsetExists(mixed $offset): bool
     {
         return true;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetGet($offset)
+    public function offsetGet(mixed $offset): mixed
     {
-        if (isset($this->data[$offset]))
-        {
-            return $this->data[$offset];
-        }
-
-        return null;
+        return $this->data[$offset] ?? null;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetSet($offset, $value)
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         if ($offset === null)
         {
@@ -50,10 +41,7 @@ class NullableArray implements \ArrayAccess
         $this->data[$offset] = $value;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function offsetUnset($offset)
+    public function offsetUnset(mixed $offset): void
     {
         if (isset($this->data[$offset]))
         {

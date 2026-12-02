@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,6 +7,7 @@
 
 namespace allejo\stakx\Templating\Twig\Extension;
 
+use Twig\Environment;
 use Twig\TwigFilter;
 
 /**
@@ -19,8 +20,10 @@ use Twig\TwigFilter;
  */
 class WordWrapFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(\Twig_Environment $env, $value, $length = 80, $separator = "\n", $preserve = false)
+    public function __invoke(Environment $env, ?string $value, int $length = 80, string $separator = "\n", bool $preserve = false): string
     {
+        $value ??= '';
+
         $sentences = [];
 
         $previous = mb_regex_encoding();
@@ -43,7 +46,7 @@ class WordWrapFilter extends AbstractTwigExtension implements TwigFilterInterfac
         return implode($separator, $sentences);
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('wordwrap', new self(), [
             'needs_environment' => true,

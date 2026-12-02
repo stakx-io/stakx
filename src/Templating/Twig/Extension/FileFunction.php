@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,14 +11,12 @@ use Twig\TwigFunction;
 
 class FileFunction extends AbstractFilesystemTwigExtension implements TwigFunctionInterface
 {
-    public function __invoke($filePath)
+    public function __invoke(string $filePath): false|string
     {
-        parent::__invoke($filePath);
-
-        return file_get_contents($this->path);
+        return file_get_contents($this->resolvePath($filePath));
     }
 
-    public static function get()
+    public static function get(): TwigFunction
     {
         return new TwigFunction('file', new self());
     }

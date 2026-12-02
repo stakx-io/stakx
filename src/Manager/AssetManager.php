@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,89 +13,63 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\Folder;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Service;
+use Exception;
+use Override;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class AssetManager extends TrackingManager
 {
     /**
      * The location of where to write files to.
-     *
-     * @var WritableFolder
      */
-    protected $outputDirectory;
+    public WritableFolder $outputDirectory;
 
     /**
      * Files or patterns to exclude from copying.
      *
-     * @var array
+     * @var string[]
      */
-    protected $excludes;
+    protected array $excludes = [];
 
     /**
      * Files or patterns to ensure are copied regardless of excluded patterns.
      *
-     * @var array
+     * @var string[]
      */
-    protected $includes;
+    protected array $includes = [];
 
     /** @var array<string, File> */
-    protected $explicitAssets;
+    protected array $explicitAssets = [];
 
-    protected $eventDispatcher;
-    protected $logger;
-
-    public function __construct(EventDispatcherInterface $eventDispatcher, LoggerInterface $logger)
+    public function __construct(protected EventDispatcherInterface $eventDispatcher, protected LoggerInterface $logger)
     {
-        $this->explicitAssets = [];
-        $this->eventDispatcher = $eventDispatcher;
-        $this->logger = $logger;
     }
 
-    /**
-     * @param string $permalink
-     * @param File   $file
-     */
-    public function addExplicitAsset($permalink, File $file)
+    public function addExplicitAsset(string $permalink, File $file): void
     {
         $this->explicitAssets[$permalink] = $file;
     }
 
-    /**
-     * @param string $permalink
-     *
-     * @return File|null
-     */
-    public function getExplicitAsset($permalink)
+    public function getExplicitAsset(string $permalink): ?File
     {
-        if (isset($this->explicitAssets[$permalink]))
-        {
-            return $this->explicitAssets[$permalink];
-        }
-
-        return null;
+        return $this->explicitAssets[$permalink] ?? null;
     }
 
-    public function configureFinder($includes = [], $excludes = [])
+    /**
+     * @param string[] $includes
+     * @param string[] $excludes
+     */
+    public function configureFinder(array $includes = [], array $excludes = []): void
     {
         $this->excludes = $excludes;
         $this->includes = $includes;
     }
 
     /**
-     * Set the target directory of where files should be written to.
-     *
-     * @param WritableFolder $directory
-     */
-    public function setFolder($directory)
-    {
-        $this->outputDirectory = $directory;
-    }
-
-    /**
      * Copy all of the assets.
      */
-    public function copyFiles()
+    public function copyFiles(): void
     {
         $this->logger->notice('Copying manual assets...');
 
@@ -123,41 +97,14 @@ class AssetManager extends TrackingManager
     }
 
     /**
-     * {@inheritdoc}
+     * @param array<string, mixed> $options
      */
-    public function refreshItem($filePath)
-    {
-        return $this->handleTrackableItem($filePath, [
-            'prefix' => '',
-        ]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function shouldBeTracked($filePath)
-    {
-        return $this->fileExplorer->matchesPattern($filePath);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function createNewItem($filePath)
-    {
-        return $this->handleTrackableItem($filePath, [
-            'prefix' => '',
-        ]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function handleTrackableItem(File $file, array $options = [])
+    #[Override]
+    protected function handleTrackableItem(File $file, array $options = []): ?File
     {
         if (!$file->exists())
         {
-            return;
+            return null;
         }
 
         $filePath = $file->getRealPath();
@@ -182,9 +129,11 @@ class AssetManager extends TrackingManager
                 'file' => $file->getRelativeFilePath(),
             ]);
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
             $this->logger->error($e->getMessage());
         }
+
+        return $file;
     }
 }

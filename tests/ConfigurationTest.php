@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,19 +7,24 @@
 
 namespace allejo\stakx\Test;
 
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Service;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class ConfigurationTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var Configuration */
-    private $sampleConfig;
-    /** @var Configuration */
-    private $defaultConfig;
+    private ?Configuration $sampleConfig = null;
 
-    public function setup()
+    private ?Configuration $defaultConfig = null;
+
+    public function setup(): void
     {
         parent::setUp();
 
@@ -38,30 +43,30 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         $this->createAssetFolder('ConfigurationTestAssets');
     }
 
-    public function tearDown()
+    protected function tearDown(): void
     {
         parent::tearDown();
 
         StreamInterceptor::$output = '';
     }
 
-    public function testSampleConfigIsDebug()
+    public function testSampleConfigIsDebug(): void
     {
         $this->assertTrue($this->sampleConfig->isDebug());
     }
 
-    public function testSampleConfigGetBaseUrl()
+    public function testSampleConfigGetBaseUrl(): void
     {
         $this->assertEquals('super-toast', $this->sampleConfig->getBaseUrl());
     }
 
-    public function testSampleConfigGetDataFolders()
+    public function testSampleConfigGetDataFolders(): void
     {
         $this->assertCount(1, $this->sampleConfig->getDataFolders());
         $this->assertEquals(['_data'], $this->sampleConfig->getDataFolders());
     }
 
-    public function testSampleConfigGetDataSets()
+    public function testSampleConfigGetDataSets(): void
     {
         $this->assertCount(1, $this->sampleConfig->getDataSets());
         $this->assertEquals([
@@ -72,24 +77,24 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         ], $this->sampleConfig->getDataSets());
     }
 
-    public function testSampleConfigCombinedInclude()
+    public function testSampleConfigCombinedInclude(): void
     {
         $this->assertContains('.htaccess', $this->sampleConfig->getIncludes());
         $this->assertContains('include.html', $this->sampleConfig->getIncludes());
     }
 
-    public function testSampleConfigCombinedExclude()
+    public function testSampleConfigCombinedExclude(): void
     {
         $this->assertContains('node_modules/', $this->sampleConfig->getExcludes());
         $this->assertContains('exclude.html', $this->sampleConfig->getExcludes());
     }
 
-    public function testSampleConfigGetTheme()
+    public function testSampleConfigGetTheme(): void
     {
         $this->assertEquals('bootstrap', $this->sampleConfig->getTheme());
     }
 
-    public function testSampleConfigGetCustomOptions()
+    public function testSampleConfigGetCustomOptions(): void
     {
         $options = $this->sampleConfig->getConfiguration();
 
@@ -98,19 +103,19 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('http://twitter.com', $options['social']['twitter']);
     }
 
-    public function testSampleConfigGetPageViews()
+    public function testSampleConfigGetPageViews(): void
     {
         $this->assertCount(3, $this->sampleConfig->getPageViewFolders());
         $this->assertContains('_pages', $this->sampleConfig->getPageViewFolders());
         $this->assertContains('_foo', $this->sampleConfig->getPageViewFolders());
     }
 
-    public function testSampleConfigGetTargetFolder()
+    public function testSampleConfigGetTargetFolder(): void
     {
         $this->assertEquals('_bacon/', $this->sampleConfig->getTargetFolder());
     }
 
-    public function testSampleConfigGetCollectionsFolders()
+    public function testSampleConfigGetCollectionsFolders(): void
     {
         $collections = $this->sampleConfig->getCollectionsFolders();
 
@@ -121,32 +126,62 @@ class ConfigurationTest extends PHPUnit_Stakx_TestCase
         ], $collections);
     }
 
-    public function testDefaultConfigTwigEscape()
+    public function testDefaultConfigTwigEscape(): void
     {
         $this->assertFalse($this->defaultConfig->getTwigAutoescape());
     }
 
-    public function testDefaultConfigBaseUrl()
+    public function testDefaultConfigBaseUrl(): void
     {
         $this->assertEmpty($this->defaultConfig->getBaseUrl());
     }
 
-    public function testDefaultConfigTargetUrl()
+    public function testDefaultConfigTargetUrl(): void
     {
         $this->assertEquals('_site/', $this->defaultConfig->getTargetFolder());
     }
 
-    public function testInvalidConfigurationFails()
+    public function testInvalidConfigurationFails(): void
     {
         $configPath = $this->createVirtualFile('_config.yml', "foo: bar\nfoo baz");
 
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($configPath));
 
-        $this->assertStringContains('parsing failed...', StreamInterceptor::$output);
+        $this->assertStringContainsString('parsing failed...', StreamInterceptor::$output);
     }
 
-    public static function dataProviderImportTests()
+    /**
+     * @param array<mixed> $rules
+     */
+    #[DataProvider('provideConfigurationImportsCases')]
+    public function testConfigurationImports(array $rules): void
+    {
+        $files = [];
+
+        foreach ($rules['files'] as $fileName => $fileContent)
+        {
+            $files[] = $this->createVirtualFile($fileName, $fileContent);
+        }
+
+        $masterConfig = $files[0];
+
+        $config = new Configuration($this->getMockEventDistpatcher(), $this->getMockLogger());
+        $config->parse(new File($masterConfig));
+        $result = $config->getConfiguration();
+
+        $this->assertArrayNotHasKey('import', $result);
+
+        foreach ($rules['keys'] as $key => $expectedValue)
+        {
+            $this->assertEquals($expectedValue, $result[$key]);
+        }
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideConfigurationImportsCases(): iterable
     {
         return [
             [
@@ -258,35 +293,7 @@ value_one: 1
         ];
     }
 
-    /**
-     * @dataProvider dataProviderImportTests
-     *
-     * @param array $rules
-     */
-    public function testConfigurationImports(array $rules)
-    {
-        $files = [];
-
-        foreach ($rules['files'] as $fileName => $fileContent)
-        {
-            $files[] = $this->createVirtualFile($fileName, $fileContent);
-        }
-
-        $masterConfig = $files[0];
-
-        $config = new Configuration($this->getMockEventDistpatcher(), $this->getMockLogger());
-        $config->parse(new File($masterConfig));
-        $result = $config->getConfiguration();
-
-        $this->assertArrayNotHasKey('import', $result);
-
-        foreach ($rules['keys'] as $key => $expectedValue)
-        {
-            $this->assertEquals($expectedValue, $result[$key]);
-        }
-    }
-
-    public function testConfigurationImportDirectoryFails()
+    public function testConfigurationImportDirectoryFails(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - hello/");
         vfsStream::create([
@@ -298,20 +305,20 @@ value_one: 1
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($masterConfig));
 
-        $this->assertContains("can't import a directory", StreamInterceptor::$output);
+        $this->assertStringContainsString("can't import a directory", StreamInterceptor::$output);
     }
 
-    public function testConfigurationImportSelfFails()
+    public function testConfigurationImportSelfFails(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - _config.yml");
 
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($masterConfig));
 
-        $this->assertContains("can't import yourself", StreamInterceptor::$output);
+        $this->assertStringContainsString("can't import yourself", StreamInterceptor::$output);
     }
 
-    public function testConfigurationImportNonYamlFails()
+    public function testConfigurationImportNonYamlFails(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - my_xml.xml");
         $this->createVirtualFile('my_xml.xml', '<root></root>');
@@ -319,37 +326,25 @@ value_one: 1
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($masterConfig));
 
-        $this->assertContains('a non-YAML configuration', StreamInterceptor::$output);
+        $this->assertStringContainsString('a non-YAML configuration', StreamInterceptor::$output);
     }
 
-    public function testConfigurationImportSymlinkFails()
+    public function testConfigurationImportSymlinkFails(): void
     {
         $this->markTestIncomplete('This needs to be enabled/changed when I test against a sample site and not vfs.');
-
-        $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - my_sym.yml");
-        $this->createPhysicalFile('original_file.yml', 'value: one');
-        $this->fs->symlink(
-            $this->fs->appendPath($this->assetFolder, 'original_file.yml'),
-            $this->fs->appendPath($this->assetFolder, 'my_sym.yml')
-        );
-
-        $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
-        $config->parse(new File($masterConfig));
-
-        $this->assertContains('a symbolically linked file', StreamInterceptor::$output);
     }
 
-    public function testConfigurationImportFileNotFound()
+    public function testConfigurationImportFileNotFound(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - fake_file.yml");
 
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($masterConfig));
 
-        $this->assertContains('could not find file to import', StreamInterceptor::$output);
+        $this->assertStringContainsString('could not find file to import', StreamInterceptor::$output);
     }
 
-    public function testConfigurationImportGrandchild()
+    public function testConfigurationImportGrandchild(): void
     {
         $masterConfig = $this->createVirtualFile('grandparent.yml', "import:\n  - parent.yml\ngrandparent_value: 1");
         $this->createVirtualFile('parent.yml', "import:\n  - child.yml\nparent_value: 2");
@@ -364,7 +359,7 @@ value_one: 1
         $this->assertArrayHasKey('child_value', $result);
     }
 
-    public function testConfigurationImportRecursivelyFails()
+    public function testConfigurationImportRecursivelyFails(): void
     {
         $masterConfig = $this->createVirtualFile('_config.yml', "import:\n  - _second.yml");
         $this->createVirtualFile('_second.yml', "import:\n  - _config.yml");
@@ -372,10 +367,24 @@ value_one: 1
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($masterConfig));
 
-        $this->assertContains("can't recursively import a file", StreamInterceptor::$output);
+        $this->assertStringContainsString("can't recursively import a file", StreamInterceptor::$output);
     }
 
-    public static function dataProviderInvalidImportArrays()
+    #[DataProvider('provideConfigurationInvalidImportArrayFailsCases')]
+    public function testConfigurationInvalidImportArrayFails(string $invalidImportArray): void
+    {
+        $configPath = $this->createVirtualFile('config.yml', $invalidImportArray);
+
+        $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
+        $config->parse(new File($configPath));
+
+        $this->assertStringContainsString('invalid import:', StreamInterceptor::$output);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideConfigurationInvalidImportArrayFailsCases(): iterable
     {
         return [
             ["import:\n- 1"],
@@ -384,42 +393,26 @@ value_one: 1
         ];
     }
 
-    /**
-     * @dataProvider dataProviderInvalidImportArrays
-     *
-     * @param string $invalidImportArray
-     */
-    public function testConfigurationInvalidImportArrayFails($invalidImportArray)
-    {
-        $configPath = $this->createVirtualFile('config.yml', $invalidImportArray);
-
-        $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
-        $config->parse(new File($configPath));
-
-        $this->assertContains('invalid import:', StreamInterceptor::$output);
-    }
-
-    public static function dataProviderInvalidImports()
-    {
-        return [
-            ['import: true'],
-            ['import: 1234'],
-            ['import: butter & toast'],
-        ];
-    }
-
-    /**
-     * @dataProvider dataProviderInvalidImports
-     *
-     * @param string $invalidImport
-     */
-    public function testConfigurationImportNotAnArray($invalidImport)
+    #[DataProvider('provideConfigurationImportNotAnArrayCases')]
+    public function testConfigurationImportNotAnArray(string $invalidImport): void
     {
         $configPath = $this->createVirtualFile('config.yml', $invalidImport);
 
         $config = new Configuration($this->getMockEventDistpatcher(), $this->getReadableLogger());
         $config->parse(new File($configPath));
 
-        $this->assertContains('the reserved "import" keyword can only be an array', StreamInterceptor::$output);
+        $this->assertStringContainsString('the reserved "import" keyword can only be an array', StreamInterceptor::$output);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideConfigurationImportNotAnArrayCases(): iterable
+    {
+        return [
+            ['import: true'],
+            ['import: 1234'],
+            ['import: butter & toast'],
+        ];
     }
 }

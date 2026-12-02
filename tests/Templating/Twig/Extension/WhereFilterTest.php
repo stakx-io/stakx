@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,12 +13,21 @@ use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Templating\Twig\Extension\WhereFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Error\SyntaxError;
+use Twig\TwigFilter;
 
-class WhereFilterTests extends PHPUnit_Stakx_TestCase
+/**
+ * @internal
+ */
+#[CoversNothing]
+class WhereFilterTest extends PHPUnit_Stakx_TestCase
 {
-    private $dataset;
+    /** @var array<array<string, mixed>> */
+    private array $dataset = [];
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -84,7 +93,28 @@ class WhereFilterTests extends PHPUnit_Stakx_TestCase
         ];
     }
 
-    public static function dataProvider()
+    /**
+     * @param string $fxn        The assertion function to test
+     * @param string $key        The array key we'll be checking
+     * @param string $comparison The comparison we'll be using
+     */
+    #[DataProvider('provideWhereFilterCases')]
+    public function testWhereFilter(string $fxn, string $key, string $comparison, int|string $value): void
+    {
+        $whereFilter = new WhereFilter();
+        $filtered = $whereFilter($this->dataset, $key, $comparison, $value);
+        $this->assertContainsOnlyArray($filtered);
+
+        foreach ($filtered as $item)
+        {
+            $this->{$fxn}($value, __::get($item, $key));
+        }
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideWhereFilterCases(): iterable
     {
         return [
             ['assertEquals', 'cost', '==', 50],
@@ -108,38 +138,19 @@ class WhereFilterTests extends PHPUnit_Stakx_TestCase
             ['assertLessThanOrEqual', 'cost', '<=', 50],
             ['assertLessThanOrEqual', 'cost', '<=', 30],
             ['assertContains', 'tags', '~=', 'purple'],
-            ['assertContains', 'name', '~=', 'One'],
+            ['assertStringContainsString', 'name', '~=', 'One'],
         ];
     }
 
-    /**
-     * @dataProvider dataProvider
-     *
-     * @param string $fxn        The assertion function to test
-     * @param string $key        The array key we'll be checking
-     * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we are looking for
-     */
-    public function testWhereFilter($fxn, $key, $comparison, $value)
+    public function testInvalidFilterEmptyResult(): void
     {
-        $whereFilter = new WhereFilter();
-        $filtered = $whereFilter($this->dataset, $key, $comparison, $value);
-
-        foreach ($filtered as $item)
-        {
-            $this->$fxn($value, __::get($item, $key));
-        }
-    }
-
-    public function testInvalidFilterEmptyResult()
-    {
-        $this->setExpectedException(\Twig_Error_Syntax::class);
+        $this->expectException(SyntaxError::class);
 
         $whereFilter = new WhereFilter();
         $whereFilter($this->dataset, 'name', 'non-existent-comparison', 'the_map');
     }
 
-    public function testInvalidKeyEmptyResult()
+    public function testInvalidKeyEmptyResult(): void
     {
         $whereFilter = new WhereFilter();
         $filtered = $whereFilter($this->dataset, 'non-existent-key', '==', 'the_map');
@@ -147,14 +158,14 @@ class WhereFilterTests extends PHPUnit_Stakx_TestCase
         $this->assertEmpty($filtered);
     }
 
-    public function testGetTwigSimpleFilter()
+    public function testGetTwigSimpleFilter(): void
     {
         $twigSimpleFilter = WhereFilter::get();
 
-        $this->assertInstanceOf(\Twig_SimpleFilter::class, $twigSimpleFilter);
+        $this->assertInstanceOf(TwigFilter::class, $twigSimpleFilter);
     }
 
-    public function testWhereFilterAgainstContentItem()
+    public function testWhereFilterAgainstContentItem(): void
     {
         $elements = [
             $this->createFrontMatterDocumentOfType(ContentItem::class, null, [
@@ -184,7 +195,26 @@ class WhereFilterTests extends PHPUnit_Stakx_TestCase
         $this->assertCount(2, $filteredCategory);
     }
 
-    public static function fmDataProvider()
+    /**
+     * @param string $fm         The front matter key we'll be checking
+     * @param string $comparison The comparison we'll be using
+     * @param int    $count      The amount of entries we're expecting to match this rule
+     */
+    #[DataProvider('provideWhereFilterContentItemAssertCountCases')]
+    public function testWhereFilterContentItemAssertCount(string $fm, string $comparison, bool|float|int|string|null $value, int $count): void
+    {
+        $collections = $this->bookCollectionProvider(true);
+        $books = $collections['books'];
+        $filter = new WhereFilter();
+
+        $trueResults = $filter($books, $fm, $comparison, $value);
+        $this->assertCount($count, $trueResults);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideWhereFilterContentItemAssertCountCases(): iterable
     {
         return [
             ['completed', '==', true, 3],
@@ -206,23 +236,5 @@ class WhereFilterTests extends PHPUnit_Stakx_TestCase
             ['animals', '_=', 'Dog', 2],
             ['publisher', '/=', '/.wick.?/', 3],
         ];
-    }
-
-    /**
-     * @dataProvider fmDataProvider
-     *
-     * @param string $fm         The front matter key we'll be checking
-     * @param string $comparison The comparison we'll be using
-     * @param mixed  $value      The value we're looking for the front matter to match
-     * @param int    $count      The amount of entries we're expecting to match this rule
-     */
-    public function testWhereFilterContentItemAssertCount($fm, $comparison, $value, $count)
-    {
-        $collections = $this->bookCollectionProvider(true);
-        $books = $collections['books'];
-        $filter = new WhereFilter();
-
-        $trueResults = $filter($books, $fm, $comparison, $value);
-        $this->assertCount($count, $trueResults);
     }
 }

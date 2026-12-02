@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,6 +7,7 @@
 
 namespace allejo\stakx\Templating\Twig\Extension;
 
+use Twig\Environment;
 use Twig\TwigFilter;
 
 /**
@@ -19,8 +20,10 @@ use Twig\TwigFilter;
  */
 class TruncateFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke(\Twig_Environment $env, $value, $length = 30, $preserve = false, $separator = '...')
+    public function __invoke(Environment $env, ?string $value, int $length = 30, bool $preserve = false, string $separator = '...'): string
     {
+        $value ??= '';
+
         if (mb_strlen($value, $env->getCharset()) > $length)
         {
             if ($preserve)
@@ -40,10 +43,7 @@ class TruncateFilter extends AbstractTwigExtension implements TwigFilterInterfac
         return $value;
     }
 
-    /**
-     * @return TwigFilter
-     */
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('truncate', new self(), [
             'needs_environment' => true,

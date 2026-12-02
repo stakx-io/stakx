@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,7 +9,10 @@ namespace allejo\stakx\Markup;
 
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
+use DomainException;
+use Exception;
 use Highlight\Highlighter;
+
 use function HighlightUtilities\splitCodeIntoArray;
 
 /**
@@ -20,18 +23,12 @@ use function HighlightUtilities\splitCodeIntoArray;
  */
 trait SyntaxHighlighterTrait
 {
-    /** @var Highlighter */
-    protected $highlighter;
+    protected Highlighter $highlighter;
 
     /**
      * @since 0.2.1
-     *
-     * @param string $infoString
-     * @param string $rawCode
-     *
-     * @return string
      */
-    protected function highlightCode($infoString, $rawCode)
+    protected function highlightCode(string $infoString, string $rawCode): string
     {
         $langDef = $this->parseInfoString($infoString);
 
@@ -61,11 +58,11 @@ trait SyntaxHighlighterTrait
             ]);
         }
         // Exception thrown when language not supported
-        catch (\DomainException $exception)
+        catch (DomainException)
         {
-            trigger_error("An unsupported language (${langDef['language']}) was detected in a code block", E_USER_WARNING);
+            trigger_error("An unsupported language ({$langDef['language']}) was detected in a code block", E_USER_WARNING);
         }
-        catch (\Exception $e)
+        catch (Exception)
         {
             trigger_error('An error has occurred in the highlight.php language definition files', E_USER_WARNING);
         }
@@ -76,11 +73,9 @@ trait SyntaxHighlighterTrait
     /**
      * @since 0.2.1
      *
-     * @param string $infoString
-     *
-     * @return array
+     * @return array{language: string, selectedLines: array<int, true>}
      */
-    private function parseInfoString($infoString)
+    private function parseInfoString(string $infoString): array
     {
         $infoString = str_replace('language-', '', $infoString);
         $definition = [
@@ -101,9 +96,10 @@ trait SyntaxHighlighterTrait
 
         foreach ($lineNumbers as $lineNumber)
         {
-            if (strpos($lineNumber, '-') === false)
+            if (!str_contains($lineNumber, '-'))
             {
                 $definition['selectedLines'][intval($lineNumber)] = true;
+
                 continue;
             }
 

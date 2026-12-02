@@ -1,19 +1,20 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
  * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
  */
 
-namespace allejo\stakx;
+namespace allejo\stakx\Compilation;
 
 use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\CollectableItem;
+use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\Document\PermalinkDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
-use allejo\stakx\Document\TemplateReadyDocument;
 use allejo\stakx\Event\CompilerPostRenderDynamicPageView;
 use allejo\stakx\Event\CompilerPostRenderRepeaterPageView;
 use allejo\stakx\Event\CompilerPostRenderStaticPageView;
@@ -22,6 +23,7 @@ use allejo\stakx\Event\CompilerPreRenderRepeaterPageView;
 use allejo\stakx\Event\CompilerPreRenderStaticPageView;
 use allejo\stakx\Event\CompilerTemplateCreation;
 use allejo\stakx\Event\RedirectPreOutput;
+use allejo\stakx\Event\TemplateBridgeConfigured;
 use allejo\stakx\Exception\FileAwareException;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\FrontMatter\ExpandedValue;
@@ -29,11 +31,13 @@ use allejo\stakx\Manager\CollectionManager;
 use allejo\stakx\Manager\DataManager;
 use allejo\stakx\Manager\MenuManager;
 use allejo\stakx\Manager\PageManager;
+use allejo\stakx\RuntimeStatus;
+use allejo\stakx\Service;
 use allejo\stakx\Templating\TemplateBridgeInterface;
 use allejo\stakx\Templating\TemplateErrorInterface;
 use allejo\stakx\Templating\TemplateInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * This class takes care of rendering the Twig body of PageViews with the respective information and it also takes care
@@ -43,8 +47,20 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  */
 class Compiler
 {
-    /** @var string|false */
-    private $redirectTemplate;
+    /** @var null|array<string, string> The relative file path of the PageView behind each compiled template name */
+    public private(set) ?array $templateMapping = null;
+
+    /** The folder compiled PageViews are written to. */
+    public ?WritableFolder $targetFolder = null;
+
+    /** The name of the theme in use, if any. */
+    public string $theme = ''
+        {
+        set(?string $value) => $value ?? '';
+    }
+
+    /** @var false|string */
+    private readonly bool|string $redirectTemplate;
 
     /**
      * All of the PageViews handled by this Compiler instance indexed by their file paths relative to the site root.
@@ -55,83 +71,36 @@ class Compiler
      *
      * @var BasePageView[]
      */
-    private $pageViewsFlattened;
-
-    /** @var string[] */
-    private $templateMapping;
-
-    /** @var WritableFolder */
-    private $folder;
-
-    /** @var string */
-    private $theme;
-
-    private $templateBridge;
-    private $pageManager;
-    private $eventDispatcher;
-    private $configuration;
-    private $logger;
+    private array $pageViewsFlattened = [];
 
     public function __construct(
-        TemplateBridgeInterface $templateBridge,
-        Configuration $configuration,
+        public readonly TemplateBridgeInterface $templateBridge,
+        private readonly Configuration $configuration,
         CollectionManager $collectionManager,
         DataManager $dataManager,
         MenuManager $menuManager,
-        PageManager $pageManager,
-        RedirectMapper $redirectMapper,
-        EventDispatcherInterface $eventDispatcher,
-        LoggerInterface $logger
+        private readonly PageManager $pageManager,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly LoggerInterface $logger
     ) {
-        $this->templateBridge = $templateBridge;
-        $this->theme = '';
-        $this->pageManager = $pageManager;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->logger = $logger;
-        $this->configuration = $configuration;
-
-        $this->pageViewsFlattened = &$pageManager->getPageViewsFlattened();
+        $this->pageViewsFlattened = &$this->pageManager->getPageViewsFlattened();
         $this->redirectTemplate = $this->configuration->getRedirectTemplate();
 
         // Global variables maintained by stakx
-        $this->templateBridge->setGlobalVariable('site', $configuration->getConfiguration());
+        $this->templateBridge->setGlobalVariable('site', $this->configuration->getConfiguration());
         $this->templateBridge->setGlobalVariable('data', $dataManager->getJailedDataItems());
         $this->templateBridge->setGlobalVariable('collections', $collectionManager->getJailedCollections());
         $this->templateBridge->setGlobalVariable('menu', $menuManager->getSiteMenu());
-        $this->templateBridge->setGlobalVariable('pages', $pageManager->getJailedStaticPageViews());
-        $this->templateBridge->setGlobalVariable('repeaters', $pageManager->getJailedRepeaterPageViews());
-        $this->templateBridge->setGlobalVariable('redirects', $redirectMapper->getRedirects());
-    }
+        $this->templateBridge->setGlobalVariable('pages', $this->pageManager->getJailedStaticPageViews());
+        $this->templateBridge->setGlobalVariable('repeaters', $this->pageManager->getJailedRepeaterPageViews());
 
-    /**
-     * @param WritableFolder $folder
-     */
-    public function setTargetFolder(WritableFolder $folder)
-    {
-        $this->folder = $folder;
-    }
-
-    /**
-     * @param string $themeName
-     */
-    public function setThemeName($themeName)
-    {
-        $this->theme = $themeName;
+        $event = new TemplateBridgeConfigured($this->templateBridge);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
     }
 
     ///
     // Twig parent templates
     ///
-
-    public function getTemplateBridge()
-    {
-        return $this->templateBridge;
-    }
-
-    public function getTemplateMappings()
-    {
-        return $this->templateMapping;
-    }
 
     ///
     // Rendering HTML Functionality
@@ -143,13 +112,11 @@ class Compiler
      * This function just **renders** the HTML but does not write it to the filesystem. Use `compilePageView()` for that
      * instead.
      *
-     * @param StaticPageView $pageView
-     *
      * @throws TemplateErrorInterface
      *
      * @return string the HTML for a Static PageView
      */
-    public function renderStaticPageView(StaticPageView $pageView)
+    public function renderStaticPageView(StaticPageView $pageView): string
     {
         $pageView->compile();
 
@@ -162,14 +129,9 @@ class Compiler
      * This function just **renders** the HTML but does not write it to the filesystem. Use `compileDynamicPageView()`
      * for that instead.
      *
-     * @param DynamicPageView       $pageView
-     * @param TemplateReadyDocument $contentItem
-     *
      * @throws TemplateErrorInterface
-     *
-     * @return string
      */
-    public function renderDynamicPageView(DynamicPageView $pageView, TemplateReadyDocument $contentItem)
+    public function renderDynamicPageView(DynamicPageView $pageView, ContentItem|DataItem $contentItem): string
     {
         $template = $this->createTwigTemplate($pageView);
 
@@ -179,14 +141,9 @@ class Compiler
     /**
      * Get the HTML for a Repeater PageView.
      *
-     * @param RepeaterPageView $pageView
-     * @param ExpandedValue    $expandedValue
-     *
      * @throws TemplateErrorInterface
-     *
-     * @return string
      */
-    public function renderRepeaterPageView(RepeaterPageView $pageView, ExpandedValue $expandedValue)
+    public function renderRepeaterPageView(RepeaterPageView $pageView, ExpandedValue $expandedValue): string
     {
         $template = $this->createTwigTemplate($pageView);
 
@@ -202,7 +159,7 @@ class Compiler
      *
      * @since 0.1.0
      */
-    public function compileAll()
+    public function compileAll(): void
     {
         foreach ($this->pageViewsFlattened as &$pageView)
         {
@@ -216,36 +173,34 @@ class Compiler
      * This function will take care of determining *how* to treat the PageView and write the compiled output to a the
      * respective target file.
      *
-     * @param DynamicPageView|RepeaterPageView|StaticPageView $pageView The PageView that needs to be compiled
+     * @param BasePageView $pageView The PageView that needs to be compiled
      *
      * @since 0.1.1
      */
-    public function compilePageView(BasePageView &$pageView)
+    public function compilePageView(BasePageView $pageView): void
     {
         Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
         $this->logger->debug('Compiling {type} PageView: {pageview}', [
             'pageview' => $pageView->getRelativeFilePath(),
-            'type' => $pageView->getType(),
+            'type' => $pageView->getType()->value,
         ]);
 
         try
         {
-            switch ($pageView->getType())
+            if ($pageView instanceof StaticPageView)
             {
-                case BasePageView::STATIC_TYPE:
-                    $this->compileStaticPageView($pageView);
-                    $this->compileStandardRedirects($pageView);
-                    break;
-
-                case BasePageView::DYNAMIC_TYPE:
-                    $this->compileDynamicPageView($pageView);
-                    $this->compileStandardRedirects($pageView);
-                    break;
-
-                case BasePageView::REPEATER_TYPE:
-                    $this->compileRepeaterPageView($pageView);
-                    $this->compileExpandedRedirects($pageView);
-                    break;
+                $this->compileStaticPageView($pageView);
+                $this->compileStandardRedirects($pageView);
+            }
+            elseif ($pageView instanceof DynamicPageView)
+            {
+                $this->compileDynamicPageView($pageView);
+                $this->compileStandardRedirects($pageView);
+            }
+            elseif ($pageView instanceof RepeaterPageView)
+            {
+                $this->compileRepeaterPageView($pageView);
+                $this->compileExpandedRedirects($pageView);
             }
         }
         catch (TemplateErrorInterface $e)
@@ -267,25 +222,23 @@ class Compiler
      *
      * @throws TemplateErrorInterface
      */
-    private function compileStaticPageView(StaticPageView &$pageView)
+    private function compileStaticPageView(StaticPageView $pageView): void
     {
         $this->writeToFilesystem(
             $pageView->getTargetFile(),
             $this->renderStaticPageView($pageView),
-            BasePageView::STATIC_TYPE
+            PageViewType::Static
         );
     }
 
     /**
      * Write the compiled output for a dynamic PageView.
      *
-     * @param DynamicPageView $pageView
-     *
      * @since 0.1.1
      *
      * @throws TemplateErrorInterface
      */
-    private function compileDynamicPageView(DynamicPageView &$pageView)
+    private function compileDynamicPageView(DynamicPageView $pageView): void
     {
         $contentItems = $pageView->getCollectableItems();
         $template = $this->createTwigTemplate($pageView);
@@ -304,7 +257,7 @@ class Compiler
             $this->writeToFilesystem(
                 $contentItem->getTargetFile(),
                 $this->buildDynamicPageViewHTML($template, $contentItem),
-                BasePageView::DYNAMIC_TYPE
+                PageViewType::Dynamic
             );
 
             $this->compileStandardRedirects($contentItem);
@@ -314,13 +267,11 @@ class Compiler
     /**
      * Write the compiled output for a repeater PageView.
      *
-     * @param RepeaterPageView $pageView
-     *
      * @since 0.1.1
      *
      * @throws TemplateErrorInterface
      */
-    private function compileRepeaterPageView(RepeaterPageView &$pageView)
+    private function compileRepeaterPageView(RepeaterPageView $pageView): void
     {
         $template = $this->createTwigTemplate($pageView);
         $permalinks = $pageView->getRepeaterPermalinks();
@@ -328,27 +279,23 @@ class Compiler
         foreach ($permalinks as $permalink)
         {
             $this->writeToFilesystem(
-                $pageView->getTargetFile($permalink->getEvaluated()),
+                $pageView->getTargetFile($permalink->evaluated),
                 $this->buildRepeaterPageViewHTML($template, $pageView, $permalink),
-                BasePageView::REPEATER_TYPE
+                PageViewType::Repeater
             );
         }
     }
 
     /**
      * Write the given $output to the $targetFile as a $fileType PageView.
-     *
-     * @param string $targetFile
-     * @param string $output
-     * @param string $fileType
      */
-    private function writeToFilesystem($targetFile, $output, $fileType)
+    private function writeToFilesystem(string $targetFile, string $output, PageViewType $type): void
     {
         $this->logger->notice('Writing {type} PageView file: {file}', [
-            'type' => $fileType,
+            'type' => $type->value,
             'file' => $targetFile,
         ]);
-        $this->folder->writeFile($targetFile, $output);
+        $this->targetFolder->writeFile($targetFile, $output);
     }
 
     ///
@@ -362,7 +309,7 @@ class Compiler
      *
      * @since 0.1.1
      */
-    private function compileStandardRedirects(PermalinkDocument &$pageView)
+    private function compileStandardRedirects(PermalinkDocument $pageView): void
     {
         $redirects = $pageView->getRedirects();
 
@@ -383,7 +330,7 @@ class Compiler
                 $pageView,
                 $redirectPageView
             );
-            $this->eventDispatcher->dispatch(RedirectPreOutput::NAME, $redirectEvent);
+            $this->eventDispatcher->dispatch($redirectEvent, $redirectEvent::NAME);
 
             $this->compileStaticPageView($redirectPageView);
         }
@@ -392,26 +339,21 @@ class Compiler
     /**
      * Write redirects for expanded redirects.
      *
-     * @param RepeaterPageView $pageView
-     *
      * @since 0.1.1
      */
-    private function compileExpandedRedirects(RepeaterPageView &$pageView)
+    private function compileExpandedRedirects(RepeaterPageView $pageView): void
     {
         $permalinks = $pageView->getRepeaterPermalinks();
 
         /** @var ExpandedValue[] $repeaterRedirect */
         foreach ($pageView->getRepeaterRedirects() as $repeaterRedirect)
         {
-            /**
-             * @var int
-             * @var ExpandedValue $redirect
-             */
+            /** @var ExpandedValue $redirect */
             foreach ($repeaterRedirect as $index => $redirect)
             {
                 $redirectPageView = BasePageView::createRedirect(
-                    $redirect->getEvaluated(),
-                    $permalinks[$index]->getEvaluated(),
+                    $redirect->evaluated,
+                    $permalinks[$index]->evaluated,
                     $this->redirectTemplate
                 );
                 $redirectPageView->evaluateFrontMatter([], [
@@ -419,12 +361,12 @@ class Compiler
                 ]);
 
                 $redirectEvent = new RedirectPreOutput(
-                    $redirect->getEvaluated(),
-                    $permalinks[$index]->getEvaluated(),
+                    $redirect->evaluated,
+                    $permalinks[$index]->evaluated,
                     $pageView,
                     $redirectPageView
                 );
-                $this->eventDispatcher->dispatch(RedirectPreOutput::NAME, $redirectEvent);
+                $this->eventDispatcher->dispatch($redirectEvent, $redirectEvent::NAME);
 
                 $this->compilePageView($redirectPageView);
             }
@@ -438,27 +380,21 @@ class Compiler
     /**
      * Get the compiled HTML for a specific iteration of a repeater PageView.
      *
-     * @param TemplateInterface $template
-     * @param RepeaterPageView  $pageView
-     * @param ExpandedValue     $expandedValue
-     *
      * @since  0.1.1
-     *
-     * @return string
      */
-    private function buildRepeaterPageViewHTML(TemplateInterface &$template, RepeaterPageView &$pageView, ExpandedValue &$expandedValue)
+    private function buildRepeaterPageViewHTML(TemplateInterface $template, RepeaterPageView $pageView, ExpandedValue $expandedValue): string
     {
         $defaultContext = [
             'this' => $pageView->createJail(),
         ];
 
         $pageView->evaluateFrontMatter([
-            'permalink' => $expandedValue->getEvaluated(),
-            'iterators' => $expandedValue->getIterators(),
+            'permalink' => $expandedValue->evaluated,
+            'iterators' => $expandedValue->iterators,
         ]);
 
         $preEvent = new CompilerPreRenderRepeaterPageView($pageView, $expandedValue);
-        $this->eventDispatcher->dispatch(CompilerPreRenderRepeaterPageView::NAME, $preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $template
@@ -466,7 +402,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderRepeaterPageView($pageView, $expandedValue, $output);
-        $this->eventDispatcher->dispatch(CompilerPostRenderRepeaterPageView::NAME, $postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -474,20 +410,16 @@ class Compiler
     /**
      * Get the compiled HTML for a specific ContentItem.
      *
-     * @param CollectableItem|TemplateReadyDocument $twigItem
-     *
      * @since  0.1.1
-     *
-     * @return string
      */
-    private function buildDynamicPageViewHTML(TemplateInterface &$template, &$twigItem)
+    private function buildDynamicPageViewHTML(TemplateInterface $template, ContentItem|DataItem $twigItem): string
     {
         $defaultContext = [
             'this' => $twigItem->createJail(),
         ];
 
         $preEvent = new CompilerPreRenderDynamicPageView($twigItem);
-        $this->eventDispatcher->dispatch(CompilerPreRenderDynamicPageView::NAME, $preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $template
@@ -495,7 +427,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderDynamicPageView($twigItem, $output);
-        $this->eventDispatcher->dispatch(CompilerPostRenderDynamicPageView::NAME, $postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -506,17 +438,15 @@ class Compiler
      * @since  0.1.1
      *
      * @throws TemplateErrorInterface
-     *
-     * @return string
      */
-    private function buildStaticPageViewHTML(StaticPageView &$pageView)
+    private function buildStaticPageViewHTML(StaticPageView $pageView): string
     {
         $defaultContext = [
             'this' => $pageView->createJail(),
         ];
 
         $preEvent = new CompilerPreRenderStaticPageView($pageView);
-        $this->eventDispatcher->dispatch(CompilerPreRenderStaticPageView::NAME, $preEvent);
+        $this->eventDispatcher->dispatch($preEvent, $preEvent::NAME);
 
         $context = array_merge($preEvent->getCustomVariables(), $defaultContext);
         $output = $this
@@ -525,7 +455,7 @@ class Compiler
         ;
 
         $postEvent = new CompilerPostRenderStaticPageView($pageView, $output);
-        $this->eventDispatcher->dispatch(CompilerPostRenderStaticPageView::NAME, $postEvent);
+        $this->eventDispatcher->dispatch($postEvent, $postEvent::NAME);
 
         return $postEvent->getCompiledOutput();
     }
@@ -536,10 +466,8 @@ class Compiler
      * @since  0.1.1
      *
      * @throws TemplateErrorInterface
-     *
-     * @return TemplateInterface
      */
-    private function createTwigTemplate(BasePageView &$pageView)
+    private function createTwigTemplate(BasePageView $pageView): TemplateInterface
     {
         try
         {
@@ -548,7 +476,7 @@ class Compiler
             $this->templateMapping[$template->getTemplateName()] = $pageView->getRelativeFilePath();
 
             $event = new CompilerTemplateCreation($pageView, $template, $this->theme);
-            $this->eventDispatcher->dispatch(CompilerTemplateCreation::NAME, $event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             return $template;
         }

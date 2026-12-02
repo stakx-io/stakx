@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,6 +7,8 @@
 
 namespace allejo\stakx\Document;
 
+use Exception;
+
 /**
  * A document that builds its permalink from FrontMatter data.
  */
@@ -14,23 +16,20 @@ abstract class PermalinkFrontMatterDocument extends FrontMatterDocument implemen
 {
     use PermalinkDocumentTrait;
 
-    /**
-     * {@inheritdoc}
-     */
-    public function buildPermalink($force = false)
+    public function buildPermalink(bool $force = false): void
     {
         if ($this->permalink !== null && !$force)
         {
             return;
         }
 
-        if ($this->frontMatterParser !== null && $this->frontMatterParser->hasExpansion())
+        if ($this->frontMatterParser !== null && $this->frontMatterParser->hasExpansion)
         {
-            throw new \Exception('The permalink for this item has not been set');
+            throw new Exception('The permalink for this item has not been set');
         }
 
-        $permalink = (is_array($this->frontMatter) && isset($this->frontMatter['permalink'])) ?
-            $this->frontMatter['permalink'] : $this->getPathPermalink();
+        $permalink = (is_array($this->frontMatter) && isset($this->frontMatter['permalink']))
+            ? $this->frontMatter['permalink'] : $this->getPathPermalink();
 
         if (is_array($permalink))
         {

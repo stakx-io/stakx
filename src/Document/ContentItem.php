@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,16 +10,16 @@ namespace allejo\stakx\Document;
 use allejo\stakx\MarkupEngine\MarkupEngineInterface;
 use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\TemplateErrorInterface;
+use Override;
 
 class ContentItem extends PermalinkFrontMatterDocument implements CollectableItem, TemplateReadyDocument
 {
     use CollectableItemTrait;
     use TemplateEngineDependent;
 
-    /** @var MarkupEngineInterface */
-    private $markupEngine;
+    private ?MarkupEngineInterface $markupEngine = null;
 
-    public function setMarkupEngine(MarkupEngineManager $manager)
+    public function setMarkupEngine(MarkupEngineManager $manager): void
     {
         $this->markupEngine = $manager->getEngineByExtension($this->getExtension());
     }
@@ -28,10 +28,8 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
     // Permalink management
     ///
 
-    /**
-     * {@inheritdoc}
-     */
-    public function handleSpecialRedirects()
+    #[Override]
+    public function handleSpecialRedirects(): void
     {
         $fm = $this->getFrontMatter();
 
@@ -54,10 +52,9 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
 
     /**
      * @throws TemplateErrorInterface
-     *
-     * @return string
      */
-    public function getContent()
+    #[Override]
+    public function getContent(): string
     {
         if (!$this->bodyContentEvaluated)
         {
@@ -74,13 +71,9 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
         return (string)$this->bodyContent;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createJail()
+    public function createJail(): JailedDocument
     {
-        $whiteListedFunctions = array_merge(self::$whiteListedFunctions, [
-        ]);
+        $whiteListedFunctions = array_merge(self::$whiteListedFunctions, []);
 
         $jailedFunctions = [
             'getCollection' => 'getNamespace',
@@ -89,10 +82,7 @@ class ContentItem extends PermalinkFrontMatterDocument implements CollectableIte
         return new JailedDocument($this, $whiteListedFunctions, $jailedFunctions);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return array_merge($this->getFrontMatter(), [
             'content' => $this->getContent(),

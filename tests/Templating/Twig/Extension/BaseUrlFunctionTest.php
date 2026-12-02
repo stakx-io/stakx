@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -15,29 +15,56 @@ use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\Twig\Extension\BaseUrlFunction;
 use allejo\stakx\Templating\Twig\TwigExtension;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use PHPUnit_Framework_MockObject_MockObject as MockObject;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var \Twig_Environment */
-    private $twig_env;
+    private Environment $twig_env;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
-        /** @var MockObject|MarkupEngineManager $markupEngine */
-        $markupEngine = $this->getMock(MarkupEngineManager::class);
+        $extension = new TwigExtension($this->createStub(MarkupEngineManager::class));
+        $extension->addFunctions([new BaseUrlFunction()]);
 
-        $extension = new TwigExtension($markupEngine);
-        $extension->addFilters([new BaseUrlFunction()]);
-
-        $loader = new \Twig_Loader_Filesystem();
-        $this->twig_env = new \Twig_Environment($loader);
+        $loader = new FilesystemLoader();
+        $this->twig_env = new Environment($loader);
         $this->twig_env->addExtension($extension);
     }
 
-    public static function dataProvider()
+    /**
+     * @param null|array<string, mixed>|StaticPageView|string $assetPath
+     */
+    #[DataProvider('provideBaseUrlFunctionCases')]
+    public function testBaseUrlFunction(string $expected, string $base, array|StaticPageView|string|null $assetPath): void
+    {
+        if ($assetPath instanceof FrontMatterDocument)
+        {
+            $assetPath->evaluateFrontMatter();
+        }
+
+        $this->twig_env->addGlobal('site', [
+            'baseurl' => $base,
+        ]);
+
+        $filter = new BaseUrlFunction();
+        $url = $filter($this->twig_env, $assetPath);
+
+        $this->assertEquals($expected, $url);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideBaseUrlFunctionCases(): iterable
     {
         return [
             ['/toast/link.html', '/toast/', 'link.html'],
@@ -58,39 +85,15 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
             ['/toast/', 'toast', [
                 'some-key' => 'bacon/',
             ]],
-            ['/toast/static/', 'toast', (
+            ['/toast/static/', 'toast',
                 new StaticPageView(new File(
                     fs::appendPath(self::getTestRoot(), 'assets', 'PageViews', 'static.html.twig')
-                ))
-            )],
+                )),
+            ],
         ];
     }
 
-    /**
-     * @dataProvider dataProvider
-     *
-     * @param $expected
-     * @param $base
-     * @param $assetPath
-     */
-    public function testBaseUrlFunction($expected, $base, $assetPath)
-    {
-        if ($assetPath instanceof FrontMatterDocument)
-        {
-            $assetPath->evaluateFrontMatter();
-        }
-
-        $this->twig_env->addGlobal('site', [
-            'baseurl' => $base,
-        ]);
-
-        $filter = new BaseUrlFunction();
-        $url = $filter($this->twig_env, $assetPath);
-
-        $this->assertEquals($expected, $url);
-    }
-
-    public function testUrlFilterAsAbsolute()
+    public function testUrlFilterAsAbsolute(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -102,7 +105,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('http://domain.com/path/', $url);
     }
 
-    public function testUrlFilterAsAbsoluteWithBaseUrl()
+    public function testUrlFilterAsAbsoluteWithBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -115,7 +118,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('http://domain.com/blog/path/', $url);
     }
 
-    public function testUrlFilterAsRelativeWithBaseUrl()
+    public function testUrlFilterAsRelativeWithBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -128,7 +131,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/blog/path/', $url);
     }
 
-    public function testUrlFilterAsRelativeWithNoBaseUrl()
+    public function testUrlFilterAsRelativeWithNoBaseUrl(): void
     {
         $this->twig_env->addGlobal('site', [
             'url' => 'http://domain.com/',
@@ -140,7 +143,7 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/path/', $url);
     }
 
-    public function testUrlFilterAsAbsoluteWithoutUrl()
+    public function testUrlFilterAsAbsoluteWithoutUrl(): void
     {
         $this->twig_env->addGlobal('site', []);
 
@@ -150,7 +153,19 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals('/hello/', $url);
     }
 
-    public static function dataProviderExternalURLs()
+    #[DataProvider('provideUrlFilterWithExternalUrlCases')]
+    public function testUrlFilterWithExternalUrl(string $url): void
+    {
+        $filter = new BaseUrlFunction();
+        $result = $filter($this->twig_env, $url);
+
+        $this->assertEquals($result, $url);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideUrlFilterWithExternalUrlCases(): iterable
     {
         return [
             ['https://google.com'],
@@ -158,16 +173,5 @@ class BaseUrlFunctionTest extends PHPUnit_Stakx_TestCase
             ['ftp://192.180.0.1'],
             ['irc://freenode.net#stakx'],
         ];
-    }
-
-    /**
-     * @dataProvider dataProviderExternalURLs
-     */
-    public function testUrlFilterWithExternalUrl($url)
-    {
-        $filter = new BaseUrlFunction();
-        $result = $filter($this->twig_env, $url);
-
-        $this->assertEquals($result, $url);
     }
 }

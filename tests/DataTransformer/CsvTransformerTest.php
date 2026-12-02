@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,16 +9,21 @@ namespace allejo\stakx\Test\DataTransformer;
 
 use allejo\stakx\DataTransformer\CsvTransformer;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class CsvTransformerTest extends PHPUnit_Stakx_TestCase
 {
-    public function testValidCsvData()
+    public function testValidCsvData(): void
     {
-        $file = <<<FILE
-id,name,gender
-1,John Doe,M
-2,Jane Doe,F
-FILE;
+        $file = <<<'FILE'
+            id,name,gender
+            1,John Doe,M
+            2,Jane Doe,F
+            FILE;
 
         $actual = CsvTransformer::transformData($file);
         $expected = [
@@ -37,11 +42,11 @@ FILE;
         $this->assertEquals($expected, $actual);
     }
 
-    public function testInvalidCsvData()
+    public function testInvalidCsvData(): void
     {
-        $file = <<<FILE
-{ "message": "this is actually json" }
-FILE;
+        $file = <<<'FILE'
+            { "message": "this is actually json" }
+            FILE;
 
         $actual = CsvTransformer::transformData($file);
         $expected = [];

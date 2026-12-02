@@ -1,63 +1,48 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
  * @license   https://github.com/stakx-io/stakx/blob/master/LICENSE.md MIT
  */
 
-namespace allejo\stakx;
+namespace allejo\stakx\Compilation;
 
 use allejo\stakx\Event\BuildProcessComplete;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\WritableFolder;
+use allejo\stakx\Logger;
 use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\Manager\ThemeManager;
+use allejo\stakx\RuntimeStatus;
+use allejo\stakx\Service;
 use allejo\stakx\Templating\TemplateBridgeInterface;
 use Highlight\Highlighter;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class Website
 {
-    private $eventDispatcher;
-    private $templateBridge;
-    private $configuration;
-    private $assetManager;
-    private $compiler;
-    private $logger;
-
     public function __construct(
-        Compiler $compiler,
-        Configuration $configuration,
-        AssetManager $assetManager,
-        TemplateBridgeInterface $templateBridge,
-        EventDispatcherInterface $eventDispatcher,
-        Logger $logger
+        public readonly Compiler $compiler,
+        public readonly Configuration $configuration,
+        private readonly AssetManager $assetManager,
+        private readonly TemplateBridgeInterface $templateBridge,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly LoggerInterface $logger
     ) {
-        $this->eventDispatcher = $eventDispatcher;
-        $this->templateBridge = $templateBridge;
-        $this->configuration = $configuration;
-        $this->assetManager = $assetManager;
-        $this->compiler = $compiler;
-        $this->logger = $logger;
-
-        Service::setOption('theme', $this->getConfiguration()->getTheme());
+        Service::setOption('theme', $this->configuration->getTheme());
 
         $this->configureHighlighter();
-    }
-
-    public function getCompiler()
-    {
-        return $this->compiler;
     }
 
     /**
      * Compile the website.
      *
-     * @return true if the website built successfully
+     * @return bool true if the website built successfully
      */
-    public function build()
+    public function build(): bool
     {
-        if (empty($this->getConfiguration()->getPageViewFolders()))
+        if (empty($this->configuration->getPageViewFolders()))
         {
             $this->logger->error('No PageViews were configured for this site. Check the `pageviews` key in your _config.yml.');
 
@@ -68,26 +53,26 @@ class Website
         $this->createFolderStructure();
 
         // Our output directory
-        $outputDirectory = new WritableFolder($this->getConfiguration()->getTargetFolder());
-        $outputDirectory->setTargetDirectory($this->getConfiguration()->getBaseUrl());
+        $outputDirectory = new WritableFolder($this->configuration->getTargetFolder());
+        $outputDirectory->setTargetDirectory($this->configuration->getBaseUrl());
 
         // Compile everything
-        $theme = $this->getConfiguration()->getTheme();
+        $theme = $this->configuration->getTheme();
 
-        $this->compiler->setTargetFolder($outputDirectory);
-        $this->compiler->setThemeName($theme);
+        $this->compiler->targetFolder = $outputDirectory;
+        $this->compiler->theme = $theme;
         $this->compiler->compileAll();
 
         if (Service::hasRunTimeFlag(RuntimeStatus::IN_PROFILE_MODE))
         {
             if (!$this->templateBridge->hasProfiler())
             {
-                $this->logger->writeln('This template engine currently does not support a profiler.');
+                $this->writeln('This template engine currently does not support a profiler.');
             }
             else
             {
                 $profilerText = $this->templateBridge->getProfilerOutput($this->compiler);
-                $this->logger->writeln($profilerText);
+                $this->writeln($profilerText);
             }
         }
 
@@ -95,7 +80,7 @@ class Website
         // make up the source of a stakx website
         $assetsToIgnore = array_merge(
             Configuration::$stakxSourceFiles,
-            $this->getConfiguration()->getExcludes()
+            $this->configuration->getExcludes()
         );
 
         //
@@ -103,38 +88,47 @@ class Website
         //
         if ($theme !== null)
         {
-            $this->logger->notice("Looking for '${theme}' theme...");
+            $this->logger->notice("Looking for '{$theme}' theme...");
 
             $tm = new ThemeManager($theme, $this->eventDispatcher, $this->logger);
-            $tm->configureFinder($this->getConfiguration()->getIncludes(), $assetsToIgnore);
-            $tm->setFolder($outputDirectory);
+            $tm->configureFinder($this->configuration->getIncludes(), $assetsToIgnore);
+            $tm->outputDirectory = $outputDirectory;
             $tm->copyFiles();
         }
 
         //
         // Static file management
         //
-        $this->assetManager->configureFinder($this->getConfiguration()->getIncludes(), $assetsToIgnore);
-        $this->assetManager->setFolder($outputDirectory);
+        $this->assetManager->configureFinder($this->configuration->getIncludes(), $assetsToIgnore);
+        $this->assetManager->outputDirectory = $outputDirectory;
         $this->assetManager->copyFiles();
 
-        $this->eventDispatcher->dispatch(BuildProcessComplete::NAME, new BuildProcessComplete());
+        $this->eventDispatcher->dispatch(new BuildProcessComplete(), BuildProcessComplete::NAME);
+
+        return true;
     }
 
     /**
-     * @return Configuration
+     * Write a message directly to the console, regardless of verbosity, when possible.
      */
-    public function getConfiguration()
+    private function writeln(string $message): void
     {
-        return $this->configuration;
+        if ($this->logger instanceof Logger)
+        {
+            $this->logger->writeln($message);
+
+            return;
+        }
+
+        $this->logger->notice($message);
     }
 
     /**
      * Prepare the Stakx environment by creating necessary cache folders.
      */
-    private function createFolderStructure()
+    private function createFolderStructure(): void
     {
-        $targetDir = fs::absolutePath($this->getConfiguration()->getTargetFolder());
+        $targetDir = fs::absolutePath($this->configuration->getTargetFolder());
 
         if (!Service::hasRunTimeFlag(RuntimeStatus::BOOT_WITHOUT_CLEAN))
         {
@@ -153,9 +147,9 @@ class Website
     /**
      * Configure the Highlighter object for highlighting code blocks.
      */
-    private function configureHighlighter()
+    private function configureHighlighter(): void
     {
-        $enabled = $this->getConfiguration()->isHighlighterEnabled();
+        $enabled = $this->configuration->isHighlighterEnabled();
 
         if (!$enabled)
         {
@@ -164,11 +158,12 @@ class Website
 
         Service::setRuntimeFlag(RuntimeStatus::USING_HIGHLIGHTER);
 
-        if ($this->getConfiguration()->isHighlighterUsingLineNumbers()) {
+        if ($this->configuration->isHighlighterUsingLineNumbers())
+        {
             Service::setRuntimeFlag(RuntimeStatus::USING_LINE_NUMBERS);
         }
 
-        foreach ($this->getConfiguration()->getHighlighterCustomLanguages() as $lang => $path)
+        foreach ($this->configuration->getHighlighterCustomLanguages() as $lang => $path)
         {
             $fullPath = fs::absolutePath($path);
 
@@ -177,6 +172,7 @@ class Website
                 $this->logger->warning('The following language definition could not be found: {lang}', [
                     'lang' => $path,
                 ]);
+
                 continue;
             }
 

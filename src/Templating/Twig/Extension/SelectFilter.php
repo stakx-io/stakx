@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,7 +12,12 @@ use Twig\TwigFilter;
 
 class SelectFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($array, $key, $flatten = true, $distinct = true, $ignore_null = true)
+    /**
+     * @param iterable<mixed> $array
+     *
+     * @return array<mixed>
+     */
+    public function __invoke(iterable $array, string $key, bool $flatten = true, bool $distinct = true, bool $ignore_null = true): array
     {
         $results = [];
 
@@ -39,7 +44,7 @@ class SelectFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $results;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('select', new self());
     }

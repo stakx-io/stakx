@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,7 +7,7 @@
 
 namespace allejo\stakx\Manager;
 
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Event\CollectionDefinitionAdded;
@@ -19,48 +19,27 @@ use allejo\stakx\Filesystem\FileExplorerDefinition;
 use allejo\stakx\Filesystem\Folder;
 use allejo\stakx\MarkupEngine\MarkupEngineManager;
 use allejo\stakx\Templating\TemplateBridgeInterface;
+use Override;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * The class that reads and saves information about all of the collections.
  */
 class CollectionManager extends TrackingManager
 {
-    /** @var string[][] A copy of the collection definitions to be available for later usage. */
-    private $collectionDefinitions;
-    /** @var MarkupEngineManager */
-    private $markupEngineManager;
-    /** @var Configuration */
-    private $configuration;
-    /** @var EventDispatcherInterface */
-    private $eventDispatcher;
-    /** @var TemplateBridgeInterface */
-    private $templateBridge;
-    /** @var LoggerInterface */
-    private $logger;
+    /** @var array<array{name: string, folder: string}> A copy of the collection definitions to be available for later usage. */
+    private array $collectionDefinitions = [];
 
     /**
      * CollectionManager constructor.
      */
-    public function __construct(
-        MarkupEngineManager $markupEngineManager,
-        Configuration $configuration,
-        TemplateBridgeInterface $templateBridge,
-        EventDispatcherInterface $eventDispatcher,
-        LoggerInterface $logger
-    ) {
-        $this->markupEngineManager = $markupEngineManager;
-        $this->configuration = $configuration;
-        $this->eventDispatcher = $eventDispatcher;
-        $this->templateBridge = $templateBridge;
-        $this->logger = $logger;
+    public function __construct(private readonly MarkupEngineManager $markupEngineManager, private readonly Configuration $configuration, private readonly TemplateBridgeInterface $templateBridge, private readonly EventDispatcherInterface $eventDispatcher, private readonly LoggerInterface $logger)
+    {
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function compileManager()
+    #[Override]
+    public function compileManager(): void
     {
         if (!$this->configuration->hasCollections())
         {
@@ -86,7 +65,7 @@ class CollectionManager extends TrackingManager
      *
      * @return ContentItem[][]
      */
-    public function &getCollections()
+    public function &getCollections(): array
     {
         return $this->trackedItems;
     }
@@ -94,17 +73,13 @@ class CollectionManager extends TrackingManager
     /**
      * Get a ContentItem from a Collection passed on it's path.
      *
-     * @param string $filePath
-     *
      * @throws TrackedItemNotFoundException
-     *
-     * @return ContentItem
      */
-    public function &getContentItem($filePath)
+    public function &getContentItem(string $filePath): ContentItem
     {
         if (!isset($this->trackedItemsFlattened[$filePath]))
         {
-            throw new TrackedItemNotFoundException("The ContentItem at '$filePath' was not found.");
+            throw new TrackedItemNotFoundException("The ContentItem at '{$filePath}' was not found.");
         }
 
         return $this->trackedItemsFlattened[$filePath];
@@ -115,21 +90,19 @@ class CollectionManager extends TrackingManager
      *
      * @return JailedDocument[][]
      */
-    public function getJailedCollections()
+    public function getJailedCollections(): array
     {
-        return self::getJailedTrackedItems($this->trackedItemsFlattened, function ($contentItem) {
-            return $contentItem['basename'];
-        });
+        return self::getJailedTrackedItems($this->trackedItemsFlattened, fn ($contentItem) => $contentItem['basename']);
     }
 
     /**
      * Parse every collection and store them in the manager.
      *
-     * @param string[][] $collections An array of definitions for collections
+     * @param null|array<array{name: string, folder: string}> $collections An array of definitions for collections
      */
-    public function parseCollections($collections)
+    public function parseCollections(?array $collections): void
     {
-        if ($collections == null || empty($collections))
+        if (empty($collections))
         {
             $this->logger->debug('No collections found, nothing to parse.');
 
@@ -143,8 +116,6 @@ class CollectionManager extends TrackingManager
          *
          * $collection['name']   string The name of the collection
          *            ['folder'] string The folder where this collection has its ContentItems
-         *
-         * @var array
          */
         foreach ($collections as $collection)
         {
@@ -155,7 +126,7 @@ class CollectionManager extends TrackingManager
             $folder = new Folder($collection['folder']);
 
             $event = new CollectionDefinitionAdded($collection['name'], $folder);
-            $this->eventDispatcher->dispatch(CollectionDefinitionAdded::NAME, $event);
+            $this->eventDispatcher->dispatch($event, $event::NAME);
 
             // Only fetch ContentItems with supported extensions
             $def = new FileExplorerDefinition($folder);
@@ -171,10 +142,8 @@ class CollectionManager extends TrackingManager
         }
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createNewItem($filePath)
+    #[Override]
+    public function createNewItem(File $filePath): ContentItem
     {
         $collection = $this->getCollectionNameFromPath($filePath);
 
@@ -183,17 +152,17 @@ class CollectionManager extends TrackingManager
         ]);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function refreshItem($filePath)
+    #[Override]
+    public function refreshItem(File $filePath): mixed
     {
+        return null;
     }
 
     /**
-     * {@inheritdoc}
+     * @param array<string, mixed> $options
      */
-    protected function handleTrackableItem(File $filePath, array $options = [])
+    #[Override]
+    protected function handleTrackableItem(File $filePath, array $options = []): ContentItem
     {
         $collectionName = $options['namespace'];
 
@@ -213,28 +182,19 @@ class CollectionManager extends TrackingManager
         ]);
 
         $event = new CollectionItemAdded($contentItem);
-        $this->eventDispatcher->dispatch(CollectionItemAdded::NAME, $event);
+        $this->eventDispatcher->dispatch($event, $event::NAME);
 
         return $contentItem;
     }
 
     /**
      * Get the name of the Collection this ContentItem belongs to based on its location.
-     *
-     * @param File $file
-     *
-     * @return string
      */
-    private function getCollectionNameFromPath(File $file)
+    private function getCollectionNameFromPath(File $file): string
     {
         $folders = array_column($this->collectionDefinitions, 'folder');
         $index = array_search($file->getRelativeParentFolder(), $folders);
 
-        if (isset($this->collectionDefinitions[$index]['name']))
-        {
-            return $this->collectionDefinitions[$index]['name'];
-        }
-
-        return '';
+        return $this->collectionDefinitions[$index]['name'] ?? '';
     }
 }

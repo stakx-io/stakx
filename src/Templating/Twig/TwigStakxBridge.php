@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,53 +7,35 @@
 
 namespace allejo\stakx\Templating\Twig;
 
-use allejo\stakx\Compiler;
+use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Templating\TemplateBridgeInterface;
-use Psr\Log\LoggerInterface;
+use Psr\Log\LoggerAwareTrait;
 use Twig\Environment;
 use Twig\Error\Error;
+use Twig\Profiler\Profile;
 
 class TwigStakxBridge implements TemplateBridgeInterface
 {
-    private $twig;
-    private $logger;
+    use LoggerAwareTrait;
 
-    /** @var \Twig_Profiler_Profile */
-    private $profiler;
+    private ?Profile $profiler = null;
 
-    public function __construct(Environment $twig)
+    public function __construct(private readonly Environment $twig)
     {
-        $this->twig = $twig;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setLogger(LoggerInterface $logger)
-    {
-        $this->logger = $logger;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function setGlobalVariable($key, $value)
+    public function setGlobalVariable(string $key, mixed $value): void
     {
         $this->twig->addGlobal($key, $value);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function clearTemplateCache()
+    public function clearTemplateCache(): void
     {
-        $this->twig->clearTemplateCache();
+        // Twig 3 has no API to flush its in-memory template cache. In serve mode, TwigFileLoader includes a file's
+        // modification time in its cache key, so modified templates are recompiled without needing this.
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createTemplate($templateContent)
+    public function createTemplate(string $templateContent): TwigTemplate
     {
         try
         {
@@ -68,14 +50,14 @@ class TwigStakxBridge implements TemplateBridgeInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @return string[]
      */
-    public function getAssortmentDependencies($namespace, $bodyContent)
+    public function getAssortmentDependencies(string $namespace, string $bodyContent): array
     {
         // To see what this regex should match and what shouldn't be see:
-        //     tests/allejo/stakx/Test/FrontMatter/FrontMatterDocumentTest.php
+        //     tests/FrontMatter/FrontMatterDocumentTest.php
 
-        $regex = "/{[{%].*?(?:$namespace)(?:\.|\[['\"])?([^_][^\W]+)?(?:\.|['\"]\])?[^_=]*?[%}]}/";
+        $regex = "/{[{%].*?(?:{$namespace})(?:\\.|\\[['\"])?([^_][^\\W]+)?(?:\\.|['\"]\\])?[^_=]*?[%}]}/";
         $results = [];
 
         preg_match_all($regex, $bodyContent, $results);
@@ -84,11 +66,11 @@ class TwigStakxBridge implements TemplateBridgeInterface
     }
 
     /**
-     * {@inheritdoc}
+     * @return string[]
      */
-    public function getTemplateImportDependencies($bodyContent)
+    public function getTemplateImportDependencies(string $bodyContent): array
     {
-        $regex = "/{%\s?(?:import|from|include)\s?['\"](.+)['\"].+/";
+        $regex = "/{%\\s?(?:import|from|include)\\s?['\"](.+)['\"].+/";
         $results = [];
 
         preg_match_all($regex, $bodyContent, $results);
@@ -101,29 +83,20 @@ class TwigStakxBridge implements TemplateBridgeInterface
         return array_unique($results[1]);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function hasProfiler()
+    public function hasProfiler(): bool
     {
         return $this->profiler !== null;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setProfiler($profiler)
+    public function setProfiler(?object $profiler): void
     {
         $this->profiler = $profiler;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getProfilerOutput(Compiler $compiler)
+    public function getProfilerOutput(Compiler $compiler): string
     {
         $dumper = new TwigTextProfiler();
-        $dumper->setTemplateMappings($compiler->getTemplateMappings());
+        $dumper->templateMappings = $compiler->templateMapping ?? [];
 
         return $dumper->dump($this->profiler);
     }

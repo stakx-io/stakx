@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,52 +12,58 @@ use allejo\stakx\FrontMatter\Exception\YamlVariableUndefinedException;
 use allejo\stakx\FrontMatter\ExpandedValue;
 use allejo\stakx\FrontMatter\FrontMatterParser;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use DateTime;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\Yaml\Yaml;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
 {
-    public function testPrimitiveVariableUndefinedThrowsException()
+    public function testPrimitiveVariableUndefinedThrowsException(): void
     {
-        $this->setExpectedException(YamlVariableUndefinedException::class);
+        $this->expectException(YamlVariableUndefinedException::class);
 
         $frontMatter = [
-            'var' => '%undefinedVar',
+            'var' => '{{undefinedVar}}',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
     }
 
-    public function testComplexVariableUndefinedThrowsException()
+    public function testComplexVariableUndefinedThrowsException(): void
     {
-        $this->setExpectedException(YamlVariableUndefinedException::class);
+        $this->expectException(YamlVariableUndefinedException::class);
 
         $frontMatter = [
-            'var' => '%{site.undefinedVar}',
+            'var' => '{{site.undefinedVar}}',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
     }
 
-    public function testVariableStringReplacement()
+    public function testVariableStringReplacement(): void
     {
         $eval = 'variable value';
         $frontMatter = [
             'myVar' => $eval,
-            'evaluated' => '%myVar butter',
+            'evaluated' => '{{myVar}} butter',
         ];
 
         $fmp = new FrontMatterParser($frontMatter);
         $fmp->parse();
 
         $this->assertEquals($eval . ' butter', $frontMatter['evaluated']);
-        $this->assertFalse($fmp->hasExpansion());
+        $this->assertFalse($fmp->hasExpansion);
     }
 
-    public function testExternalVariableStringReplacement()
+    public function testExternalVariableStringReplacement(): void
     {
         $eval = 'My Super Site';
         $frontMatter = [
-            'evaluated' => '%{site.title}',
+            'evaluated' => '{{site.title}}',
         ];
 
         $fmp = new FrontMatterParser($frontMatter);
@@ -71,35 +77,35 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         $this->assertEquals($eval, $frontMatter['evaluated']);
     }
 
-    public function testVariableIntReplacement()
+    public function testVariableIntReplacement(): void
     {
         $eval = 5154;
         $frontMatter = [
             'myVar' => $eval,
-            'evaluated' => '%myVar1200',
+            'evaluated' => '{{myVar}}1200',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(51541200, $frontMatter['evaluated']);
     }
 
-    public function testVariableBoolReplacementThrowsException()
+    public function testVariableBoolReplacementThrowsException(): void
     {
-        $this->setExpectedException(YamlUnsupportedVariableException::class);
+        $this->expectException(YamlUnsupportedVariableException::class);
 
         $eval = true;
         $frontMatter = [
             'myVar' => $eval,
-            'evaluated' => '%myVar',
+            'evaluated' => '{{myVar}}',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
     }
 
-    public function testVariableArrayReplacementThrowsException()
+    public function testVariableArrayReplacementThrowsException(): void
     {
-        $this->setExpectedException(YamlUnsupportedVariableException::class);
+        $this->expectException(YamlUnsupportedVariableException::class);
 
         $frontMatter = [
             'myVar' => [
@@ -107,15 +113,15 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
                 'two',
                 'three',
             ],
-            'evaluated' => '%myVar',
+            'evaluated' => '{{myVar}}',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
     }
 
-    public function testMultidimensionalArrayValueExpansionThrowsException()
+    public function testMultidimensionalArrayValueExpansionThrowsException(): void
     {
-        $this->setExpectedException(YamlUnsupportedVariableException::class);
+        $this->expectException(YamlUnsupportedVariableException::class);
 
         $frontMatter = [
             'languages' => [
@@ -124,27 +130,27 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
                     'fr',
                 ],
             ],
-            'permalink' => '/blog/%languages/',
+            'permalink' => '/blog/{{languages}}/',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
     }
 
-    public function testExpandedValueAsString()
+    public function testExpandedValueAsString(): void
     {
         $val = '/blog/en/';
         $eval = new ExpandedValue($val);
         $this->assertEquals($val, (string)$eval);
     }
 
-    public function testVariableStringValueExpansion()
+    public function testVariableStringValueExpansion(): void
     {
         $frontMatter = [
             'languages' => [
                 'en',
                 'fr',
             ],
-            'permalink' => '/blog/%languages/',
+            'permalink' => '/blog/{{languages}}/',
         ];
 
         $fmp = new FrontMatterParser($frontMatter);
@@ -167,13 +173,28 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
-    public function testVariableStringValueExpansionFromExternalVariables()
+    public function testVariableExpansionWithNonStringScalars(): void
     {
         $frontMatter = [
-            'permalink' => '/categories/%{site.categories}/',
+            'versions' => [1.5, true],
+            'permalink' => '/docs/{{versions}}/',
+        ];
+
+        $fmp = new FrontMatterParser($frontMatter);
+        $fmp->parse();
+
+        $permalinks = array_map(static fn (ExpandedValue $value): string => $value->evaluated, $frontMatter['permalink'][0]);
+
+        $this->assertEquals(['/docs/1.5/', '/docs/1/'], $permalinks);
+    }
+
+    public function testVariableStringValueExpansionFromExternalVariables(): void
+    {
+        $frontMatter = [
+            'permalink' => '/categories/{{site.categories}}/',
         ];
 
         $fmp = new FrontMatterParser($frontMatter);
@@ -203,10 +224,10 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
-    public function testVariableMultipleStringValueExpansion()
+    public function testVariableMultipleStringValueExpansion(): void
     {
         $frontMatter = [
             'status' => [
@@ -217,7 +238,7 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
                 'en',
                 'fr',
             ],
-            'permalink' => '/blog/%languages/%status/',
+            'permalink' => '/blog/{{languages}}/{{status}}/',
         ];
         $fmp = new FrontMatterParser($frontMatter);
         $fmp->parse();
@@ -252,10 +273,10 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
-    public function testVariableArrayValueExpansion()
+    public function testVariableArrayValueExpansion(): void
     {
         $frontMatter = [
             'languages' => [
@@ -263,8 +284,8 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
                 'fr',
             ],
             'permalink' => [
-                '/blog/%languages/',
-                '/el-blog/%languages/',
+                '/blog/{{languages}}/',
+                '/el-blog/{{languages}}/',
             ],
         ];
 
@@ -298,36 +319,36 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
         ];
 
         $this->assertEquals($expected, $frontMatter);
-        $this->assertTrue($fmp->hasExpansion());
+        $this->assertTrue($fmp->hasExpansion);
     }
 
-    public function testSpecialFieldsDataAsDateTime()
+    public function testSpecialFieldsDataAsDateTime(): void
     {
         $frontMatter = [
-            'date' => new \DateTime('2016-05-31'),
+            'date' => new DateTime('2016-05-31'),
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(2016, $frontMatter['year']);
         $this->assertEquals(5, $frontMatter['month']);
         $this->assertEquals(31, $frontMatter['day']);
     }
 
-    public function testSpecialFieldsDateAsString()
+    public function testSpecialFieldsDateAsString(): void
     {
         $frontMatter = [
             'date' => '2016-01-26',
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(2016, $frontMatter['year']);
         $this->assertEquals(1, $frontMatter['month']);
         $this->assertEquals(26, $frontMatter['day']);
     }
 
-    public function testSpecialFieldsDateAsEpochLosAngeles()
+    public function testSpecialFieldsDateAsEpochLosAngeles(): void
     {
         date_default_timezone_set('America/Los_Angeles');
 
@@ -336,14 +357,14 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
             'date' => 1457395200,
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(2016, $frontMatter['year']);
         $this->assertEquals(3, $frontMatter['month']);
         $this->assertEquals(7, $frontMatter['day']);
     }
 
-    public function testSpecialFieldsDateAsEpochUTC()
+    public function testSpecialFieldsDateAsEpochUTC(): void
     {
         date_default_timezone_set('UTC');
 
@@ -352,60 +373,107 @@ class FrontMatterParserTest extends PHPUnit_Stakx_TestCase
             'date' => 1457395200,
         ];
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(2016, $frontMatter['year']);
         $this->assertEquals(3, $frontMatter['month']);
         $this->assertEquals(8, $frontMatter['day']);
     }
 
-    public function testSpecialFieldsDateFromYaml()
+    public function testSpecialFieldsDateFromYaml(): void
     {
         $frontMatter = Yaml::parse("date: '2016-02-28'");
 
-        (new FrontMatterParser($frontMatter))->parse();
+        new FrontMatterParser($frontMatter)->parse();
 
         $this->assertEquals(2016, $frontMatter['year']);
         $this->assertEquals(2, $frontMatter['month']);
         $this->assertEquals(28, $frontMatter['day']);
     }
 
-    public function testSpecialKeyBaseNameDefinedByParser()
+    public function testSpecialKeyBaseNameDefinedByParser(): void
     {
         $frontMatter = [
-            'myVar' => '/blog/%basename/',
+            'myVar' => '/blog/{{basename}}/',
         ];
 
-        (new FrontMatterParser($frontMatter, [
+        new FrontMatterParser($frontMatter, [
             'basename' => 'hello-world',
-        ]))->parse();
+        ])->parse();
 
         $this->assertEquals('/blog/hello-world/', $frontMatter['myVar']);
     }
 
-    public function testSpecialKeyFileNameDefinedByParser()
+    public function testSpecialKeyFileNameDefinedByParser(): void
     {
         $frontMatter = [
-            'myVar' => '/blog/%filename/',
+            'myVar' => '/blog/{{filename}}/',
         ];
 
-        (new FrontMatterParser($frontMatter, [
+        new FrontMatterParser($frontMatter, [
             'filename' => 'hello-world.md',
-        ]))->parse();
+        ])->parse();
 
         $this->assertEquals('/blog/hello-world.md/', $frontMatter['myVar']);
     }
 
-    public function testSpecialKeyTakesPrecedenceOverFrontMatter()
+    public function testSpecialKeyTakesPrecedenceOverFrontMatter(): void
     {
         $frontMatter = [
             'value' => 'foo',
         ];
 
-        (new FrontMatterParser($frontMatter, [
+        new FrontMatterParser($frontMatter, [
             'value' => 'bar',
-        ]))->parse();
+        ])->parse();
 
         $this->assertEquals('bar', $frontMatter['value']);
+    }
+
+    public function testTransformVariableSyntaxFromOldToNew(): void
+    {
+        // Test primitive variable transformation
+        $input1 = 'Hello %variable world';
+        $expected1 = 'Hello {{variable}} world';
+        $this->assertEquals($expected1, FrontMatterParser::transformVariableSyntax($input1));
+
+        // Test complex variable transformation
+        $input2 = 'Value from %{site.title}';
+        $expected2 = 'Value from {{site.title}}';
+        $this->assertEquals($expected2, FrontMatterParser::transformVariableSyntax($input2));
+
+        // Test mixed transformation
+        $input3 = 'Mix %variable with %{site.nested.value}';
+        $expected3 = 'Mix {{variable}} with {{site.nested.value}}';
+        $this->assertEquals($expected3, FrontMatterParser::transformVariableSyntax($input3));
+
+        // Test with spaces around variables
+        $input4 = 'Spaces {{ variable }} around';
+        $expected4 = 'Spaces {{ variable }} around';
+        $this->assertEquals($expected4, FrontMatterParser::transformVariableSyntax($input4));
+
+        // Test escaped variables should not be transformed
+        $input5 = 'Escaped \%variable and \%{site.value}';
+        $expected5 = 'Escaped \%variable and \%{site.value}';
+        $this->assertEquals($expected5, FrontMatterParser::transformVariableSyntax($input5));
+    }
+
+    public function testNewSyntaxVariablesWithSpaces(): void
+    {
+        $eval = 'variable value';
+        $frontMatter = [
+            'myVar' => $eval,
+            'evaluated1' => '{{myVar}} butter',        // No spaces
+            'evaluated2' => '{{ myVar }} butter',       // With spaces
+            'evaluated3' => '{{  myVar  }} butter',    // Multiple spaces
+        ];
+
+        $fmp = new FrontMatterParser($frontMatter);
+        $fmp->parse();
+
+        $this->assertEquals($eval . ' butter', $frontMatter['evaluated1']);
+        $this->assertEquals($eval . ' butter', $frontMatter['evaluated2']);
+        $this->assertEquals($eval . ' butter', $frontMatter['evaluated3']);
+        $this->assertFalse($fmp->hasExpansion);
     }
 }

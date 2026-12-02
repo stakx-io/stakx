@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,15 +7,85 @@
 
 namespace allejo\stakx\Test;
 
-use allejo\stakx\Compiler;
+use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Templating\Twig\TwigStakxBridgeFactory;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class CompilerTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProvider_StaticAndRepeaterPageViews()
+    /**
+     * @param array<mixed> $sourcePages
+     * @param array<mixed> $expectedFiles
+     */
+    #[DataProvider('provideCompileStaticAndRepeaterPageViewsCases')]
+    public function testCompileStaticAndRepeaterPageViews(array $sourcePages, array $expectedFiles): void
+    {
+        $filesystem = [
+            '_pages' => [],
+            '_site' => [],
+        ];
+
+        foreach ($sourcePages as $sourceFile)
+        {
+            $filesystem['_pages'][$sourceFile['filename']] = $this->buildFrontMatterTemplate($sourceFile['frontmatter'], $sourceFile['contents']);
+        }
+
+        vfsStream::create($filesystem);
+
+        $pageManager = new PageManager(
+            $this->getMockConfiguration(),
+            $this->getMockCollectionManager(),
+            $this->getMockDataManager(),
+            $this->getMockAssetManager(),
+            $this->getMockEventDistpatcher(),
+            $this->getMockLogger()
+        );
+        $pageManager->parsePageViews([
+            $this->rootDir->getChild('_pages')->url(),
+        ]);
+
+        $twigBridge = TwigStakxBridgeFactory::createTwigEnvironment(
+            $this->getMockConfiguration(),
+            $this->getMockTwigExtension(),
+            $this->getMockLogger()
+        );
+
+        $folder = new WritableFolder($this->rootDir->getChild('_site')->url());
+
+        $compiler = new Compiler(
+            $twigBridge,
+            $this->getMockConfiguration(),
+            $this->getMockCollectionManager(),
+            $this->getMockDataManager(),
+            $this->getMockMenuManager(),
+            $pageManager,
+            $this->getMockEventDistpatcher(),
+            $this->getMockLogger()
+        );
+        $compiler->targetFolder = $folder;
+        $compiler->compileAll();
+
+        foreach ($expectedFiles as $expectedFile)
+        {
+            $uri = vfsStream::url('root/_site' . $expectedFile['path']);
+
+            $this->assertFileExists($uri);
+            $this->assertFileContains($expectedFile['body'], $uri);
+        }
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideCompileStaticAndRepeaterPageViewsCases(): iterable
     {
         return [
             // Static page with single explicit URL with custom extension
@@ -48,11 +118,11 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                         'contents' => 'Page body',
                     ],
                 ],
-                'expectedFiles'=> [
+                'expectedFiles' => [
                     [
                         'path' => '/toast.html',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -65,13 +135,13 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                             'permalink' => '/tester',
                         ],
                         'contents' => 'Page body',
-                    ]
+                    ],
                 ],
-                'expectedFiles'=> [
+                'expectedFiles' => [
                     [
                         'path' => '/tester',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -90,7 +160,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                     [
                         'path' => '/tester/index.html',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -103,7 +173,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                             'permalink' => '/parent/child/toast.html',
                         ],
                         'contents' => 'Page body',
-                    ]
+                    ],
                 ],
                 'expectedFiles' => [
                     [
@@ -128,7 +198,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                     [
                         'path' => '/parent/child/toast/index.html',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -173,7 +243,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                     [
                         'path' => '/release-0.1.0-name/index.html',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -192,7 +262,7 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                     [
                         'path' => '/permalnk-a-w3rd-c4r/index.html',
                         'body' => 'Page body',
-                    ]
+                    ],
                 ],
             ],
 
@@ -332,68 +402,5 @@ class CompilerTest extends PHPUnit_Stakx_TestCase
                 ],
             ],
         ];
-    }
-
-    /**
-     * @dataProvider dataProvider_StaticAndRepeaterPageViews
-     *
-     * @param array $sourcePages
-     * @param array $expectedFiles
-     */
-    public function testCompileStaticAndRepeaterPageViews(array $sourcePages, array $expectedFiles)
-    {
-        $filesystem = [
-            '_pages' => [],
-            '_site' => [],
-        ];
-
-        foreach ($sourcePages as $sourceFile)
-        {
-            $filesystem['_pages'][$sourceFile['filename']] = $this->buildFrontMatterTemplate($sourceFile['frontmatter'], $sourceFile['contents']);
-        }
-
-        vfsStream::create($filesystem);
-
-        $pageManager = new PageManager(
-            $this->getMockConfiguration(),
-            $this->getMockCollectionManager(),
-            $this->getMockDataManager(),
-            $this->getMockAssetManager(),
-            $this->getMockEventDistpatcher(),
-            $this->getMockLogger()
-        );
-        $pageManager->parsePageViews([
-            $this->rootDir->getChild('_pages')->url(),
-        ]);
-
-        $twigBridge = TwigStakxBridgeFactory::createTwigEnvironment(
-            $this->getMockConfiguration(),
-            $this->getMockTwigExtension(),
-            $this->getMockLogger()
-        );
-
-        $folder = new WritableFolder($this->rootDir->getChild('_site')->url());
-
-        $compiler = new Compiler(
-            $twigBridge,
-            $this->getMockConfiguration(),
-            $this->getMockCollectionManager(),
-            $this->getMockDataManager(),
-            $this->getMockMenuManager(),
-            $pageManager,
-            $this->getMockRedirectMapper(),
-            $this->getMockEventDistpatcher(),
-            $this->getMockLogger()
-        );
-        $compiler->setTargetFolder($folder);
-        $compiler->compileAll();
-
-        foreach ($expectedFiles as $expectedFile)
-        {
-            $uri = vfsStream::url('root/_site' . $expectedFile['path']);
-
-            $this->assertFileExists($uri);
-            $this->assertFileContains($expectedFile['body'], $uri);
-        }
     }
 }

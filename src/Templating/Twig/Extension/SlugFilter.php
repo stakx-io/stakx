@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,15 +12,12 @@ use Twig\TwigFilter;
 
 class SlugFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($str)
+    public function __invoke(?string $str): string
     {
-        return __::slug($str);
+        return __::slug($str ?? '');
     }
 
-    /**
-     * @return TwigFilter
-     */
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('slug', new self());
     }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,11 +9,13 @@ namespace allejo\stakx\Templating\Twig;
 
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
+use Override;
 use Twig\Loader\FilesystemLoader;
 
 class TwigFileLoader extends FilesystemLoader
 {
-    public function getCacheKey($name)
+    #[Override]
+    public function getCacheKey(string $name): string
     {
         $template = $this->findTemplate($name);
 

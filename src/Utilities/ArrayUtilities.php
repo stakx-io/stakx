@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,21 +10,11 @@ namespace allejo\stakx\Utilities;
 abstract class ArrayUtilities
 {
     /**
-     * @param array $array
-     *
-     * @return bool
+     * @param array<mixed> $array
      */
-    public static function is_multidimensional(array &$array)
+    public static function is_multidimensional(array &$array): bool
     {
-        foreach ($array as &$element)
-        {
-            if (is_array($element))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($array, fn ($element): bool => is_array($element));
     }
 
     /**
@@ -40,22 +30,12 @@ abstract class ArrayUtilities
      * )
      * ```
      *
-     * @param array  $arr
-     * @param string $indexKey The key to consider the index
-     *
-     * @return bool
+     * @param array<mixed> $arr
+     * @param string       $indexKey The key to consider the index
      */
-    public static function array_can_be_indexed(array &$arr, $indexKey)
+    public static function array_can_be_indexed(array &$arr, string $indexKey): bool
     {
-        foreach ($arr as &$value)
-        {
-            if (isset($value[$indexKey]) && is_scalar($value[$indexKey]))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($arr, fn ($value): bool => isset($value[$indexKey]) && is_scalar($value[$indexKey]));
     }
 
     /**
@@ -71,14 +51,13 @@ abstract class ArrayUtilities
      * )
      * ```
      *
-     * @param array  $arr
-     * @param string $indexKey
+     * @param array<mixed> $arr
      *
      * @see    ArrayUtilities::array_can_be_indexed()
      *
-     * @return array The original array but each element's key will be the value of the element's key value
+     * @return array<mixed> The original array but each element's key will be the value of the element's key value
      */
-    public static function array_index_by_key(array &$arr, $indexKey)
+    public static function array_index_by_key(array &$arr, string $indexKey): array
     {
         $result = [];
 
@@ -96,15 +75,15 @@ abstract class ArrayUtilities
     /**
      * Merge two arrays together while respecting possible indexing.
      *
-     * @param array  $arr1     The first array
-     * @param array  $arr2     The values in this array will overwrite the respective values from $arr2
-     * @param string $indexKey The key to respect when indexing
+     * @param array<mixed> $arr1     The first array
+     * @param array<mixed> $arr2     The values in this array will overwrite the respective values from $arr2
+     * @param string       $indexKey The key to respect when indexing
      *
      * @see    ArrayUtilities::array_index_by_key()
      *
-     * @return array
+     * @return array<mixed>
      */
-    public static function array_merge_defaults(array &$arr1, array &$arr2, $indexKey)
+    public static function array_merge_defaults(array &$arr1, array &$arr2, string $indexKey): array
     {
         $merged = $arr1;
 
@@ -135,14 +114,14 @@ abstract class ArrayUtilities
     /**
      * Split an associative array into two chunks based on the position of a key.
      *
-     * @param string $key       The key we'll be using as the splitting point
-     * @param array  $array     The array we're splitting up
-     * @param bool   $inclusive when set to true, the key being used as the splitting point will be incorporated in the
-     *                          first chunk of the split
+     * @param string       $key       The key we'll be using as the splitting point
+     * @param array<mixed> $array     The array we're splitting up
+     * @param bool         $inclusive when set to true, the key being used as the splitting point will be incorporated in the
+     *                                first chunk of the split
      *
-     * @return array An array with two indices (0 & 1) containing the respective chunks of the array
+     * @return array{0: array<mixed>, 1: array<mixed>} the respective chunks of the array
      */
-    public static function associative_array_split($key, array &$array, $inclusive = true)
+    public static function associative_array_split(string $key, array &$array, bool $inclusive = true): array
     {
         $offset = array_search($key, array_keys($array)) + (int)$inclusive;
         $result = [];

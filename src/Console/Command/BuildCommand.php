@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,32 +7,41 @@
 
 namespace allejo\stakx\Console\Command;
 
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
+use allejo\stakx\Compilation\Website;
 use allejo\stakx\Exception\FileAwareException;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
 use allejo\stakx\Utilities\StrUtils;
-use allejo\stakx\Website;
+use Exception;
+use Override;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'build', description: 'Builds the stakx website')]
 class BuildCommand extends ContainerAwareCommand
 {
-    const NO_CONF = 'no-conf';
-    const NO_CLEAN = 'no-clean';
-    const USE_DRAFTS = 'use-drafts';
-    const WATCHING = 'watching';
-    const USE_CACHE = 'use-cache';
-    const SAFE_MODE = 'safe';
-    const BUILD_PROFILE = 'profile';
+    public const string NO_CONF = 'no-conf';
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function configure()
+    public const string NO_CLEAN = 'no-clean';
+
+    public const string USE_DRAFTS = 'use-drafts';
+
+    public const string WATCHING = 'watching';
+
+    public const string USE_CACHE = 'use-cache';
+
+    public const string SAFE_MODE = 'safe';
+
+    public const string BUILD_PROFILE = 'profile';
+
+    #[Override]
+    protected function configure(): void
     {
         $this->addOption(self::NO_CONF, 'l', InputOption::VALUE_NONE, 'Build a stakx website without a configuration file');
 
@@ -42,15 +51,10 @@ class BuildCommand extends ContainerAwareCommand
         $this->addOption(self::USE_DRAFTS, 'd', InputOption::VALUE_NONE, 'Publish all ContentItems marked as drafts');
         $this->addOption(self::USE_CACHE, null, InputOption::VALUE_NONE, 'Use the existing cache folder for building the website');
         $this->addOption(self::BUILD_PROFILE, null, InputOption::VALUE_NONE, 'Display a profile of Twig templates');
-
-        $this->setName('build');
-        $this->setDescription('Builds the stakx website');
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    #[Override]
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->handleDeprecations($input, $output);
         $this->setRunTimeOptions($input);
@@ -62,38 +66,39 @@ class BuildCommand extends ContainerAwareCommand
             $website = $this->getContainer()->get(Website::class);
             $website->build();
 
-            $output->writeln(sprintf('Your site built successfully! It can be found at: %s',
-                $website->getConfiguration()->getTargetFolder()
+            $output->writeln(sprintf(
+                'Your site built successfully! It can be found at: %s',
+                $website->configuration->getTargetFolder()
             ));
 
-            return 0;
+            return Command::SUCCESS;
         }
         catch (FileAwareException $e)
         {
             $output->writeln(StrUtils::interpolate(
-                "Your website failed to build with the following error in file '{file}'{line}: {message}", [
+                "Your website failed to build with the following error in file '{file}'{line}: {message}",
+                [
                     'file' => $e->getPath(),
                     'line' => (($l = $e->getLineNumber()) >= 0) ? ' on line ' . $l : '',
                     'message' => $e->getMessage(),
                 ]
             ));
         }
-        catch (\Exception $e)
+        catch (Exception $e)
         {
-            $output->writeln(sprintf('Your website failed to build with the following error: %s',
+            $output->writeln(sprintf(
+                'Your website failed to build with the following error: %s',
                 $e->getMessage()
             ));
         }
 
-        return 1;
+        return Command::FAILURE;
     }
 
     /**
-     * @param InputInterface $input
-     *
-     * @throws \Exception
+     * @throws Exception
      */
-    protected function configureConfigurationFile(InputInterface $input)
+    protected function configureConfigurationFile(InputInterface $input): void
     {
         $confFilePath = $input->getOption('conf');
         $siteRoot = fs::getFolderPath(realpath($confFilePath));
@@ -106,7 +111,7 @@ class BuildCommand extends ContainerAwareCommand
         $conf->parse($configFile);
     }
 
-    protected function setRunTimeOptions(InputInterface $input)
+    protected function setRunTimeOptions(InputInterface $input): void
     {
         if ($input->getOption(self::NO_CLEAN))
         {
@@ -137,7 +142,7 @@ class BuildCommand extends ContainerAwareCommand
         }
     }
 
-    protected function handleDeprecations(InputInterface $input, OutputInterface $output)
+    protected function handleDeprecations(InputInterface $input, OutputInterface $output): void
     {
         if ($input->getOption(self::NO_CONF))
         {

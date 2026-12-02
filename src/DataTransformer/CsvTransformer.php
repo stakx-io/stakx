@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,11 +10,11 @@ namespace allejo\stakx\DataTransformer;
 class CsvTransformer implements DataTransformerInterface
 {
     /**
-     * {@inheritdoc}
+     * @return array<mixed>
      */
-    public static function transformData($content)
+    public static function transformData(string $content): array
     {
-        $rows = array_map('str_getcsv', explode("\n", trim($content)));
+        $rows = array_map(static fn (string $row): array => str_getcsv($row, escape: '\\'), explode("\n", trim($content)));
         $columns = array_shift($rows);
         $csv = [];
 
@@ -26,10 +26,7 @@ class CsvTransformer implements DataTransformerInterface
         return $csv;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public static function getExtensions()
+    public static function getExtensions(): array
     {
         return [
             'csv',

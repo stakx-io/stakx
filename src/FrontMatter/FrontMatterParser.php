@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,30 +11,34 @@ use __;
 use allejo\stakx\FrontMatter\Exception\YamlUnsupportedVariableException;
 use allejo\stakx\FrontMatter\Exception\YamlVariableUndefinedException;
 use allejo\stakx\Utilities\ArrayUtilities;
+use DateTime;
+use DateTimeInterface;
+use DateTimeZone;
+use Exception;
 
 /**
  * The parser tasked with sanitizing and evaluating Front Matter of its variables.
  *
  * stakx's Front Matter has support for "primitive" and "complex" variables. Primitive variables are variables defined
- * through the Front Matter itself whereas complex variables are injected from other sources (e.g. the site's main
+ * through Front Matter itself whereas complex variables are injected from other sources (e.g. site's main
  * _config.yml file).
  *
  * ## Primitive Variables
  *
- * **Syntax**: `%variableName`
+ * **Syntax**: `{{variableName}}`
  *
  * **Example**
  *
  * ```yaml
  * ---
  * variableName: Hello
- * output: %variableName world! # "Hello world!"
+ * output: {{variableName}} world! # "Hello world!"
  * ---
  * ```
  *
  * ## Complex Variables
  *
- * **Syntax**: `%{site.section.value}`
+ * **Syntax**: `{{site.section.value}}`
  *
  * **Example**
  *
@@ -48,57 +52,54 @@ use allejo\stakx\Utilities\ArrayUtilities;
  *
  * ```yaml
  * ---
- * output: Hello from, %{site.title} # "Hello from, stakx's site"
- * title: I want %{site.someParent.nestedValue} # "I want Toast"
+ * output: Hello from, {{site.title}} # "Hello from, stakx's site"
+ * title: I want {{site.someParent.nestedValue}} # "I want Toast"
  * ---
  * ```
  *
+ * ## Migration from Old Syntax (pre-0.3.0)
+ *
+ * The parser automatically transforms the old syntax:
+ * - `%variable` → `{{variable}}`
+ * - `%{variable.name}` → `{{variable.name}}`
+ *
+ * @since 0.3.0 Introduce new syntax for variables and deprecate old syntax. Old syntax will still be supported for
+ *              backwards compatibility, but support will be dropped in 0.4.0.
  * @since 0.2.0 Add support for complex variables.
  * @since 0.1.0
  */
 class FrontMatterParser
 {
-    const ANY_VARIABLE = '/(?<!\\\\)%{?([a-zA-Z\.]+)}?/';
+    public const string ANY_VARIABLE = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
 
     /**
      * The RegEx used to identify Front Matter variables.
      */
-    const VARIABLE_DEF = '/(?<!\\\\)%([a-zA-Z]+)/';
+    public const string VARIABLE_DEF = '/(?<!\\\){{\s*([a-zA-Z]+)\s*}}/';
 
     /**
      * The RegEx used to identify special variables.
      */
-    const ARRAY_DEF = '/(?<!\\\\)%{([a-zA-Z\.]+)}/';
+    public const string ARRAY_DEF = '/(?<!\\\){{\s*([a-zA-Z\.]+)\s*}}/';
+
+    /**
+     * Whether or not an field was expanded into several values.
+     *
+     * Only fields specified in $expandableFields will cause this value to be set to true
+     */
+    public private(set) bool $hasExpansion = false;
 
     /**
      * A list of special fields in the Front Matter that will support expansion.
      *
      * @var string[]
      */
-    private static $expandableFields = ['permalink'];
-
-    /**
-     * Whether or not an field was expanded into several values.
-     *
-     * Only fields specified in $expandableFields will cause this value to be set to true
-     *
-     * @var bool
-     */
-    private $expansionUsed;
+    private static array $expandableFields = ['permalink'];
 
     /**
      * The current depth of the recursion for evaluating nested arrays in the Front Matter.
-     *
-     * @var int
      */
-    private $nestingLevel;
-
-    /**
-     * Special FrontMatter keys that are defined manually.
-     *
-     * @var array
-     */
-    private $specialKeys;
+    private int $nestingLevel = 0;
 
     /**
      * The current hierarchy of the keys that are being evaluated.
@@ -106,67 +107,84 @@ class FrontMatterParser
      * Since arrays can be nested, we'll keep track of the keys up until the current depth. This information is used for
      * error reporting
      *
-     * @var array
+     * @var array<int, int|string>
      */
-    private $yamlKeys;
+    private array $yamlKeys = [];
 
     /**
      * The entire Front Matter block; evaluation will happen in place.
      *
-     * @var array
+     * @var array<mixed>
      */
-    private $frontMatter;
+    private array $frontMatter;
 
     /**
      * YAML data that is being imported from external sources.
      *
-     * @var array
+     * @var array<string, mixed>
      */
-    private $complexVariables;
+    private array $complexVariables = [];
 
     /**
-     * @param array $rawFrontMatter The array representation of a document's Front Matter
-     * @param array $specialKeys    front Matter variables defined manually, which will override any values defined
-     *                              through Front Matter
+     * @param array<mixed>         $rawFrontMatter The array representation of a document's Front Matter
+     * @param array<string, mixed> $specialKeys    front Matter variables defined manually, which will override any values defined
+     *                                             through Front Matter
      */
-    public function __construct(array &$rawFrontMatter, array $specialKeys = [])
+    public function __construct(array &$rawFrontMatter, private readonly array $specialKeys = [])
     {
-        $this->expansionUsed = false;
-        $this->nestingLevel = 0;
-        $this->specialKeys = $specialKeys;
-        $this->yamlKeys = [];
-
         $this->frontMatter = &$rawFrontMatter;
-        $this->complexVariables = [];
     }
 
     /**
-     * Make complex variables available to the parser.
-     *
-     * @param array $yaml
+     * Make complex variables available to parser.
      */
-    public function addComplexVariables(array $yaml)
+    /**
+     * @param array<string, mixed> $yaml
+     */
+    public function addComplexVariables(array $yaml): void
     {
         $this->complexVariables = array_merge($this->complexVariables, $yaml);
     }
 
     /**
-     * Trigger the parsing functionality. The given array will be evaluated in place.
+     * Transform old FrontMatter variable syntax to new syntax.
+     *
+     * This static helper function converts:
+     * - %variable to {{variable}}
+     * - %{variable.name} to {{variable.name}}
+     *
+     * @param string $input The input string containing old syntax
+     *
+     * @return string The transformed string with new syntax
      */
-    public function parse()
+    public static function transformVariableSyntax(string $input): string
     {
-        $this->handleSpecialFrontMatter();
-        $this->evaluateBlock($this->frontMatter);
+        // Transform %{variable.name} to {{variable.name}} first (to avoid conflicts with %variable)
+        $input = preg_replace_callback('/(?<!\\\)%\{([a-zA-Z][a-zA-Z0-9_\.]*[a-zA-Z0-9_]?)\}/', fn ($matches): string => '{{' . $matches[1] . '}}', $input);
+
+        // Transform %variable to {{variable}} (only match word characters, end at word boundary)
+        return preg_replace_callback('/(?<!\\\)%([a-zA-Z][a-zA-Z0-9_]*)/', fn ($matches): string => '{{' . $matches[1] . '}}', $input);
     }
 
     /**
-     * True if any fields were expanded in the FrontMatter block.
-     *
-     * @return bool
+     * Quote plain YAML values that start with `{{` so they are not parsed as flow mappings.
      */
-    public function hasExpansion()
+    public static function unsafeTransformAutoAddQuotes(string $input): string
     {
-        return $this->expansionUsed;
+        return preg_replace_callback(
+            '/^(\s*(?:-\s+|[^:#\n]+:\s+))(\{\{.*?)\s*$/m',
+            static fn (array $m): string => $m[1] . "'" . str_replace("'", "''", $m[2]) . "'",
+            $input
+        );
+    }
+
+    /**
+     * Trigger the parsing functionality. The given array will be evaluated in place.
+     */
+    public function parse(): void
+    {
+        $this->handleSpecialFrontMatter();
+        $this->evaluateBlock($this->frontMatter);
     }
 
     //
@@ -176,7 +194,7 @@ class FrontMatterParser
     /**
      * Special treatment for some FrontMatter variables.
      */
-    private function handleSpecialFrontMatter()
+    private function handleSpecialFrontMatter(): void
     {
         $this->handleSpecialKeys();
         $this->handleDateField();
@@ -185,7 +203,7 @@ class FrontMatterParser
     /**
      * Merge in the special keys with the existing FrontMatter.
      */
-    private function handleSpecialKeys()
+    private function handleSpecialKeys(): void
     {
         $this->frontMatter = array_merge($this->frontMatter, $this->specialKeys);
     }
@@ -193,7 +211,7 @@ class FrontMatterParser
     /**
      * Special treatment for the `date` field in FrontMatter that creates three new variables: year, month, day.
      */
-    private function handleDateField()
+    private function handleDateField(): void
     {
         if (!isset($this->frontMatter['date']))
         {
@@ -203,7 +221,7 @@ class FrontMatterParser
         $date = &$this->frontMatter['date'];
         $itemDate = $this->guessDateTime($date);
 
-        if (!$itemDate === false)
+        if ($itemDate !== false)
         {
             $this->frontMatter['date'] = $itemDate->format('U');
             $this->frontMatter['year'] = $itemDate->format('Y');
@@ -219,9 +237,9 @@ class FrontMatterParser
     /**
      * Evaluate an array as Front Matter.
      *
-     * @param array $yaml
+     * @param array<mixed> $yaml
      */
-    private function evaluateBlock(&$yaml)
+    private function evaluateBlock(array &$yaml): void
     {
         ++$this->nestingLevel;
 
@@ -242,7 +260,7 @@ class FrontMatterParser
             {
                 $value = $this->evaluateBasicType($keys, $value);
             }
-            elseif ($value instanceof \DateTime)
+            elseif ($value instanceof DateTimeInterface)
             {
                 $value = $this->castDateTimeTimezone($value->format('U'));
             }
@@ -255,12 +273,11 @@ class FrontMatterParser
     /**
      * Evaluate an expandable field.
      *
-     * @param string $key
-     * @param string $fmStatement
+     * @param string|string[] $fmStatement
      *
-     * @return array
+     * @return array<ExpandedValue[]|string>
      */
-    private function evaluateExpandableField($key, $fmStatement)
+    private function evaluateExpandableField(string $key, array|string $fmStatement): array
     {
         if (!is_array($fmStatement))
         {
@@ -290,22 +307,22 @@ class FrontMatterParser
     /**
      * Convert a string or an array into an array of ExpandedValue objects created through "value expansion".
      *
-     * @param string   $frontMatterKey     The current hierarchy of the Front Matter keys being used
-     * @param string   $expandableValue    The Front Matter value that will be expanded
-     * @param string[] $arrayVariableNames The Front Matter variable names that reference arrays
+     * @param string                             $frontMatterKey     The current hierarchy of the Front Matter keys being used
+     * @param array<ExpandedValue|string>|string $expandableValue    The Front Matter value that will be expanded
+     * @param string[]                           $arrayVariableNames The Front Matter variable names that reference arrays
      *
      * @throws YamlUnsupportedVariableException If a multidimensional array is given for value expansion
      *
-     * @return array
+     * @return ExpandedValue[]
      */
-    private function evaluateArrayType($frontMatterKey, $expandableValue, $arrayVariableNames)
+    private function evaluateArrayType(string $frontMatterKey, array|string $expandableValue, array $arrayVariableNames): array
     {
         if (!is_array($expandableValue))
         {
             $expandableValue = [$expandableValue];
         }
 
-        $this->expansionUsed = true;
+        $this->hasExpansion = true;
 
         foreach ($arrayVariableNames as $variable)
         {
@@ -313,7 +330,7 @@ class FrontMatterParser
 
             if (ArrayUtilities::is_multidimensional($variableValue))
             {
-                throw new YamlUnsupportedVariableException("Yaml array expansion is not supported with multidimensional arrays with `$variable` for key `$frontMatterKey`");
+                throw new YamlUnsupportedVariableException("Yaml array expansion is not supported with multidimensional arrays with `{$variable}` for key `{$frontMatterKey}`");
             }
 
             $wip = [];
@@ -324,9 +341,7 @@ class FrontMatterParser
                 {
                     $evaluatedValue = ($statement instanceof ExpandedValue) ? clone $statement : new ExpandedValue($statement);
 
-                    $varTemplate = $this->getVariableTemplate($variable);
-
-                    $evaluatedValue->setEvaluated(str_replace($varTemplate, $value, $evaluatedValue->getEvaluated()));
+                    $evaluatedValue->evaluated = $this->replaceVariable($variable, $value, $evaluatedValue->evaluated);
                     $evaluatedValue->setIterator($variable, $value);
 
                     $wip[] = $evaluatedValue;
@@ -351,7 +366,7 @@ class FrontMatterParser
      *
      * @return string The final string with variables evaluated
      */
-    private function evaluateBasicType($key, $string, $ignoreArrays = false)
+    private function evaluateBasicType(string $key, string $string, bool $ignoreArrays = false): string
     {
         $variables = $this->findFrontMatterVariables($string);
 
@@ -366,12 +381,10 @@ class FrontMatterParser
                     continue;
                 }
 
-                throw new YamlUnsupportedVariableException("Yaml variable `$variable` for `$key` is not a supported data type.");
+                throw new YamlUnsupportedVariableException("Yaml variable `{$variable}` for `{$key}` is not a supported data type.");
             }
 
-            // The FM variable template that we need to replace with our evaluated value
-            $varTemplate = $this->getVariableTemplate($variable);
-            $string = str_replace($varTemplate, $value, $string);
+            $string = $this->replaceVariable($variable, $value, $string);
         }
 
         return $string;
@@ -384,21 +397,13 @@ class FrontMatterParser
     /**
      * Get an array of FrontMatter variables in the specified string that need to be interpolated.
      *
-     * @param string $string
-     *
      * @return string[]
      */
-    private function findFrontMatterVariables($string)
+    private function findFrontMatterVariables(string $string): array
     {
-        $primitiveVars = [];
-        preg_match_all(self::VARIABLE_DEF, $string, $primitiveVars);
+        preg_match_all(self::ANY_VARIABLE, $string, $matches);
 
-        $complexVars = [];
-        preg_match_all(self::ARRAY_DEF, $string, $complexVars);
-
-        // Default behavior causes $primitiveVars[0] is the entire string that was matched. $primitiveVars[1] will be each
-        // matching result individually.
-        return array_merge($primitiveVars[1], $complexVars[1]);
+        return array_values(array_unique($matches[1]));
     }
 
     /**
@@ -408,12 +413,10 @@ class FrontMatterParser
      * @param string $varName The variable name we're searching for without the `%`
      *
      * @throws YamlVariableUndefinedException when variable is not defined
-     *
-     * @return mixed
      */
-    private function getVariableValue($key, $varName)
+    private function getVariableValue(string $key, string $varName): mixed
     {
-        $isPrimitive = (strpos($varName, '.') === false);
+        $isPrimitive = !str_contains($varName, '.');
         $variableVal = null;
 
         if ($isPrimitive)
@@ -427,68 +430,50 @@ class FrontMatterParser
 
         if ($variableVal === null)
         {
-            throw new YamlVariableUndefinedException("Yaml variable `$varName` is not defined for: $key");
+            throw new YamlVariableUndefinedException("Yaml variable `{$varName}` is not defined for: {$key}");
         }
 
         return $variableVal;
     }
 
     /**
-     * Get the variable template that needs to be replaced.
-     *
-     * The syntax for primitive variables differ from complex variables, so this method will return the appropriate
-     * template that will be used to replace the value.
-     *
-     * @param string $variableName The variable name
-     *
-     * @return string
+     * Replace every `{{ variable }}` occurrence (with optional inner whitespace) in a string.
      */
-    private function getVariableTemplate($variableName)
+    private function replaceVariable(string $variableName, mixed $value, string $subject): string
     {
-        $isPrimitive = (strpos($variableName, '.') === false);
+        $pattern = sprintf('/(?<!\\\){{\s*%s\s*}}/', preg_quote($variableName, '/'));
 
-        return ($isPrimitive) ? sprintf('%%%s', $variableName) : sprintf('%%{%s}', $variableName);
+        return preg_replace_callback($pattern, static fn (): string => (string)$value, $subject);
     }
 
     //
     // Utility functions
     //
 
-    /**
-     * @param string $epochTime
-     *
-     * @return bool|\DateTime
-     */
-    private function castDateTimeTimezone($epochTime)
+    private function castDateTimeTimezone(float|int|string $epochTime): DateTime|false
     {
-        $timezone = new \DateTimeZone(date_default_timezone_get());
-        $value = \DateTime::createFromFormat('U', $epochTime);
-        $value->setTimezone($timezone);
+        $value = DateTime::createFromFormat('U', (string)$epochTime);
 
-        return $value;
+        return $value === false ? false : $value->setTimezone(new DateTimeZone(date_default_timezone_get()));
     }
 
-    /**
-     * @param $guess
-     *
-     * @return bool|\DateTime
-     */
-    private function guessDateTime($guess)
+    private function guessDateTime(mixed $guess): DateTimeInterface|false
     {
-        if ($guess instanceof \DateTime)
+        if ($guess instanceof DateTimeInterface)
         {
             return $guess;
         }
-        elseif (is_numeric($guess))
+
+        if (is_numeric($guess))
         {
             return $this->castDateTimeTimezone($guess);
         }
 
         try
         {
-            return new \DateTime($guess);
+            return new DateTime($guess);
         }
-        catch (\Exception $e)
+        catch (Exception)
         {
             return false;
         }

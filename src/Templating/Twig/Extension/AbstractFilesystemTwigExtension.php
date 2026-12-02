@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,25 +13,28 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 abstract class AbstractFilesystemTwigExtension extends AbstractTwigExtension
 {
-    protected $dir;
-    protected $path;
-
-    public function __invoke($location)
+    /**
+     * Resolve a path relative to the template currently being compiled, ensuring it is inside the website.
+     *
+     * @throws FileNotFoundException
+     */
+    protected function resolvePath(string $location): string
     {
-        $this->dir = fs::getFolderPath(Service::getOption('currentTemplate'));
-        $this->path = fs::appendPath($this->dir, $location);
+        $path = fs::appendPath(fs::getFolderPath(Service::getOption('currentTemplate')), $location);
 
-        if (is_file($this->path))
+        if (is_file($path))
         {
-            $this->path = realpath($this->path);
+            $path = (string)realpath($path);
         }
 
-        if (strpos($this->path, Service::getWorkingDirectory()) !== 0)
+        if (!str_starts_with($path, Service::getWorkingDirectory()))
         {
             throw new FileNotFoundException(sprintf(
                 "The '%s' file could not be found or is outside the website working directory",
                 $location
             ));
         }
+
+        return $path;
     }
 }

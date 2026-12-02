@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,35 +7,46 @@
 
 namespace allejo\stakx\Templating\Twig;
 
-use Twig\Profiler\Dumper\TextDumper;
+use Override;
+use Twig\Profiler\Dumper\BaseDumper;
 use Twig\Profiler\Profile;
 
-class TwigTextProfiler extends TextDumper
+class TwigTextProfiler extends BaseDumper
 {
-    private $templateMappings;
+    /** @var array<string, string> */
+    public array $templateMappings = [];
 
     /**
-     * @param string[] $templateMappings
+     * @param string $prefix
      */
-    public function setTemplateMappings($templateMappings)
-    {
-        $this->templateMappings = $templateMappings;
-    }
-
-    protected function formatTemplate(Profile $profile, $prefix)
+    #[Override]
+    protected function formatTemplate(Profile $profile, mixed $prefix): string
     {
         return sprintf('%s└ %s', $prefix, $this->getMappedTemplateName($profile));
     }
 
-    protected function formatNonTemplate(Profile $profile, $prefix)
+    /**
+     * @param string $prefix
+     */
+    #[Override]
+    protected function formatNonTemplate(Profile $profile, mixed $prefix): string
     {
         return sprintf('%s└ %s::%s(%s)', $prefix, $this->getMappedTemplateName($profile), $profile->getType(), $profile->getName());
     }
 
-    private function getMappedTemplateName(Profile $profile)
+    /**
+     * @param float $percent
+     */
+    #[Override]
+    protected function formatTime(Profile $profile, mixed $percent): string
+    {
+        return sprintf('%.2fms/%.0f%%', $profile->getDuration() * 1000, $percent);
+    }
+
+    private function getMappedTemplateName(Profile $profile): string
     {
         $name = $profile->getTemplate();
 
-        return isset($this->templateMappings[$name]) ? $this->templateMappings[$name] : $profile->getTemplate();
+        return $this->templateMappings[$name] ?? $profile->getTemplate();
     }
 }

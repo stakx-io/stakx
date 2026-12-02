@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -11,14 +11,13 @@ use allejo\stakx\Exception\UnsupportedDataTypeException;
 
 class DataTransformerManager
 {
-    private $transformers;
+    /** @var array<string, DataTransformerInterface> */
+    private array $transformers = [];
 
-    public function __construct()
-    {
-        $this->transformers = [];
-    }
-
-    public function addDataTransformers(/*iterable*/ $dataTransformers)
+    /**
+     * @param iterable<DataTransformerInterface> $dataTransformers
+     */
+    public function addDataTransformers(iterable $dataTransformers): void
     {
         foreach ($dataTransformers as $dataTransformer)
         {
@@ -26,7 +25,7 @@ class DataTransformerManager
         }
     }
 
-    public function addDataTransformer(DataTransformerInterface $transformer)
+    public function addDataTransformer(DataTransformerInterface $transformer): void
     {
         foreach ($transformer->getExtensions() as $extension)
         {
@@ -34,7 +33,7 @@ class DataTransformerManager
         }
     }
 
-    public function getTransformer($extension)
+    public function getTransformer(string $extension): DataTransformerInterface
     {
         if (isset($this->transformers[$extension]))
         {

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,6 +9,9 @@ namespace allejo\stakx\Console;
 
 use allejo\stakx\Console\Command\BuildCommand;
 use allejo\stakx\Console\Command\ServeCommand;
+use Exception;
+use LogicException;
+use Override;
 use Symfony\Component\Console\Application as BaseApplication;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -20,20 +23,12 @@ use Symfony\Component\DependencyInjection\Container;
  */
 class Application extends BaseApplication
 {
-    /** @var bool */
-    private $safeMode;
-    /** @var bool */
-    private $useCache;
-    /** @var Container */
-    private $container;
+    public private(set) Container $container;
 
-    /**
-     * {@inheritdoc}
-     */
-    public function run(InputInterface $input = null, OutputInterface $output = null)
+    #[Override]
+    public function run(?InputInterface $input = null, ?OutputInterface $output = null): int
     {
-        $input = new ArgvInput();
-        $this->handleApplicationFlags($input);
+        $input ??= new ArgvInput();
 
         $this->loadContainer([
             'parameters' => [
@@ -41,7 +36,7 @@ class Application extends BaseApplication
             ],
         ]);
 
-        $output = $this->getContainer()->get('output');
+        $output ??= $this->container->get('output');
 
         if (extension_loaded('xdebug') && !getenv('STAKX_DISABLE_XDEBUG_WARN'))
         {
@@ -51,10 +46,8 @@ class Application extends BaseApplication
         return parent::run($input, $output);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function getDefaultCommands()
+    #[Override]
+    protected function getDefaultCommands(): array
     {
         $commands = parent::getDefaultCommands();
 
@@ -64,88 +57,28 @@ class Application extends BaseApplication
         return $commands;
     }
 
-    ///
-    // Application Settings
-    ///
-
-    /**
-     * Get whether or not the application is being run in safe mode.
-     *
-     * @return bool
-     */
-    public function inSafeMode()
-    {
-        return (bool)$this->safeMode;
-    }
-
-    /**
-     * Set safe mode for the application.
-     *
-     * @param bool $safeMode
-     */
-    public function setSafeMode($safeMode)
-    {
-        $this->safeMode = $safeMode;
-    }
-
-    /**
-     * Get whether or not to look for and use the application cache.
-     *
-     * @return bool
-     */
-    public function useCache()
-    {
-        return (bool)$this->useCache;
-    }
-
-    /**
-     * Set whether or not to use an existing cache.
-     *
-     * @param bool $useCache
-     */
-    public function setUseCache($useCache)
-    {
-        $this->useCache = $useCache;
-    }
-
-    /**
-     * Handle application wide flags.
-     *
-     * @param InputInterface $input
-     */
-    private function handleApplicationFlags(InputInterface $input)
-    {
-        $this->setUseCache($input->hasParameterOption('--use-cache'));
-        $this->setSafeMode($input->hasParameterOption('--safe'));
-    }
-
-    ///
-    // Container Settings
-    ///
-
-    /**
-     * Get the Service container.
-     *
-     * @return Container
-     */
-    public function getContainer()
-    {
-        return $this->container;
-    }
-
     /**
      * Load the cached application container or build a new one.
      *
-     * @param array $containerOptions
+     * @param array{parameters: array<string, mixed>} $containerOptions
      *
-     * @throws \Exception
+     * @throws Exception
      */
-    private function loadContainer(array $containerOptions)
+    private function loadContainer(array $containerOptions): void
     {
         $builder = new ContainerBuilder($containerOptions);
 
         require $builder->build();
 
-        $this->container = new \ProjectServiceContainer();
+        // This class is generated at compile time by Symfony's Dependency Injection component.
+        $containerClass = $builder->getContainerClass();
+        $container = new $containerClass();
+
+        if (!$container instanceof Container)
+        {
+            throw new LogicException(sprintf('The compiled container "%s" is not a valid container.', $containerClass));
+        }
+
+        $this->container = $container;
     }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,13 +8,22 @@
 namespace allejo\stakx\Test\Document;
 
 use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\JailedDocument;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use BadMethodCallException;
+use DateTime;
+use DateTimeZone;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
-class JailedDocumentTests extends PHPUnit_Stakx_TestCase
+/**
+ * @internal
+ */
+#[CoversNothing]
+class JailedDocumentTest extends PHPUnit_Stakx_TestCase
 {
-    public function getJailObject()
+    public function getJailObject(): JailedDocument
     {
         $url = fs::appendPath(__DIR__, '..', 'assets', 'PageViews', 'jail.html.twig');
         $pageView = new StaticPageView($this->createFileObjectFromPath($url));
@@ -23,7 +32,7 @@ class JailedDocumentTests extends PHPUnit_Stakx_TestCase
         return $pageView->createJail();
     }
 
-    public function testJailObjectGetPermalink()
+    public function testJailObjectGetPermalink(): void
     {
         $permalink = '/authors/scott-pilgrim/';
         $jail = $this->getJailObject();
@@ -32,17 +41,17 @@ class JailedDocumentTests extends PHPUnit_Stakx_TestCase
         $this->assertEquals($jail->getPermalink(), $jail['permalink']);
     }
 
-    public function testJailObjectGenericFrontMatter()
+    public function testJailObjectGenericFrontMatter(): void
     {
         $jail = $this->getJailObject();
 
         $this->assertTrue($jail['active']);
         $this->assertCount(4, $jail['powers']);
-        $this->assertInstanceOf(\DateTime::class, $jail['joined']);
+        $this->assertInstanceOf(DateTime::class, $jail['joined']);
         $this->assertNull($jail['my-fake-key']);
     }
 
-    public function testJailObjectGetRedirects()
+    public function testJailObjectGetRedirects(): void
     {
         $jail = $this->getJailObject();
 
@@ -51,19 +60,19 @@ class JailedDocumentTests extends PHPUnit_Stakx_TestCase
         $this->assertEquals($jail->getRedirects(), $jail['redirects']);
     }
 
-    public function testJailGetDateTimeTimezone()
+    public function testJailGetDateTimeTimezone(): void
     {
         $defaultTimezone = date_default_timezone_get();
         date_default_timezone_set('America/New_York');
 
         $jail = $this->getJailObject();
 
-        $this->assertEquals(new \DateTimeZone('America/New_York'), $jail['joined']->getTimezone());
+        $this->assertEquals(new DateTimeZone('America/New_York'), $jail['joined']->getTimezone());
 
         date_default_timezone_set($defaultTimezone);
     }
 
-    public function testJailWhiteListFunction()
+    public function testJailWhiteListFunction(): void
     {
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class);
         $jailable = $contentItem->createJail();
@@ -72,7 +81,7 @@ class JailedDocumentTests extends PHPUnit_Stakx_TestCase
         $this->assertNotEmpty($content);
     }
 
-    public function testJailFrontMatter()
+    public function testJailFrontMatter(): void
     {
         $value = 'super bacon!';
 
@@ -84,13 +93,13 @@ class JailedDocumentTests extends PHPUnit_Stakx_TestCase
         $this->assertEquals($value, $jailable['value']);
     }
 
-    public function testJailInvalidFunction()
+    public function testJailInvalidFunction(): void
     {
-        $this->setExpectedException(\BadMethodCallException::class);
+        $this->expectException(BadMethodCallException::class);
 
         /** @var ContentItem $contentItem */
         $contentItem = $this->createFrontMatterDocumentOfType(ContentItem::class);
         $jailable = $contentItem->createJail();
-        $jailable->getLineOffset();
+        $jailable->__call('getLineOffset', []);
     }
 }

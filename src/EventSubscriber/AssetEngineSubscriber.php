@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,7 +10,7 @@ namespace allejo\stakx\EventSubscriber;
 use __\__;
 use allejo\stakx\AssetEngine\AssetEngineInterface;
 use allejo\stakx\AssetEngine\AssetEngineManager;
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Event\CompilerPostRenderStaticPageView;
 use allejo\stakx\Event\ConfigurationParseComplete;
@@ -21,28 +21,26 @@ use allejo\stakx\Filesystem\FilesystemPath;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
+use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class AssetEngineSubscriber implements EventSubscriberInterface
 {
-    private $assetEngineManager;
-    private $assetPageViews;
-    private $logger;
+    /** @var array<string, array{engine: AssetEngineInterface}> */
+    private array $assetPageViews = [];
 
-    public function __construct(AssetEngineManager $assetEngineManager, LoggerInterface $logger)
-    {
-        $this->assetEngineManager = $assetEngineManager;
-        $this->assetPageViews = [];
-        $this->logger = $logger;
+    public function __construct(
+        private readonly AssetEngineManager $assetEngineManager,
+        private readonly LoggerInterface $logger
+    ) {
     }
 
-    public function processConfigurationSettings(ConfigurationParseComplete $event)
+    public function processConfigurationSettings(ConfigurationParseComplete $event): void
     {
         $configuration = $event->getConfiguration()->getConfiguration();
 
-        /** @var AssetEngineInterface $engine */
-        foreach ($this->assetEngineManager->getEngines() as $engine)
+        foreach ($this->assetEngineManager->engines as $engine)
         {
             $defaults = __::get($configuration, $engine->getConfigurationNamespace(), []);
             $options = array_merge($engine->getDefaultConfiguration(), $defaults);
@@ -51,13 +49,13 @@ class AssetEngineSubscriber implements EventSubscriberInterface
         }
     }
 
-    public function processAssetEnginePageView(PageManagerPostProcess $event)
+    public function processAssetEnginePageView(PageManagerPostProcess $event): void
     {
         /**
          * @var string               $folder
          * @var AssetEngineInterface $engine
          */
-        foreach ($this->assetEngineManager->getFoldersToWatch() as $folder => $engine)
+        foreach ($this->assetEngineManager->foldersToWatch as $folder => $engine)
         {
             $assetFolder = fs::absolutePath($folder);
 
@@ -87,7 +85,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
                         'engine' => $engine,
                     ];
                 }
-                catch (\Exception $e)
+                catch (Exception $e)
                 {
                     $this->logger->error('An exception occurred while creating a Static PageView for an AssetEngine');
                     $this->logger->error('  {message}', [
@@ -98,7 +96,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
         }
     }
 
-    public function compileAssetEnginePageViews(CompilerPostRenderStaticPageView $event)
+    public function compileAssetEnginePageViews(CompilerPostRenderStaticPageView $event): void
     {
         $pageView = $event->getPageView();
         $filePath = $pageView->getRelativeFilePath();
@@ -123,7 +121,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
         }
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             ConfigurationParseComplete::NAME => 'processConfigurationSettings',
@@ -132,7 +130,7 @@ class AssetEngineSubscriber implements EventSubscriberInterface
         ];
     }
 
-    private function buildCacheFolder(AssetEngineInterface $engine)
+    private function buildCacheFolder(AssetEngineInterface $engine): WritableFolder
     {
         $cacheDirPath = new FilesystemPath(Service::getWorkingDirectory() . '/');
         $cacheDirPath
@@ -140,9 +138,9 @@ class AssetEngineSubscriber implements EventSubscriberInterface
             ->appendToPath(__::slug(strtolower($engine->getName())) . '/')
         ;
 
-        fs::mkdir($cacheDirPath);
+        fs::mkdir((string)$cacheDirPath);
 
-        $cacheDir = new WritableFolder($cacheDirPath);
+        $cacheDir = new WritableFolder((string)$cacheDirPath);
         $cacheDir->freeze();
 
         return $cacheDir;

@@ -24,18 +24,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class Logger extends AbstractLogger
 {
-    const INFO = 'info';
-    const ERROR = 'error';
-
-    /**
-     * @var OutputInterface
-     */
-    private $output;
-
-    /**
-     * @var array
-     */
-    private $verbosityLevelMap = array(
+    /** @var array<string, int> */
+    private array $verbosityLevelMap = [
         LogLevel::EMERGENCY => OutputInterface::VERBOSITY_NORMAL,
         LogLevel::ALERT     => OutputInterface::VERBOSITY_NORMAL,
         LogLevel::CRITICAL  => OutputInterface::VERBOSITY_NORMAL,
@@ -44,50 +34,32 @@ class Logger extends AbstractLogger
         LogLevel::NOTICE    => OutputInterface::VERBOSITY_VERBOSE,
         LogLevel::INFO      => OutputInterface::VERBOSITY_VERY_VERBOSE,
         LogLevel::DEBUG     => OutputInterface::VERBOSITY_DEBUG,
-    );
+    ];
 
-    /**
-     * @var array
-     */
-    private $formatLevelMap = array(
-        LogLevel::EMERGENCY => self::ERROR,
-        LogLevel::ALERT     => self::ERROR,
-        LogLevel::CRITICAL  => self::ERROR,
-        LogLevel::ERROR     => self::ERROR,
-        LogLevel::WARNING   => self::INFO,
-        LogLevel::NOTICE    => self::INFO,
-        LogLevel::INFO      => self::INFO,
-        LogLevel::DEBUG     => self::INFO,
-    );
+    /** @var array<string, LogStyle> */
+    private array $formatLevelMap = [
+        LogLevel::EMERGENCY => LogStyle::Error,
+        LogLevel::ALERT     => LogStyle::Error,
+        LogLevel::CRITICAL  => LogStyle::Error,
+        LogLevel::ERROR     => LogStyle::Error,
+        LogLevel::WARNING   => LogStyle::Info,
+        LogLevel::NOTICE    => LogStyle::Info,
+        LogLevel::INFO      => LogStyle::Info,
+        LogLevel::DEBUG     => LogStyle::Info,
+    ];
 
-    /**
-     * ConsoleInterface constructor.
-     *
-     * @param OutputInterface $output
-     */
-    public function __construct(OutputInterface $output)
+    public function __construct(private readonly OutputInterface $output)
     {
-        $this->output = $output;
-    }
-
-    /**
-     * Return the OutputInterface object.
-     *
-     * @return OutputInterface
-     */
-    public function getOutputInterface()
-    {
-        return $this->output;
     }
 
     /**
      * Logs with an arbitrary level.
      *
-     * @param mixed  $level
-     * @param string $message
-     * @param array  $context
+     * @param string               $level
+     * @param array<string, mixed> $context
      */
-    public function log($level, $message, array $context = array())
+    #[\Override]
+    public function log(mixed $level, string|\Stringable $message, array $context = []): void
     {
         if (!isset($this->verbosityLevelMap[$level]))
         {
@@ -107,7 +79,7 @@ class Logger extends AbstractLogger
 
             $this->output->writeln(
                 sprintf('<%1$s>%2$s[%3$s] %4$s</%1$s>',
-                    $this->formatLevelMap[$level],
+                    $this->formatLevelMap[$level]->value,
                     $prefix,
                     $level,
                     $this->interpolate($message, $context)
@@ -119,11 +91,11 @@ class Logger extends AbstractLogger
     /**
      * Writes a message to the output and adds a newline at the end.
      *
-     * @param string|array $messages The message as an array of lines of a single string
+     * @param string|iterable<string> $messages The message as an array of lines of a single string
      * @param int          $options  A bitmask of options (one of the OUTPUT or VERBOSITY constants), 0 is considered
      *                               the same as self::OUTPUT_NORMAL | self::VERBOSITY_NORMAL
      */
-    public function writeln($messages, $options = 0)
+    public function writeln(string|iterable $messages, int $options = 0): void
     {
         $this->output->writeln($messages, $options);
     }
@@ -133,24 +105,21 @@ class Logger extends AbstractLogger
      *
      * @author PHP Framework Interoperability Group
      *
-     * @param string $message
-     * @param array  $context
-     *
-     * @return string
+     * @param array<string, mixed> $context
      */
-    private function interpolate($message, array $context)
+    private function interpolate(string|\Stringable $message, array $context): string
     {
         // build a replacement array with braces around the context keys
-        $replace = array();
+        $replace = [];
         foreach ($context as $key => $val)
         {
             if (!is_array($val) && (!is_object($val) || method_exists($val, '__toString')))
             {
-                $replace[sprintf('{%s}', $key)] = $val;
+                $replace[sprintf('{%s}', $key)] = (string)$val;
             }
         }
 
         // interpolate replacement values into the message and return
-        return strtr($message, $replace);
+        return strtr((string)$message, $replace);
     }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -12,21 +12,21 @@ use Twig\TwigFilter;
 
 class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
 {
-    public function __invoke($array, $key, $order = 'ASC', $case_insensitive = false)
+    public function __invoke(mixed $array, string $key, string $order = 'ASC', bool $case_insensitive = false): mixed
     {
         if (!is_array($array))
         {
             return $array;
         }
 
-        usort($array, function ($a, $b) use ($key, $order, $case_insensitive) {
+        usort($array, function ($a, $b) use ($key, $order, $case_insensitive): int {
             $aValue = __::get($a, $key);
             $bValue = __::get($b, $key);
 
             if ($case_insensitive)
             {
-                $aValue = strtolower($aValue);
-                $bValue = strtolower($bValue);
+                $aValue = strtolower((string)$aValue);
+                $bValue = strtolower((string)$bValue);
             }
 
             if ($aValue == $bValue)
@@ -45,7 +45,7 @@ class OrderFilter extends AbstractTwigExtension implements TwigFilterInterface
         return $array;
     }
 
-    public static function get()
+    public static function get(): TwigFilter
     {
         return new TwigFilter('order', new self());
     }

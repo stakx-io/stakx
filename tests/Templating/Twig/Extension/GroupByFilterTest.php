@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,10 +9,15 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\GroupByFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
-class GroupByFilterTests extends PHPUnit_Stakx_TestCase
+/**
+ * @internal
+ */
+#[CoversNothing]
+class GroupByFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public function testGroupByFilter()
+    public function testGroupByFilter(): void
     {
         $original = [
             'a' => ['id' => 20, 'name' => 'chimpanzee'],
@@ -48,7 +53,7 @@ class GroupByFilterTests extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $grouped);
     }
 
-    public function testGroupByFilterDotNotation()
+    public function testGroupByFilterDotNotation(): void
     {
         $original = [
             'a' => ['metadata' => ['id' => 20], 'name' => 'chimpanzee'],
@@ -84,7 +89,7 @@ class GroupByFilterTests extends PHPUnit_Stakx_TestCase
         $this->assertEquals($expected, $grouped);
     }
 
-    public function testGroupByFilterContentItems()
+    public function testGroupByFilterContentItems(): void
     {
         $books = $this->bookCollectionProvider()['books'];
         $filter = new GroupByFilter();
@@ -102,7 +107,7 @@ class GroupByFilterTests extends PHPUnit_Stakx_TestCase
         }
     }
 
-    public function testGroupByFilterBooleanFrontMatterKey()
+    public function testGroupByFilterBooleanFrontMatterKey(): void
     {
         $books = $this->bookCollectionProvider()['books'];
         $filter = new GroupByFilter();
@@ -122,7 +127,7 @@ class GroupByFilterTests extends PHPUnit_Stakx_TestCase
         }
     }
 
-    public function testGroupByFilterNullFrontMatterKey()
+    public function testGroupByFilterNullFrontMatterKey(): void
     {
         $books = $this->bookCollectionProvider()['books'];
         $filter = new GroupByFilter();
@@ -131,12 +136,11 @@ class GroupByFilterTests extends PHPUnit_Stakx_TestCase
         $this->assertCount(0, $grouped);
     }
 
-    public function testGroupByFilterArrayThrowsWarning()
+    public function testGroupByFilterArrayThrowsWarning(): void
     {
-        $this->setExpectedException(\PHPUnit_Framework_Error_Warning::class);
-
         $books = $this->bookCollectionProvider()['books'];
         $filter = new GroupByFilter();
-        $filter($books, 'animals');
+
+        $this->assertTriggersWarning(static fn (): array => $filter($books, 'animals'));
     }
 }

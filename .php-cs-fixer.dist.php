@@ -6,6 +6,7 @@ $finder = PhpCsFixer\Finder::create()
     ->in('tests')
     ->notName('CodeNode.php')
     ->notName('Logger.php')
+    ->notPath('Console/Container.php')
 ;
 
 $config = new PhpCsFixer\Config();
@@ -16,9 +17,22 @@ $config
     ->setRules([
         '@Symfony' => true,
         '@PhpCsFixer' => true,
-        '@PHP80Migration:risky' => true,
+        '@PHP8x2Migration:risky' => true,
+        '@PHP8x4Migration' => true,
         'array_syntax' => ['syntax' => 'short'],
         'blank_line_after_opening_tag' => false,
+        // Curly braces must be on their own line (see CONTRIBUTING.md)
+        'braces_position' => [
+            'anonymous_classes_opening_brace' => 'next_line_unless_newline_at_signature_end',
+            'anonymous_functions_opening_brace' => 'same_line',
+            'classes_opening_brace' => 'next_line_unless_newline_at_signature_end',
+            'control_structures_opening_brace' => 'next_line_unless_newline_at_signature_end',
+            'functions_opening_brace' => 'next_line_unless_newline_at_signature_end',
+        ],
+        'control_structure_continuation_position' => ['position' => 'next_line'],
+        'single_line_empty_body' => false,
+        // Keeps the project's `///` section dividers intact
+        'single_line_comment_spacing' => false,
         'cast_spaces' => [
             'space' => 'none'
         ],
@@ -70,16 +84,16 @@ $config
         'phpdoc_var_without_name' => false,
         'phpdoc_to_property_type' => true,
         'phpdoc_to_return_type' => true,
+        'php_unit_attributes' => true,
         'php_unit_fqcn_annotation' => false,
         'ternary_to_null_coalescing' => true,
         'yoda_style' => [
             'equal' => false,
             'identical' => false,
         ],
-        PhpCsFixerCustomFixers\Fixer\CommentSurroundedBySpacesFixer::name() => true,
-        PhpCsFixerCustomFixers\Fixer\DataProviderNameFixer::name() => true,
-        PhpCsFixerCustomFixers\Fixer\DataProviderReturnTypeFixer::name() => true,
-        PhpCsFixerCustomFixers\Fixer\DataProviderStaticFixer::name() => true,
+        'php_unit_data_provider_name' => true,
+        'php_unit_data_provider_return_type' => true,
+        'php_unit_data_provider_static' => true,
         PhpCsFixerCustomFixers\Fixer\DeclareAfterOpeningTagFixer::name() => true,
         PhpCsFixerCustomFixers\Fixer\MultilineCommentOpeningClosingAloneFixer::name() => true,
         PhpCsFixerCustomFixers\Fixer\NoDuplicatedImportsFixer::name() => true,

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,38 +7,23 @@
 
 namespace allejo\stakx\Document;
 
-use allejo\stakx\Filesystem\File;
+use Override;
 
 class StaticPageView extends BasePageView implements TemplateReadyDocument
 {
-    /** @var JailedDocument */
-    private $jailInstance;
+    private ?JailedDocument $jailInstance = null;
 
     /** @var JailedDocument[] */
-    private $jailedChildPageViews;
+    private ?array $jailedChildPageViews = null;
 
-    /** @var StaticPageView[] */
-    private $childPageViews = [];
+    /** @var self[] */
+    private array $childPageViews = [];
 
-    /**
-     * StaticPageView constructor.
-     */
-    public function __construct(File $file)
-    {
-        $this->type = BasePageView::STATIC_TYPE;
-
-        parent::__construct($file);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function createJail()
+    public function createJail(): JailedDocument
     {
         if ($this->jailInstance === null)
         {
-            $whiteListedFunctions = array_merge(self::$whiteListedFunctions, [
-            ]);
+            $whiteListedFunctions = array_merge(self::$whiteListedFunctions, []);
 
             $jailedFunctions = [
                 'getChildren' => 'getJailedChildren',
@@ -56,9 +41,9 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
      * A child is defined as a static PageView whose URL has a parent. For example, a PageView with a URL of
      * `/gallery/france/` would have the PageView whose URL is `/gallery` as a parent.
      *
-     * @return StaticPageView[]
+     * @return self[]
      */
-    public function &getChildren()
+    public function &getChildren(): array
     {
         return $this->childPageViews;
     }
@@ -68,7 +53,7 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
      *
      * @return JailedDocument[]
      */
-    public function getJailedChildren()
+    public function getJailedChildren(): array
     {
         if ($this->jailedChildPageViews === null)
         {
@@ -83,20 +68,7 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
         return $this->jailedChildPageViews;
     }
 
-    /**
-     * Get the PageView's body written in a templating language.
-     *
-     * @return string
-     */
-    public function getContent()
-    {
-        return $this->bodyContent;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return array_merge($this->getFrontMatter(), [
             'content' => $this->getContent(),
@@ -105,7 +77,14 @@ class StaticPageView extends BasePageView implements TemplateReadyDocument
         ]);
     }
 
-    protected function beforeCompile()
+    #[Override]
+    public function getType(): PageViewType
+    {
+        return PageViewType::Static;
+    }
+
+    #[Override]
+    protected function beforeCompile(): void
     {
         $this->buildPermalink(true);
     }

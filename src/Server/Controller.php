@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,26 +7,29 @@
 
 namespace allejo\stakx\Server;
 
-use allejo\stakx\Compiler;
+use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\CollectableItem;
+use allejo\stakx\Document\ContentItem;
+use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
 use allejo\stakx\Document\ReadableDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
-use allejo\stakx\Document\TemplateReadyDocument;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\FrontMatter\ExpandedValue;
 use allejo\stakx\Service;
+use Closure;
 use Psr\Http\Message\ServerRequestInterface;
-use React\Http\Response;
+use React\Http\Message\Response;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 class Controller
 {
-    private static $baseUrl = '';
-    private $lastModified = [];
+    private static string $baseUrl = '';
+
+    /** @var array<string, int> */
+    private array $lastModified = [];
 
     /**
      * @internal
@@ -36,180 +39,11 @@ class Controller
     }
 
     /**
-     * Build a controller for handling a Static PageView's URL.
-     *
-     * @param StaticPageView $pageView
-     * @param Compiler       $compiler
-     *
-     * @return \Closure
-     */
-    private function staticPageViewAction(StaticPageView $pageView, Compiler $compiler)
-    {
-        return function () use ($pageView, $compiler) {
-            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
-
-            $compiler->getTemplateBridge()->clearTemplateCache();
-
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
-            }
-
-            $mimeType = MimeDetector::getMimeType(fs::getExtension($pageView->getTargetFile()));
-
-            return new Response(
-                200,
-                ['Content-Type' => $mimeType],
-                $compiler->renderStaticPageView($pageView)
-            );
-        };
-    }
-
-    /**
-     * Build a controller for handling a Dynamic PageView's URL.
-     *
-     * @param DynamicPageView $pageView
-     * @param Compiler        $compiler
-     *
-     * @return \Closure
-     */
-    private function dynamicPageViewAction(DynamicPageView $pageView, Compiler $compiler)
-    {
-        return function (ServerRequestInterface $request) use ($pageView, $compiler) {
-            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
-
-            $compiler->getTemplateBridge()->clearTemplateCache();
-
-            $contentItem = self::getContentItem($pageView, $request->getUri()->getPath());
-
-            if ($contentItem === null)
-            {
-                return WebServer::return404();
-            }
-
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
-            }
-
-            if ($this->hasBeenTouched($contentItem))
-            {
-                $contentItem->readContent();
-            }
-
-            return WebServer::return200($compiler->renderDynamicPageView($pageView, $contentItem));
-        };
-    }
-
-    /**
-     * Build a controller for handling a Repeater PageView's URL.
-     *
-     * @param RepeaterPageView $pageView
-     * @param Compiler         $compiler
-     *
-     * @return \Closure
-     */
-    private function repeaterPageViewAction(RepeaterPageView $pageView, Compiler $compiler)
-    {
-        return function (ServerRequestInterface $request) use ($pageView, $compiler) {
-            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
-
-            $compiler->getTemplateBridge()->clearTemplateCache();
-
-            $expandedValue = self::getExpandedValue($pageView, $request->getUri()->getPath());
-
-            if ($expandedValue === null)
-            {
-                return WebServer::return404();
-            }
-
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
-            }
-
-            return WebServer::return200($compiler->renderRepeaterPageView($pageView, $expandedValue));
-        };
-    }
-
-    /**
-     * Return the appropriate action based on a PageView's type.
-     *
-     * @param BasePageView|DynamicPageView|RepeaterPageView|StaticPageView $pageView
-     * @param Compiler                                                     $compiler
-     *
-     * @return \Closure
-     */
-    private function createAction(BasePageView $pageView, Compiler $compiler)
-    {
-        switch ($pageView->getType())
-        {
-            case BasePageView::STATIC_TYPE:
-                return $this->staticPageViewAction($pageView, $compiler);
-
-            case BasePageView::DYNAMIC_TYPE:
-                return $this->dynamicPageViewAction($pageView, $compiler);
-
-            case BasePageView::REPEATER_TYPE:
-                return $this->repeaterPageViewAction($pageView, $compiler);
-
-            default:
-                return function () {
-                    $errMsg = 'This URL type has not yet been implemented.';
-
-                    return new Response(501, ['Content-Type' => 'text/plain'], $errMsg);
-                };
-        }
-    }
-
-    /**
-     * Create a redirect response to forward.
-     *
-     * @param string $to The destination URL
-     *
-     * @return \Closure
-     */
-    private function createRedirectAction($to)
-    {
-        return function () use ($to) {
-            return new Response(302, [
-                'Location' => $to,
-            ]);
-        };
-    }
-
-    /**
-     * Check to see if a file has been touched since we last read it.
-     *
-     * @param ReadableDocument $document
-     *
-     * @return bool True if the file has been modified since it was last accessed
-     */
-    private function hasBeenTouched(ReadableDocument $document)
-    {
-        $rPath = $document->getRelativeFilePath();
-
-        if (!isset($this->lastModified[$rPath]))
-        {
-            $this->lastModified[$rPath] = $document->getLastModified();
-
-            return true;
-        }
-
-        return $document->getLastModified() > $this->lastModified[$rPath];
-    }
-
-    /**
      * Create a FastRoute Dispatcher.
-     *
-     * @param RouteMapper $routeMapper
-     * @param Compiler    $compiler
-     *
-     * @return RouteCollection
      */
-    public static function create(RouteMapper $routeMapper, Compiler $compiler)
+    public static function create(RouteMapper $routeMapper, Compiler $compiler): RouteCollection
     {
-        self::$baseUrl = $routeMapper->getBaseUrl();
+        self::$baseUrl = $routeMapper->baseUrl;
 
         $dispatcher = new Controller();
         $router = new RouteCollection();
@@ -266,25 +100,147 @@ class Controller
      *
      * A normalized URL is one with `baseurl` stripped away from it. This is necessary because all permalinks in stakx
      * are handled without the base so it's necessary to be able to reference correct correct permalinks.
-     *
-     * @param string $url
-     *
-     * @return mixed
      */
-    public static function normalizeUrl($url)
+    public static function normalizeUrl(string $url): string
     {
         return str_replace(self::$baseUrl, '/', $url);
     }
 
     /**
-     * Find a ContentItem from a Dynamic PageView or null if it doesn't exist.
-     *
-     * @param DynamicPageView $pageView
-     * @param                 $permalink
-     *
-     * @return CollectableItem|ReadableDocument|TemplateReadyDocument|null
+     * Build a controller for handling a Static PageView's URL.
      */
-    private static function getContentItem(DynamicPageView $pageView, $permalink)
+    private function staticPageViewAction(StaticPageView $pageView, Compiler $compiler): Closure
+    {
+        return function () use ($pageView, $compiler): Response {
+            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
+
+            $compiler->templateBridge->clearTemplateCache();
+
+            if ($this->hasBeenTouched($pageView))
+            {
+                $pageView->readContent();
+            }
+
+            $mimeType = MimeDetector::getMimeType(fs::getExtension($pageView->getTargetFile()));
+
+            return new Response(
+                200,
+                ['Content-Type' => $mimeType],
+                $compiler->renderStaticPageView($pageView)
+            );
+        };
+    }
+
+    /**
+     * Build a controller for handling a Dynamic PageView's URL.
+     */
+    private function dynamicPageViewAction(DynamicPageView $pageView, Compiler $compiler): Closure
+    {
+        return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
+            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
+
+            $compiler->templateBridge->clearTemplateCache();
+
+            $contentItem = self::getContentItem($pageView, $request->getUri()->getPath());
+
+            if ($contentItem === null)
+            {
+                return WebServer::return404();
+            }
+
+            if ($this->hasBeenTouched($pageView))
+            {
+                $pageView->readContent();
+            }
+
+            if ($this->hasBeenTouched($contentItem))
+            {
+                $contentItem->readContent();
+            }
+
+            return WebServer::return200($compiler->renderDynamicPageView($pageView, $contentItem));
+        };
+    }
+
+    /**
+     * Build a controller for handling a Repeater PageView's URL.
+     */
+    private function repeaterPageViewAction(RepeaterPageView $pageView, Compiler $compiler): Closure
+    {
+        return function (ServerRequestInterface $request) use ($pageView, $compiler): Response {
+            Service::setOption('currentTemplate', $pageView->getAbsoluteFilePath());
+
+            $compiler->templateBridge->clearTemplateCache();
+
+            $expandedValue = self::getExpandedValue($pageView, $request->getUri()->getPath());
+
+            if ($expandedValue === null)
+            {
+                return WebServer::return404();
+            }
+
+            if ($this->hasBeenTouched($pageView))
+            {
+                $pageView->readContent();
+            }
+
+            return WebServer::return200($compiler->renderRepeaterPageView($pageView, $expandedValue));
+        };
+    }
+
+    /**
+     * Return the appropriate action based on a PageView's type.
+     */
+    private function createAction(BasePageView $pageView, Compiler $compiler): Closure
+    {
+        return match (true)
+        {
+            $pageView instanceof StaticPageView => $this->staticPageViewAction($pageView, $compiler),
+            $pageView instanceof DynamicPageView => $this->dynamicPageViewAction($pageView, $compiler),
+            $pageView instanceof RepeaterPageView => $this->repeaterPageViewAction($pageView, $compiler),
+            default => static function (): Response {
+                $errMsg = 'This URL type has not yet been implemented.';
+
+                return new Response(501, ['Content-Type' => 'text/plain'], $errMsg);
+            },
+        };
+    }
+
+    /**
+     * Create a redirect response to forward.
+     *
+     * @param string $to The destination URL
+     */
+    private function createRedirectAction(string $to): Closure
+    {
+        return static fn (): Response => new Response(302, [
+            'Location' => $to,
+        ]);
+    }
+
+    /**
+     * Check to see if a file has been touched since we last read it.
+     *
+     * @return bool True if the file has been modified since it was last accessed
+     */
+    private function hasBeenTouched(ReadableDocument $document): bool
+    {
+        $rPath = $document->getRelativeFilePath();
+
+        if (!isset($this->lastModified[$rPath]))
+        {
+            $this->lastModified[$rPath] = $document->getLastModified();
+
+            return true;
+        }
+
+        return $document->getLastModified() > $this->lastModified[$rPath];
+    }
+
+    /**
+     * Find a ContentItem from a Dynamic PageView or null if it doesn't exist.
+     */
+    private static function getContentItem(DynamicPageView $pageView, string $permalink): ContentItem|DataItem|null
     {
         $permalink = self::normalizeUrl($permalink);
 
@@ -301,20 +257,15 @@ class Controller
 
     /**
      * Find the ExpandedValue from a Repeater PageView or null if it doesn't exist.
-     *
-     * @param RepeaterPageView $pageView
-     * @param                  $permalink
-     *
-     * @return ExpandedValue|null
      */
-    private static function getExpandedValue(RepeaterPageView $pageView, $permalink)
+    private static function getExpandedValue(RepeaterPageView $pageView, string $permalink): ?ExpandedValue
     {
         $url = self::normalizeUrl($permalink);
         $repeaterPermalinks = $pageView->getRepeaterPermalinks();
 
         foreach ($repeaterPermalinks as $expandedValue)
         {
-            if ($expandedValue->getEvaluated() === $url)
+            if ($expandedValue->evaluated === $url)
             {
                 return $expandedValue;
             }

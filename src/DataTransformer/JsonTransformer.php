@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -10,24 +10,16 @@ namespace allejo\stakx\DataTransformer;
 class JsonTransformer implements DataTransformerInterface
 {
     /**
-     * {@inheritdoc}
+     * @return array<mixed>
      */
-    public static function transformData($content)
+    public static function transformData(string $content): array
     {
         $data = json_decode($content, true);
 
-        if ($data === null)
-        {
-            return [];
-        }
-
-        return $data;
+        return $data ?? [];
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public static function getExtensions()
+    public static function getExtensions(): array
     {
         return [
             'json',

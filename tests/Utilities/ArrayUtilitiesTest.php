@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,10 +8,29 @@
 namespace allejo\stakx\Test\Utilities;
 
 use allejo\stakx\Utilities\ArrayUtilities;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
+/**
+ * @internal
+ */
+#[CoversNothing]
+class ArrayUtilitiesTest extends TestCase
 {
-    public static function dataProviderMultidimensionalArrays()
+    /**
+     * @param array<mixed> $arr
+     */
+    #[DataProvider('provideIsMultidimensionalCases')]
+    public function testIsMultidimensional(array $arr, bool $result): void
+    {
+        $this->assertEquals($result, ArrayUtilities::is_multidimensional($arr));
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideIsMultidimensionalCases(): iterable
     {
         return [
             [
@@ -30,17 +49,18 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderMultidimensionalArrays
-     *
-     * @param array $arr
-     * @param       $result
+     * @param array<mixed> $arr
      */
-    public function testIsMultidimensional(array $arr, $result)
+    #[DataProvider('provideArrayCanBeIndexedCases')]
+    public function testArrayCanBeIndexed(array $arr, bool $result, string $index): void
     {
-        $this->assertEquals($result, ArrayUtilities::is_multidimensional($arr));
+        $this->assertEquals($result, ArrayUtilities::array_can_be_indexed($arr, $index));
     }
 
-    public static function dataProviderIndexedTestArrays()
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideArrayCanBeIndexedCases(): iterable
     {
         return [
             [
@@ -101,18 +121,19 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderIndexedTestArrays
-     *
-     * @param array $arr
-     * @param       $result
-     * @param       $index
+     * @param array<mixed> $arr
+     * @param array<mixed> $result
      */
-    public function testArrayCanBeIndexed(array $arr, $result, $index)
+    #[DataProvider('provideArrayIndexByKeyCases')]
+    public function testArrayIndexByKey(array $arr, array $result, string $index): void
     {
-        $this->assertEquals($result, ArrayUtilities::array_can_be_indexed($arr, $index));
+        $this->assertEquals($result, ArrayUtilities::array_index_by_key($arr, $index));
     }
 
-    public static function dataProviderIndexableArrays()
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideArrayIndexByKeyCases(): iterable
     {
         return [
             [
@@ -157,18 +178,25 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
     }
 
     /**
-     * @dataProvider dataProviderIndexableArrays
-     *
-     * @param array $arr
-     * @param       $result
-     * @param       $index
+     * @param array<mixed> $result
+     * @param array<mixed> $arr1
+     * @param array<mixed> $arr2
      */
-    public function testArrayIndexByKey(array $arr, $result, $index)
+    #[DataProvider('provideArrayMergeDefaultsCases')]
+    public function testArrayMergeDefaults(array $result, array $arr1, array $arr2, string $indexKey): void
     {
-        $this->assertEquals($result, ArrayUtilities::array_index_by_key($arr, $index));
+        $merged = ArrayUtilities::array_merge_defaults($arr1, $arr2, $indexKey);
+
+        foreach ($merged as $key => $value)
+        {
+            $this->assertEquals($result[$key], $value);
+        }
     }
 
-    public static function dataProviderMergeDefaultsArrays()
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideArrayMergeDefaultsCases(): iterable
     {
         return [
             [
@@ -251,25 +279,7 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
         ];
     }
 
-    /**
-     * @dataProvider dataProviderMergeDefaultsArrays
-     *
-     * @param array $result
-     * @param array $arr1
-     * @param array $arr2
-     * @param       $indexKey
-     */
-    public function testArrayMergeDefaults(array $result, array $arr1, array $arr2, $indexKey)
-    {
-        $merged = ArrayUtilities::array_merge_defaults($arr1, $arr2, $indexKey);
-
-        foreach ($merged as $key => $value)
-        {
-            $this->assertEquals($result[$key], $value);
-        }
-    }
-
-    public function testAssociativeArraySplit()
+    public function testAssociativeArraySplit(): void
     {
         $array = [
             'index1' => 1,
@@ -289,7 +299,7 @@ class ArrayUtilitiesTest extends \PHPUnit_Framework_TestCase
         $this->assertEquals($result, ArrayUtilities::associative_array_split('index2', $array));
     }
 
-    public function testAssociativeArraySplitNotInclusive()
+    public function testAssociativeArraySplitNotInclusive(): void
     {
         $array = [
             'index1' => 1,

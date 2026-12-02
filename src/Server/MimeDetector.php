@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -13,7 +13,8 @@ class MimeDetector
      * @see https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types
      * @see https://github.com/symfony/symfony/blob/master/src/Symfony/Component/HttpFoundation/File/MimeType/MimeTypeExtensionGuesser.php
      */
-    private static $mimes = [
+    /** @var array<string, string> */
+    private static array $mimes = [
         '123' => 'application/vnd.lotus-1-2-3',
         '3dml' => 'text/vnd.in3d.3dml',
         '3ds' => 'image/x-3ds',
@@ -297,6 +298,7 @@ class MimeDetector
         'jnlp' => 'application/x-java-jnlp-file',
         'joda' => 'application/vnd.joost.joda-archive',
         'jpeg' => 'image/jpeg',
+        'jpg' => 'image/jpeg',
         'jpgv' => 'video/jpeg',
         'jpm' => 'video/jpm',
         'js' => 'application/javascript',
@@ -783,8 +785,8 @@ class MimeDetector
         'zmm' => 'application/vnd.handheld-entertainment+xml',
     ];
 
-    public static function getMimeType($extension)
+    public static function getMimeType(string $extension): string
     {
-        return isset(self::$mimes[$extension]) ? self::$mimes[$extension] : null;
+        return self::$mimes[$extension] ?? 'application/octet-stream';
     }
 }

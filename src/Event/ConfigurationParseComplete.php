@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,21 +7,18 @@
 
 namespace allejo\stakx\Event;
 
-use allejo\stakx\Configuration;
-use Symfony\Component\EventDispatcher\Event;
+use allejo\stakx\Compilation\Configuration;
+use Symfony\Contracts\EventDispatcher\Event;
 
 class ConfigurationParseComplete extends Event
 {
-    const NAME = 'configuration.parse.complete';
+    public const string NAME = 'configuration.parse.complete';
 
-    private $configuration;
-
-    public function __construct(Configuration $configuration)
+    public function __construct(private readonly Configuration $configuration)
     {
-        $this->configuration = $configuration;
     }
 
-    public function getConfiguration()
+    public function getConfiguration(): Configuration
     {
         return $this->configuration;
     }

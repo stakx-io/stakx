@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,10 +9,32 @@ namespace allejo\stakx\Test\Templating\Twig\Extension;
 
 use allejo\stakx\Templating\Twig\Extension\AnchorsFilter;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
 {
-    public static function dataProviderAnchors()
+    /**
+     * @param array<string, mixed> $options
+     * @param array<mixed>         $options
+     */
+    #[DataProvider('provideAnchorsFilterCases')]
+    public function testAnchorsFilter(string $input, string $expected, array $options): void
+    {
+        $actual = trim(AnchorsFilter::filter($input, ...$options));
+        $expected = trim($expected);
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideAnchorsFilterCases(): iterable
     {
         return [
             [
@@ -101,8 +123,8 @@ class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
                     <h2 id="heading-2">Heading 2</h2>
                 ',
                 '
-                    <h1 id="heading-1">Heading 1 <a href="#heading-1">&raquo;</a></h1>
-                    <h2 id="heading-2">Heading 2 <a href="#heading-2">&raquo;</a></h2>
+                    <h1 id="heading-1">Heading 1 <a href="#heading-1">»</a></h1>
+                    <h2 id="heading-2">Heading 2 <a href="#heading-2">»</a></h2>
                 ',
                 [
                     'anchorBody' => '&raquo;',
@@ -147,24 +169,5 @@ class AnchorsFilterTest extends PHPUnit_Stakx_TestCase
                 ],
             ],
         ];
-    }
-
-    /**
-     * @dataProvider dataProviderAnchors
-     *
-     * @param $input
-     * @param $expected
-     * @param $options
-     *
-     * @throws \ReflectionException
-     */
-    public function testAnchorsFilter($input, $expected, $options)
-    {
-        $options['html'] = $input;
-
-        $actual = trim($this->invokeClassFunctionWithNamedParams(AnchorsFilter::class, 'filter', $options));
-        $expected = trim($expected);
-
-        $this->assertEquals($expected, $actual);
     }
 }

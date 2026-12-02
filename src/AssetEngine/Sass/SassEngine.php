@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,55 +9,44 @@ namespace allejo\stakx\AssetEngine\Sass;
 
 use __;
 use allejo\stakx\AssetEngine\AssetEngineInterface;
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Document\BasePageView;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Filesystem\WritableFolder;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
+use LogicException;
 use ScssPhp\ScssPhp\Compiler;
-use ScssPhp\ScssPhp\Formatter\Compact;
-use ScssPhp\ScssPhp\Formatter\Crunched;
-use ScssPhp\ScssPhp\Formatter\Expanded;
-use ScssPhp\ScssPhp\Formatter\Nested;
+use ScssPhp\ScssPhp\Exception\SassException;
+use ScssPhp\ScssPhp\OutputStyle;
 
 class SassEngine implements AssetEngineInterface
 {
-    /** @var bool */
-    private $fileSourceMap = false;
+    private ?PageManager $pageManager = null;
 
-    /** @var WritableFolder|null */
-    private $cacheDirectory;
-
-    /** @var Configuration */
-    private $configuration;
-
-    /** @var PageManager */
-    private $pageManager;
-
-    /** @var Compiler|null */
-    private $compiler;
+    private ?Compiler $compiler = null;
 
     /** @var array<string, mixed> */
-    private $options = [];
+    private array $options = [];
 
-    public function __construct(Configuration $configuration)
+    private bool $fileSourceMap = false;
+
+    public function __construct(private readonly Configuration $configuration)
     {
-        $this->configuration = $configuration;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'Sass';
     }
 
-    public function getConfigurationNamespace()
+    public function getConfigurationNamespace(): string
     {
         return 'scss';
     }
 
-    public function getDefaultConfiguration()
+    public function getDefaultConfiguration(): array
     {
         return [
             'style' => 'compressed',
@@ -65,25 +54,25 @@ class SassEngine implements AssetEngineInterface
         ];
     }
 
-    public function getFolder()
+    public function getFolder(): string
     {
         return '_sass';
     }
 
-    public function getExtensions()
+    /**
+     * @return string[]
+     */
+    public function getExtensions(): array
     {
         return ['scss'];
     }
 
     /**
-     * @param string $content
-     * @param $options = [
-     *     'pageview' => new StaticPageView()
-     * ]
+     * @param array{pageview?: StaticPageView} $options
      *
-     * @return string
+     * @throws SassException
      */
-    public function parse($content, array $options = [])
+    public function parse(string $content, array $options = []): string
     {
         $this->initializeCompiler();
 
@@ -98,68 +87,76 @@ class SassEngine implements AssetEngineInterface
         {
             $this->compiler->setSourceMapOptions($sourceMapOptions);
 
-            return $this->compiler->compile($content);
+            return $this->compiler->compileString($content)->getCss();
         }
 
-        /** @var StaticPageView $pageView */
-        $pageView = $options['pageview'];
+        $pageView = $options['pageview'] ?? throw new LogicException('A PageView is required to write a source map file.');
 
         // Always put our source map next to the respective CSS file
         $sourceMapTargetPath = $this->getSourceMapTargetFile($pageView);
-        $sourceMapFilename = fs::getFilename($sourceMapTargetPath);
+        $sourceMapFilename = fs::getFileName($sourceMapTargetPath);
 
         $sourceMapOptions = array_merge($sourceMapOptions, [
             'sourceMapFilename' => $sourceMapFilename,
             'sourceMapURL' => $pageView->getPermalink() . '.map',
-            'sourceMapWriteTo' => $sourceMapTargetPath,
         ]);
 
-        $sourceMapGenerator = new SourceMapGenerator($sourceMapOptions);
-        $this->compiler->setSourceMap($sourceMapGenerator);
+        $this->compiler->setSourceMapOptions($sourceMapOptions);
 
-        $sass = $this->compiler->compile($content);
+        $result = $this->compiler->compileString($content);
 
         $sourceMapPageView = BasePageView::createVirtual([
             'permalink' => $pageView->getPermalink() . '.map',
-        ], $sourceMapGenerator->getSourceMapContents());
+        ], (string)$result->getSourceMap());
 
         $this->pageManager->trackNewPageView($sourceMapPageView);
 
-        return $sass;
+        return $result->getCss();
     }
 
-    public function setOptions(array $options)
+    public function setOptions(array $options): void
     {
         $this->options = $options;
     }
 
-    public function setPageManager(PageManager $pageManager)
+    public function setPageManager(PageManager $pageManager): void
     {
         $this->pageManager = $pageManager;
     }
 
-    public function loadCache(WritableFolder $cacheDir)
+    public function loadCache(WritableFolder $cacheDir): void
     {
-        $this->cacheDirectory = $cacheDir;
+        // scssphp 2 no longer supports a compilation cache
     }
 
-    public function saveCache(WritableFolder $cacheDir)
+    public function saveCache(WritableFolder $cacheDir): void
     {
     }
 
-    private function configureImportPath()
+    public static function stringToFormatter(string $format): OutputStyle
+    {
+        return match ($format)
+        {
+            'nested', 'expanded' => OutputStyle::EXPANDED,
+
+            // Also handle `compressed`
+            default => OutputStyle::COMPRESSED,
+        };
+    }
+
+    private function configureImportPath(): void
     {
         $this->compiler->setImportPaths(Service::getWorkingDirectory() . '/_sass/');
     }
 
-    private function configureOutputStyle()
+    private function configureOutputStyle(): void
     {
         $style = __::get($this->options, 'style', 'compressed');
 
-        $this->compiler->setFormatter(self::stringToFormatter($style));
+        $this->compiler->setOutputStyle(self::stringToFormatter($style));
     }
 
-    private function configureSourceMap()
+    private function configureSourceMap(): void
     {
         $sourceMap = __::get($this->options, 'sourcemap');
 
@@ -178,7 +175,7 @@ class SassEngine implements AssetEngineInterface
         }
     }
 
-    private function getSourceMapTargetFile(StaticPageView $pageView)
+    private function getSourceMapTargetFile(StaticPageView $pageView): string
     {
         return fs::absolutePath(
             $this->configuration->getTargetFolder(),
@@ -186,55 +183,26 @@ class SassEngine implements AssetEngineInterface
         );
     }
 
-    private function initializeCompiler()
+    private function initializeCompiler(): void
     {
         if ($this->compiler)
         {
             return;
         }
 
-        $cacheOptions = [];
-
-        // If we have a cache directory set, use it.
-        if ($this->cacheDirectory)
-        {
-            $cacheOptions = [
-                'cacheDir' => (string) $this->cacheDirectory->getFilesystemPath(),
-                'forceRefresh' => false,
-            ];
-        }
-
-        $this->compiler = new Compiler($cacheOptions);
+        $this->compiler = new Compiler();
 
         $this->configureImportPath();
         $this->configureOutputStyle();
         $this->configureSourceMap();
     }
 
-    private function handleThemeImports(&$content)
+    private function handleThemeImports(string &$content): void
     {
-        if (($themeName = $this->configuration->getTheme()))
+        if ($themeName = $this->configuration->getTheme())
         {
-            $themePath = "../_themes/${themeName}/_sass";
-            $content = preg_replace("/(@import ['\"])(@theme)(.+)/", "$1${themePath}$3", $content);
+            $themePath = "../_themes/{$themeName}/_sass";
+            $content = preg_replace("/(@import ['\"])(@theme)(.+)/", "$1{$themePath}$3", $content) ?? $content;
         }
-    }
-
-    public static function stringToFormatter($format)
-    {
-        if ($format == 'nested')
-        {
-            return Nested::class;
-        }
-        elseif ($format == 'expanded')
-        {
-            return Expanded::class;
-        }
-        elseif ($format == 'compact')
-        {
-            return Compact::class;
-        }
-
-        return Crunched::class;
     }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,9 +9,8 @@ namespace allejo\stakx\Test\AssetEngine;
 
 use allejo\stakx\AssetEngine\AssetEngineManager;
 use allejo\stakx\AssetEngine\Sass\SassEngine;
-use allejo\stakx\Configuration;
-use allejo\stakx\Document\BasePageView;
-use allejo\stakx\Document\StaticPageView;
+use allejo\stakx\Compilation\Configuration;
+use allejo\stakx\Document\PageViewType;
 use allejo\stakx\Event\CompilerPostRenderStaticPageView;
 use allejo\stakx\Event\ConfigurationParseComplete;
 use allejo\stakx\Event\PageManagerPostProcess;
@@ -20,27 +19,32 @@ use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\Manager\PageManager;
 use allejo\stakx\Service;
 use allejo\stakx\Test\PHPUnit_Stakx_TestCase;
-use ScssPhp\ScssPhp\Compiler as SassCompiler;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\Stub;
+use ScssPhp\ScssPhp\Compiler as SassCompiler;
 
+/**
+ * @internal
+ */
+#[CoversNothing]
 class SassEngineTest extends PHPUnit_Stakx_TestCase
 {
-    /** @var SassEngine */
-    private $sassEngine;
+    private ?SassEngine $sassEngine = null;
 
-    /** @var AssetEngineManager */
-    private $manager;
+    private ?AssetEngineManager $manager = null;
 
-    private $sass = <<<'SASS'
-// A comment
-$color: red;
+    private string $sass = <<<'SASS'
+        // A comment
+        $color: red;
 
-.text-#{$color} {
-    color: $color;
-}
-SASS;
+        .text-#{$color} {
+            color: $color;
+        }
+        SASS;
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -50,50 +54,8 @@ SASS;
         $this->manager->addAssetEngine($this->sassEngine);
     }
 
-    /**
-     * @param array $options
-     *
-     * @return Configuration|\PHPUnit_Framework_MockObject_MockObject
-     */
-    private function mockConfigurationGenerator(array $options)
-    {
-        $settings = [
-            'scss' => $options,
-        ];
-
-        /** @var Configuration|\PHPUnit_Framework_MockObject_MockObject $config */
-        $config = $this->getMockBuilder(Configuration::class)
-            ->disableOriginalConstructor()
-            ->getMock()
-        ;
-        $config
-            ->method('getConfiguration')
-            ->willReturn($settings)
-        ;
-        $config
-            ->method('getTargetFolder')
-            ->willReturn('_site')
-        ;
-
-        return $config;
-    }
-
-    public static function dataProvider_outputStyles()
-    {
-        return [
-            ['nested'],
-            ['expanded'],
-            ['compact'],
-            ['compressed'],
-        ];
-    }
-
-    /**
-     * @dataProvider dataProvider_outputStyles
-     *
-     * @param string $outputFormat
-     */
-    public function testSassOutputStyleFromConfiguration($outputFormat)
+    #[DataProvider('provideSassOutputStyleFromConfigurationCases')]
+    public function testSassOutputStyleFromConfiguration(string $outputFormat): void
     {
         $config = $this->mockConfigurationGenerator([
             'style' => $outputFormat,
@@ -105,13 +67,26 @@ SASS;
 
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $expectedEngine = new SassCompiler();
-        $expectedEngine->setFormatter(SassEngine::stringToFormatter($outputFormat));
+        $expectedEngine->setOutputStyle(SassEngine::stringToFormatter($outputFormat));
 
         $this->assertNotEquals($expectedEngine, $actualEngine);
-        $this->assertEquals($expectedEngine->compile($this->sass), $actualEngine->parse($this->sass));
+        $this->assertEquals($expectedEngine->compileString($this->sass)->getCss(), $actualEngine->parse($this->sass));
     }
 
-    public function testSassDisabledSourceMap()
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function provideSassOutputStyleFromConfigurationCases(): iterable
+    {
+        return [
+            ['nested'],
+            ['expanded'],
+            ['compact'],
+            ['compressed'],
+        ];
+    }
+
+    public function testSassDisabledSourceMap(): void
     {
         $config = $this->mockConfigurationGenerator([
             'sourcemap' => false,
@@ -124,10 +99,10 @@ SASS;
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $contents = $actualEngine->parse($this->sass);
 
-        $this->assertNotContains('/*# sourceMappingURL=data:application/json', $contents);
+        $this->assertStringNotContainsString('/*# sourceMappingURL=data:application/json', $contents);
     }
 
-    public function testSassInlineSourceMap()
+    public function testSassInlineSourceMap(): void
     {
         $config = $this->mockConfigurationGenerator([
             'sourcemap' => 'inline',
@@ -140,10 +115,10 @@ SASS;
         $actualEngine = $this->manager->getEngineByExtension('scss');
         $contents = $actualEngine->parse($this->sass);
 
-        $this->assertContains('/*# sourceMappingURL=data:application/json', $contents);
+        $this->assertStringContainsString('/*# sourceMappingURL=data:application/json', $contents);
     }
 
-    public function testSassExternalSourceMap()
+    public function testSassExternalSourceMap(): void
     {
         Service::setWorkingDirectory($this->rootDir->url());
         vfsStream::create([
@@ -180,7 +155,7 @@ SASS;
         $pageViews = &$pageManager->getPageViews();
 
         // Dispatch the compiler event, which triggers the sourcemap to be written
-        foreach ($pageViews[BasePageView::STATIC_TYPE] as $pageView)
+        foreach ($pageViews[PageViewType::Static->value] as $pageView)
         {
             $compileEvent = new CompilerPostRenderStaticPageView($pageView, $this->sass);
             $subscriber->compileAssetEnginePageViews($compileEvent);
@@ -189,10 +164,9 @@ SASS;
         $expectedFiles = ['styles.css', 'styles.css.map'];
         $actualFileCount = 0;
 
-        /** @var StaticPageView $pageView */
-        foreach ($pageViews[BasePageView::STATIC_TYPE] as $pageView)
+        foreach ($pageViews[PageViewType::Static->value] as $pageView)
         {
-            $filename = fs::getFilename($pageView->getTargetFile());
+            $filename = fs::getFileName($pageView->getTargetFile());
 
             if (in_array($filename, $expectedFiles))
             {
@@ -201,5 +175,27 @@ SASS;
         }
 
         $this->assertEquals(count($expectedFiles), $actualFileCount);
+    }
+
+    /**
+     * @param array<mixed> $options
+     */
+    private function mockConfigurationGenerator(array $options): Configuration&Stub
+    {
+        $settings = [
+            'scss' => $options,
+        ];
+
+        $config = $this->createStub(Configuration::class);
+        $config
+            ->method('getConfiguration')
+            ->willReturn($settings)
+        ;
+        $config
+            ->method('getTargetFolder')
+            ->willReturn('_site')
+        ;
+
+        return $config;
     }
 }

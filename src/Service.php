@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,51 +9,54 @@ namespace allejo\stakx;
 
 abstract class Service
 {
-    protected static $workingDirectory;
-    protected static $runTimeStatus;
-    protected static $options;
+    protected static ?string $workingDirectory = null;
 
-    public static function setOption($key, $value)
+    protected static int $runTimeStatus = 0;
+
+    /** @var array<string, mixed> */
+    protected static array $options = [];
+
+    public static function setOption(string $key, mixed $value): void
     {
         self::$options[$key] = $value;
     }
 
-    public static function getOption($key)
+    public static function getOption(string $key): mixed
     {
-        return isset(self::$options[$key]) ? self::$options[$key] : null;
+        return self::$options[$key] ?? null;
     }
 
-    public static function hasRunTimeFlag($status)
+    public static function hasRunTimeFlag(int $status): bool
     {
-        return self::$runTimeStatus & $status;
+        return (self::$runTimeStatus & $status) !== 0;
     }
 
-    public static function setRuntimeFlag($status)
+    public static function setRuntimeFlag(int $status): void
     {
         self::$runTimeStatus |= $status;
     }
 
-    public static function removeRuntimeFlag($status)
+    public static function removeRuntimeFlag(int $status): void
     {
         self::$runTimeStatus &= ~$status;
     }
 
-    public static function resetRuntimeFlags()
+    public static function resetRuntimeFlags(): void
     {
         self::$runTimeStatus = 0;
     }
 
-    public static function getWorkingDirectory()
+    public static function getWorkingDirectory(): string
     {
         if (!self::$workingDirectory)
         {
-            return getcwd();
+            return (string)getcwd();
         }
 
         return self::$workingDirectory;
     }
 
-    public static function setWorkingDirectory($directory)
+    public static function setWorkingDirectory(?string $directory): void
     {
         self::$workingDirectory = $directory;
     }

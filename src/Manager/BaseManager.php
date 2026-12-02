@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -9,12 +9,13 @@ namespace allejo\stakx\Manager;
 
 abstract class BaseManager
 {
-    protected static $documentIgnoreList = ['/\.example$/'];
+    /** @var string[] */
+    protected static array $documentIgnoreList = ['/\.example$/'];
 
     /**
      * Build the manager's internals after it's been configured.
      */
-    public function compileManager()
+    public function compileManager(): void
     {
     }
 }

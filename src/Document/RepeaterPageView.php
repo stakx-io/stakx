@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,41 +7,30 @@
 
 namespace allejo\stakx\Document;
 
-use allejo\stakx\Filesystem\File;
 use allejo\stakx\FrontMatter\ExpandedValue;
+use Override;
 
 class RepeaterPageView extends BasePageView implements TemplateReadyDocument
 {
     /** @var ExpandedValue[] All of the expanded permalinks. */
-    private $permalinks;
+    private array $permalinks = [];
 
     /** @var ExpandedValue[][] All of expanded redirects that should point to the respective permalink; this is estimated by index. */
-    private $redirectLinks;
-
-    /**
-     * RepeaterPageView constructor.
-     */
-    public function __construct(File $file)
-    {
-        parent::__construct($file);
-
-        $this->type = BasePageView::REPEATER_TYPE;
-    }
+    private ?array $redirectLinks = null;
 
     /**
      * Get the permalink matching all the placeholders for a Repeater.
-     *
-     * @param array $where
-     *
-     * @return null|string
      */
-    public function _getPermalinkWhere(array $where)
+    /**
+     * @param array<string, mixed> $where
+     */
+    public function _getPermalinkWhere(array $where): ?string
     {
         foreach ($this->permalinks as $expandedValue)
         {
-            if ($expandedValue->getIterators() === $where)
+            if ($expandedValue->iterators === $where)
             {
-                return $expandedValue->getEvaluated();
+                return $expandedValue->evaluated;
             }
         }
 
@@ -53,7 +42,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
      *
      * @return ExpandedValue[]
      */
-    public function getRepeaterPermalinks()
+    public function getRepeaterPermalinks(): array
     {
         return $this->permalinks;
     }
@@ -63,7 +52,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
      *
      * @return ExpandedValue[][]
      */
-    public function getRepeaterRedirects()
+    public function getRepeaterRedirects(): array
     {
         return $this->redirectLinks;
     }
@@ -71,7 +60,7 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
     /**
      * Configure permalinks from expanded values internally.
      */
-    public function configurePermalinks()
+    public function configurePermalinks(): void
     {
         $evaluated = $this->frontMatter['permalink'];
 
@@ -80,17 +69,12 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
         $this->redirectLinks = $evaluated;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function buildPermalink($force = false)
+    #[Override]
+    public function buildPermalink(bool $force = false): void
     {
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function createJail()
+    public function createJail(): JailedDocument
     {
         $whitelist = array_merge(self::$whiteListedFunctions, [
             '_getPermalinkWhere',
@@ -99,11 +83,14 @@ class RepeaterPageView extends BasePageView implements TemplateReadyDocument
         return new JailedDocument($this, $whitelist);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return [];
+    }
+
+    #[Override]
+    public function getType(): PageViewType
+    {
+        return PageViewType::Repeater;
     }
 }

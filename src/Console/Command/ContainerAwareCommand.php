@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,25 +8,29 @@
 namespace allejo\stakx\Console\Command;
 
 use allejo\stakx\Console\Application;
+use LogicException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DependencyInjection\Container;
 
 abstract class ContainerAwareCommand extends Command
 {
-    private $container;
+    private ?Container $container = null;
 
-    public function getContainer()
+    /**
+     * @throws LogicException
+     */
+    public function getContainer(): Container
     {
         if ($this->container === null)
         {
-            /** @var Application $application */
             $application = $this->getApplication();
 
-            if ($application === null)
+            if (!$application instanceof Application)
             {
-                throw new \LogicException('The container cannot be retrieved as the application instance is not yet set.');
+                throw new LogicException('The container cannot be retrieved as the stakx application instance is not yet set.');
             }
 
-            $this->container = $application->getContainer();
+            $this->container = $application->container;
         }
 
         return $this->container;

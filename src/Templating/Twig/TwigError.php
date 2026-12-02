@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -8,98 +8,72 @@
 namespace allejo\stakx\Templating\Twig;
 
 use allejo\stakx\Templating\TemplateErrorInterface;
+use Exception;
 use Twig\Error\Error;
 use Twig\Source;
 
-class TwigError extends \Exception implements TemplateErrorInterface
+class TwigError extends Exception implements TemplateErrorInterface
 {
-    private $error;
-    private $content;
-    private $relativeFilePath;
-    private $name;
+    private string $content = '';
 
-    public function __construct(Error $error)
+    private string $relativeFilePath = '';
+
+    private string $name = '';
+
+    public function __construct(private readonly Error $error)
     {
-        $this->error = $error;
-        $this->message = $error->getRawMessage();
+        $this->message = $this->error->getRawMessage();
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getTemplateLine()
+    public function getTemplateLine(): int
     {
         return $this->error->getTemplateLine();
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setTemplateLine($lineNumber)
+    public function setTemplateLine(int $lineNumber): static
     {
         $this->error->setTemplateLine($lineNumber);
 
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getContent()
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setContent($content)
+    public function setContent(string $content): static
     {
         $this->content = $content;
 
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setName($name)
+    public function setName(string $name): static
     {
         $this->name = $name;
 
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getRelativeFilePath()
+    public function getRelativeFilePath(): string
     {
         return $this->relativeFilePath;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function setRelativeFilePath($filePath)
+    public function setRelativeFilePath(string $filePath): static
     {
         $this->relativeFilePath = $filePath;
 
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function buildException()
+    public function buildException(): void
     {
         $this->error->setSourceContext(new Source(
             $this->content,

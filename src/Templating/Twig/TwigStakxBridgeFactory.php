@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * @copyright 2018 Vladimir Jimenez
@@ -7,7 +7,7 @@
 
 namespace allejo\stakx\Templating\Twig;
 
-use allejo\stakx\Configuration;
+use allejo\stakx\Compilation\Configuration;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
 use allejo\stakx\RuntimeStatus;
 use allejo\stakx\Service;
@@ -24,7 +24,7 @@ class TwigStakxBridgeFactory
         Configuration $configuration,
         TwigExtension $twigExtension,
         LoggerInterface $logger
-    ) {
+    ): TwigStakxBridge {
         $loader = new TwigFileLoader([
             Service::getWorkingDirectory(),
         ]);
