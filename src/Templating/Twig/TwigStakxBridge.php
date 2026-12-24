@@ -35,11 +35,11 @@ class TwigStakxBridge implements TemplateBridgeInterface
         // modification time in its cache key, so modified templates are recompiled without needing this.
     }
 
-    public function createTemplate(string $templateContent): TwigTemplate
+    public function createTemplate(string $templateContent, ?string $name = null): TwigTemplate
     {
         try
         {
-            $template = $this->twig->createTemplate($templateContent);
+            $template = $this->twig->createTemplate($templateContent, $name);
         }
         catch (Error $e)
         {

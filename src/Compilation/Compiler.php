@@ -471,7 +471,7 @@ class Compiler
     {
         try
         {
-            $template = $this->templateBridge->createTemplate($pageView->getContent());
+            $template = $this->templateBridge->createTemplate($pageView->getContent(), $pageView->getRelativeFilePath());
 
             $this->templateMapping[$template->getTemplateName()] = $pageView->getRelativeFilePath();
 

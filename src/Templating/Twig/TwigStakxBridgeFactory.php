@@ -54,6 +54,7 @@ class TwigStakxBridgeFactory
         ]);
 
         $twig->addExtension($twigExtension);
+        $twig->addTokenParser(new Spaceless\TokenParser($logger));
 
         $profiler = null;
 
