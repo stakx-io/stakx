@@ -11,6 +11,7 @@ use allejo\stakx\Compilation\Compiler;
 use allejo\stakx\Filesystem\File;
 use allejo\stakx\Manager\AssetManager;
 use allejo\stakx\Service;
+use Closure;
 use Exception;
 use Psr\Http\Message\ServerRequestInterface;
 use React\Http\HttpServer;
@@ -43,13 +44,15 @@ class WebServer
     }
 
     /**
-     * Factory method for creating a React Server instance.
+     * Create a request handler for a website, as it currently exists on disk.
+     *
+     * @return Closure(ServerRequestInterface): Response
      */
-    public static function create(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager, ?LiveReload $liveReload = null): HttpServer
+    public static function createHandler(RouteMapper $routeMapper, Compiler $compiler, AssetManager $assetManager): Closure
     {
         $routes = Controller::create($routeMapper, $compiler);
 
-        $handler = function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager): Response {
+        return static function (ServerRequestInterface $request) use ($routes, $compiler, $assetManager): Response {
             $httpMethod = $request->getMethod();
             $urlPath = Controller::normalizeUrl($request->getUri()->getPath());
 
@@ -100,7 +103,15 @@ class WebServer
 
             return WebServer::return404();
         };
+    }
 
+    /**
+     * Factory method for creating a React Server instance.
+     *
+     * @param Closure(ServerRequestInterface): Response $handler
+     */
+    public static function create(Closure $handler, ?LiveReload $liveReload = null): HttpServer
+    {
         if ($liveReload === null)
         {
             return new HttpServer($handler);
