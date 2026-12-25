@@ -12,7 +12,6 @@ use allejo\stakx\Document\BasePageView;
 use allejo\stakx\Document\ContentItem;
 use allejo\stakx\Document\DataItem;
 use allejo\stakx\Document\DynamicPageView;
-use allejo\stakx\Document\ReadableDocument;
 use allejo\stakx\Document\RepeaterPageView;
 use allejo\stakx\Document\StaticPageView;
 use allejo\stakx\Filesystem\FilesystemLoader as fs;
@@ -27,9 +26,6 @@ use Symfony\Component\Routing\RouteCollection;
 class Controller
 {
     private static string $baseUrl = '';
-
-    /** @var array<string, int> */
-    private array $lastModified = [];
 
     /**
      * @internal
@@ -116,11 +112,6 @@ class Controller
 
             $compiler->templateBridge->clearTemplateCache();
 
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
-            }
-
             $mimeType = MimeDetector::getMimeType(fs::getExtension($pageView->getTargetFile()));
 
             return new Response(
@@ -148,16 +139,6 @@ class Controller
                 return WebServer::return404();
             }
 
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
-            }
-
-            if ($this->hasBeenTouched($contentItem))
-            {
-                $contentItem->readContent();
-            }
-
             return WebServer::return200($compiler->renderDynamicPageView($pageView, $contentItem));
         };
     }
@@ -177,11 +158,6 @@ class Controller
             if ($expandedValue === null)
             {
                 return WebServer::return404();
-            }
-
-            if ($this->hasBeenTouched($pageView))
-            {
-                $pageView->readContent();
             }
 
             return WebServer::return200($compiler->renderRepeaterPageView($pageView, $expandedValue));
@@ -216,25 +192,6 @@ class Controller
         return static fn (): Response => new Response(302, [
             'Location' => $to,
         ]);
-    }
-
-    /**
-     * Check to see if a file has been touched since we last read it.
-     *
-     * @return bool True if the file has been modified since it was last accessed
-     */
-    private function hasBeenTouched(ReadableDocument $document): bool
-    {
-        $rPath = $document->getRelativeFilePath();
-
-        if (!isset($this->lastModified[$rPath]))
-        {
-            $this->lastModified[$rPath] = $document->getLastModified();
-
-            return true;
-        }
-
-        return $document->getLastModified() > $this->lastModified[$rPath];
     }
 
     /**

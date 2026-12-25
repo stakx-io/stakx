@@ -84,7 +84,7 @@ trait TemplateEngineDependent
                 'data' => $this->templateEngine->getAssortmentDependencies('data', $bodyContent),
             ];
 
-            $template = $this->templateEngine->createTemplate($bodyContent);
+            $template = $this->templateEngine->createTemplate($bodyContent, $this->getRelativeFilePath());
 
             return $template->render();
         }

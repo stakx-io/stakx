@@ -59,9 +59,11 @@ interface TemplateBridgeInterface extends LoggerAwareInterface
     /**
      * Return a template that'll be used to compile templates with data.
      *
+     * @param null|string $name The file the content came from, used to identify the template in messages
+     *
      * @throws TemplateErrorInterface when an error occurs while preparing/compiling a template for use
      */
-    public function createTemplate(string $templateContent): TemplateInterface;
+    public function createTemplate(string $templateContent, ?string $name = null): TemplateInterface;
 
     /**
      * Clear the internal cache for template engine.

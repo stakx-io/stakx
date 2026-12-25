@@ -22,6 +22,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 #[AsCommand(name: 'build', description: 'Builds the stakx website')]
 class BuildCommand extends ContainerAwareCommand
@@ -100,15 +101,32 @@ class BuildCommand extends ContainerAwareCommand
      */
     protected function configureConfigurationFile(InputInterface $input): void
     {
-        $confFilePath = $input->getOption('conf');
-        $siteRoot = fs::getFolderPath(realpath($confFilePath));
-        Service::setWorkingDirectory($siteRoot);
-
-        $configFile = new File($confFilePath);
+        $configFile = new File($this->enterSiteRoot($input));
 
         /** @var Configuration $conf */
         $conf = $this->getContainer()->get(Configuration::class);
         $conf->parse($configFile);
+    }
+
+    /**
+     * Work from the folder containing the configuration file, since every path in a website is relative to it.
+     *
+     * @return string The absolute path to the configuration file
+     */
+    protected function enterSiteRoot(InputInterface $input): string
+    {
+        $confFilePath = realpath($input->getOption('conf'));
+
+        if ($confFilePath === false)
+        {
+            throw new FileNotFoundException(sprintf('The configuration file could not be found: %s', $input->getOption('conf')));
+        }
+
+        $siteRoot = fs::getFolderPath($confFilePath);
+        chdir($siteRoot);
+        Service::setWorkingDirectory($siteRoot);
+
+        return $confFilePath;
     }
 
     protected function setRunTimeOptions(InputInterface $input): void
